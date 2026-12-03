@@ -155,6 +155,11 @@ canvas.px{image-rendering:auto}
 .evo b{color:var(--cream)}
 .evob{width:100%;padding:8px 10px;font-size:12px;margin-top:-4px}
 .evob b{font-weight:900}
+.mbtn{padding:7px 12px;font-size:16px;line-height:1}
+.topline .purse{margin-right:2px}
+.menu .btn{width:100%;padding:13px}
+#toast{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;background:#10142a;border:2px solid var(--gold-dk);color:var(--cream);
+  padding:9px 16px;border-radius:999px;font-weight:800;font-size:13px;box-shadow:0 4px 0 #000;white-space:nowrap}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:#0b0e1a;border:1px solid var(--line);border-radius:12px}
 .tab{min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:800 14px var(--f-body,inherit);cursor:pointer}
 .tab.on{background:#232c50;color:var(--cream);box-shadow:inset 0 0 0 1px #3a4780}
@@ -166,6 +171,7 @@ canvas.px{image-rendering:auto}
     <canvas id="parade" class="px" width="192" height="56"></canvas>
     <h1>Crónicas<br>de Acero</h1>
     <p class="sub">Recluta una compañía de mercenarios, cruza tierras hostiles y no pierdas a nadie por el camino.</p>
+    <button class="btn" id="bCont" hidden>Continuar</button>
     <button class="btn" id="bNew">Nueva campaña</button>
     <button class="btn alt" id="bGuideT">Guía</button>
     <div class="howto box" style="padding:10px">
@@ -177,7 +183,7 @@ canvas.px{image-rendering:auto}
   </section>
 
   <section class="screen" id="s-shop" hidden>
-    <div class="topline"><h2 id="shopTitle">La Taberna</h2><span class="purse" id="shopGold"></span></div>
+    <div class="topline"><h2 id="shopTitle" class="grow">La Taberna</h2><span class="purse" id="shopGold"></span><button class="btn alt mbtn" id="bMenuS" aria-label="Menú">☰</button></div>
     <div>
       <h3>Tu compañía <span id="sqCount"></span></h3>
       <div class="squad box" id="squad"></div>
@@ -197,7 +203,7 @@ canvas.px{image-rendering:auto}
       <span class="tag" id="hTurn">TURNO 1</span>
       <span class="tag g" id="hGold">0</span>
       <span class="grow"></span>
-      <button class="btn alt" id="bGuide" style="padding:8px 12px;font-size:12px" aria-label="Guía">?</button>
+      <button class="btn alt mbtn" id="bMenu" aria-label="Menú">☰</button>
       <button class="btn alt" id="bEnd" style="padding:8px 10px;font-size:11px">Fin turno</button>
     </div>
     <div id="stageWrap"><canvas id="board" class="px"></canvas></div>
@@ -212,6 +218,19 @@ canvas.px{image-rendering:auto}
       <div id="gList" class="glist"></div>
     </div>
   </div>
+
+  <div class="modal" id="menu" hidden>
+    <div class="sheet box menu">
+      <div class="row"><h2 class="grow">Menú</h2><span class="note" id="mInfo"></span></div>
+      <button class="btn" id="mResume">Continuar jugando</button>
+      <button class="btn alt" id="mSave">Guardar partida</button>
+      <button class="btn alt" id="mGuide">Guía</button>
+      <button class="btn alt" id="mQuit">Guardar y salir al menú principal</button>
+      <button class="btn red" id="mAbandon">Salir sin guardar</button>
+      <p class="note" id="mNote"></p>
+    </div>
+  </div>
+  <div id="toast" hidden></div>
 
   <section class="screen" id="s-over" hidden>
     <h2 id="overTitle" style="font-size:26px;color:var(--red);text-align:center;margin-top:20px">Derrota</h2>
@@ -861,7 +880,7 @@ function drawParade(t){
 
 // --- taberna y campamento ---
 function renderShop(mode){
-  const camp=mode==='camp';
+  const camp=mode==='camp';run.screen=mode;
   $('#shopTitle').textContent=camp?'Campamento · Etapa '+run.stage:'La Taberna';
   $('#shopGold').textContent=run.gold+' oro';
   $('#sqCount').textContent='('+run.squad.length+'/6)';
@@ -943,6 +962,7 @@ function renderShop(mode){
   // botón de partida
   const dep=$('#bDepart');
   if(camp){dep.textContent='Elegir camino';dep.disabled=!run.squad.length;dep.onclick=()=>choosePath()}
+  if(camp)saveGame();
   else{dep.textContent='A la batalla';dep.disabled=!run.squad.length;dep.onclick=()=>{run.first=false;startBattle('normal')}}
 }
 function note(t){$('#shopNote').textContent=t}
@@ -1529,7 +1549,7 @@ function defeat(){
   $('#overLog').innerHTML=`<p>Tu compañía cayó en la <b class="gold">etapa ${run.stage}</b>.</p>
     <p>Batallas ganadas: <b>${run.battles}</b> · Enemigos derrotados: <b>${run.kills}</b> · Oro ganado: <b>${run.earned}</b></p>
     <p class="note">Caídos en combate: ${run.fallen.map(f=>f.name+' el '+f.cls.toLowerCase()+' (Nv '+f.lvl+')').join(', ')||'ninguno'}</p><p>${unlockMsg()}</p>`;
-  B=null;show('s-over');
+  B=null;show('s-over');clearSave();
 }
 
 // ---------- guía ----------
@@ -1606,11 +1626,54 @@ for(const b of document.querySelectorAll('#guide .tab'))b.onclick=()=>renderGuid
 function thumbCanvas(k){const src=terrainThumb(k);const c=mk(src.width,src.height);c.getContext('2d').drawImage(src,0,0);return c}
 $('#gClose').onclick=()=>$('#guide').hidden=true;
 $('#guide').onclick=e=>{if(e.target.id==='guide')$('#guide').hidden=true};
-$('#bGuide').onclick=()=>openGuide('terrenos');$('#bGuideT').onclick=()=>openGuide();
+$('#bGuideT').onclick=()=>openGuide();
+
+// ---------- menú y guardado ----------
+const SAVE_KEY='cda_save';
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,1800)}
+function readSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null')}catch(e){return null}}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}refreshTitle()}
+const canSaveNow=()=>!!run&&(!B||(B.phase==='player'&&!B.post&&(B.mode==='idle'||B.mode==='move')));
+function saveGame(){
+  if(!run||!canSaveNow())return false;
+  const data={v:1,t:Date.now(),run,battle:null};
+  if(B){const keep=['m','v','biome','seed','turn','loot','kills','kind','stage','start'];const b={};for(const k of keep)b[k]=B[k];
+    b.units=B.units.filter(u=>!u.dead).map(u=>u.team==='p'&&!u.summon?{ref:u.id}:u);data.battle=b}
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(data));refreshTitle();return true}catch(e){return false}
+}
+function loadGame(){
+  const d=readSave();if(!d||!d.run)return;
+  run=d.run;run.newUnl=run.newUnl||[];
+  const all=[...run.squad,...run.fallen,...(d.battle?d.battle.units.filter(u=>!u.ref):[])];uid=Math.max(1,...all.map(u=>u.id||0))+1;
+  if(d.battle){const b=d.battle;
+    B={...b,map:null,mapK:0,phase:'busy',sel:null,mode:'idle',reach:null,targets:[],pending:null,abilMode:false,floats:[],fx:[],banner:null,origin:null,shake:0,inspect:null,threat:null,post:false,
+      units:b.units.map(u=>u.ref?run.squad.find(s=>s.id===u.ref):u).filter(Boolean)};
+    for(const u of B.units)Object.assign(u,{px:u.x*T,py:u.y*T,ox:0,oy:0,alpha:1,flash:0});
+    show('s-battle');updateHud();B.phase='player';renderPanel();
+  }else{show('s-shop');renderShop(run.screen||'camp');$('#s-shop').scrollTop=0}
+}
+function refreshTitle(){const d=readSave(),b=$('#bCont');b.hidden=!d;if(d)b.textContent='Continuar · Etapa '+d.run.stage+(d.battle?' (en combate)':'')}
+function openMenu(){
+  const ok=canSaveNow();$('#mSave').disabled=!ok;$('#mQuit').textContent=ok?'Guardar y salir al menú principal':'Salir al menú principal';
+  $('#mNote').textContent=B&&!ok?'Solo puedes guardar al principio de una acción en tu turno (no durante el turno enemigo ni a mitad de un ataque).':'';
+  $('#mInfo').textContent=run?'Etapa '+run.stage+' · '+run.gold+' oro':'';
+  $('#mAbandon').dataset.armed='';$('#mAbandon').textContent='Salir sin guardar';
+  $('#menu').hidden=false;
+}
+function toTitle(){B=null;$('#menu').hidden=true;show('s-title');refreshTitle()}
+$('#bMenu').onclick=openMenu;$('#bMenuS').onclick=openMenu;
+$('#mResume').onclick=()=>$('#menu').hidden=true;
+$('#menu').onclick=e=>{if(e.target.id==='menu')$('#menu').hidden=true};
+$('#mSave').onclick=()=>{if(saveGame()){toast('Partida guardada');$('#menu').hidden=true}else toast('No se pudo guardar')};
+$('#mGuide').onclick=()=>{$('#menu').hidden=true;openGuide(B?'terrenos':undefined)};
+$('#mQuit').onclick=()=>{if(canSaveNow())saveGame();toTitle()};
+$('#mAbandon').onclick=e=>{const b=e.currentTarget;if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Toca otra vez: perderás lo no guardado';return}toTitle()};
+$('#bCont').onclick=loadGame;
 
 // ---------- arranque ----------
 $('#bNew').onclick=()=>{newRun();show('s-shop');renderShop('tavern')};
 $('#bAgain').onclick=()=>{newRun();show('s-shop');renderShop('tavern')};
 document.fonts&&document.fonts.load('900 8px Nunito').catch(()=>{});
+refreshTitle();
 requestAnimationFrame(render);
 </script>
