@@ -91,6 +91,25 @@ canvas.px{image-rendering:auto}
 .slot{display:flex;gap:8px;align-items:center;padding:6px;background:var(--panel);border:2px solid var(--line)}
 .slot canvas{width:48px;height:48px;flex:none}
 .paths{display:grid;gap:8px}
+.rmap{position:relative;margin:6px 0 8px;background:radial-gradient(ellipse at 50% 100%,#25305a,#141a30 70%);border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.rmap svg{position:absolute;inset:0;width:100%;height:100%}
+.rmap line{stroke:#4a5488;stroke-width:2.5;stroke-dasharray:5 5;stroke-linecap:round}
+.rmap line.av{stroke:#c8d4ff;stroke-dasharray:none}
+.rmap line.tk{stroke:var(--gold);stroke-width:3.5;stroke-dasharray:none}
+.rlab{position:absolute;left:6px;font-size:11px;font-weight:800;color:#5a6498}
+.rnode{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid #000;font:900 20px/1 var(--f-display),serif;color:#fff;
+  display:grid;place-items:center;cursor:pointer;opacity:.5;box-shadow:0 3px 0 #000;padding:0}
+.rnode.av{opacity:1;animation:pulse 1.2s ease-in-out infinite}
+.rnode.done{opacity:.85;filter:saturate(.4)}
+.rnode.here{outline:3px solid var(--gold);outline-offset:2px;filter:none}
+.rnode.sel{outline:3px solid #fff;outline-offset:3px;animation:none}
+.rnode.t-boss{width:56px;height:56px;margin:-28px 0 0 -28px;font-size:26px}
+@keyframes pulse{50%{box-shadow:0 3px 0 #000,0 0 0 6px rgba(200,212,255,.25)}}
+.t-normal{background:#5a6aa8}.t-elite{background:#b8453a}.t-rest{background:#3f9a52}.t-treasure{background:#c89a2a;color:#2a1a00!important}.t-mystery{background:#7a4ab0}.t-boss{background:#2a1a1e;color:#ff6a5a!important;border-color:#e0524a!important}
+.rlegend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.rlegend i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;margin-right:4px;font-style:normal;font-weight:900;font-size:11px;color:#fff;border:1px solid #000}
+.rinfo{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px}
+@media (prefers-reduced-motion:reduce){.rnode.av{animation:none}}
 .path{display:flex;gap:10px;align-items:center;padding:10px;text-align:left;font:inherit;color:inherit;background:var(--panel2);border:3px solid var(--line);cursor:pointer;box-shadow:0 3px 0 #000}
 .path:active{transform:translateY(2px)}
 .path .ic{font-family:var(--f-display);font-size:20px;width:36px;height:36px;display:grid;place-items:center;background:#000;border:2px solid var(--line);flex:none}
@@ -929,24 +948,88 @@ function renderShop(mode){
 function note(t){$('#shopNote').textContent=t}
 function rollOffers(){const ks=Object.keys(CLASSES).filter(isOpen);run.offers=[];const lvl=Math.max(1,Math.floor((run.stage+1)/2));for(let i=0;i<4;i++)run.offers.push({kind:pick(ks),lvl})}
 
+// ================= mapa de la región (caminos ramificados) =================
+const NODE={
+  normal:{ic:'⚔',t:'Escaramuza',d:'Combate normal. Recompensa estándar.'},
+  elite:{ic:'✸',t:'Emboscada de élite',d:'Enemigos más fuertes y numerosos. +60% de oro.'},
+  rest:{ic:'✚',t:'Santuario',d:'Sin combate. Todos recuperan el 60% de su vida.'},
+  treasure:{ic:'◆',t:'Tesoro',d:'Un cofre sin vigilancia. Oro gratis.'},
+  mystery:{ic:'?',t:'Lugar misterioso',d:'Algo ocurre aquí… puede ser bueno o malo.'},
+  boss:{ic:'☠',t:'Fortaleza del jefe',d:'Un Señor de la Guerra y su escolta. Gran botín.'},
+};
+const LANES=4;
+function pickType(r,R){
+  const w=r===0?{normal:55,treasure:15,mystery:30}:r===R-1?{normal:35,elite:20,rest:30,mystery:15}:{normal:40,elite:22,rest:10,treasure:10,mystery:18};
+  let n=Math.random()*Object.values(w).reduce((a,b)=>a+b);for(const k in w){n-=w[k];if(n<0)return k}return'normal'}
+function genRegion(){for(let i=0;i<30;i++){const m=genRegion1();if(m.rows.every(r=>r.length>=2))return m}return genRegion1()}
+function genRegion1(){
+  const start=run.stage+1,boss=Math.ceil(start/5)*5,NR=boss-start;
+  const nodes={},rows=[...Array(NR)].map(()=>[]);
+  const add=(r,l)=>{const id=r+'-'+l;if(!nodes[id]){nodes[id]={id,r,lane:l,type:'normal',jx:(Math.random()-.5)*.35,jy:(Math.random()-.5)*.25,next:[]};rows[r].push(id)}return nodes[id]};
+  // varias rutas que avanzan y a veces se cruzan o se juntan
+  const starts=[0,1,2,3].sort(()=>Math.random()-.5);
+  for(let w=0;w<4;w++){let l=w<3?starts[w]:R(0,LANES-1);
+    for(let r=0;r<NR;r++){const n=add(r,l);
+      if(r<NR-1){const nl=clamp(l+R(-1,1),0,LANES-1);const id=(r+1)+'-'+nl;if(!n.next.includes(id))n.next.push(id);l=nl}
+      else if(!n.next.includes('boss'))n.next.push('boss')}}
+  nodes.boss={id:'boss',r:NR,lane:1.5,type:'boss',jx:0,jy:0,next:[]};
+  rows.forEach((row,r)=>{row.sort((a,b)=>nodes[a].lane-nodes[b].lane);row.forEach(id=>nodes[id].type=pickType(r,NR));
+    if(row.length>1&&row.every(id=>nodes[id].type===nodes[row[0]].type))nodes[row[0]].type=nodes[row[0]].type==='normal'?'mystery':'normal'});
+  // nunca dos santuarios seguidos
+  for(const n of Object.values(nodes))if(n.type==='rest'&&n.next.some(id=>nodes[id].type==='rest'))n.type='treasure';
+  return{start,R:NR,nodes,rows,pos:null,sel:null,trail:[]};
+}
 function choosePath(){
-  const ex=$('#shopExtra');
-  const next=run.stage+1;
-  const opts=[];
-  if(next%5===0)opts.push({id:'boss',ic:'☠',t:'Fortaleza del jefe',d:'Un Señor de la Guerra y su escolta. Gran botín.',cls:'boss'});
-  else{
-    opts.push({id:'normal',ic:'⚔',t:'Escaramuza',d:'Combate normal. Recompensa estándar.',cls:''});
-    if(Math.random()<.7)opts.push({id:'elite',ic:'✸',t:'Emboscada de élite',d:'Enemigos más fuertes y numerosos. +60% de oro.',cls:'elite'});
-    if(Math.random()<.4)opts.push({id:'rest',ic:'✚',t:'Santuario',d:'Sin combate. Todos recuperan el 60% de su vida.',cls:'rest'});
-  }
-  ex.innerHTML='<h3>Elige el siguiente camino · Etapa '+next+' · '+biomeName(next)+'</h3>';
-  const wrap=document.createElement('div');wrap.className='paths';
-  opts.forEach(o=>{const b=document.createElement('button');b.className='path '+o.cls;b.innerHTML=`<span class="ic">${o.ic}</span><span class="grow"><b class="gold">${o.t}</b><br><span class="note">${o.d}</span></span>`;
-    b.onclick=()=>{run.stage=next;if(o.id==='rest'){run.squad.forEach(u=>u.hp=Math.min(u.mhp,u.hp+Math.ceil(u.mhp*.6)));run.report='<b class="gold">Santuario</b><span>La compañía descansa y recupera fuerzas.</span>';rollOffers();renderShop('camp');$('#s-shop').scrollTop=0}else startBattle(o.id)};
-    wrap.appendChild(b)});
+  if(!run.map||run.map.pos==='boss')run.map=genRegion();
+  const M=run.map,ex=$('#shopExtra');
+  const avail=M.pos===null?M.rows[0]:M.nodes[M.pos].next;
+  ex.innerHTML=`<h3>Mapa de la región · Etapas ${M.start}–${M.start+M.R}</h3>`;
+  const rowH=76,H=(M.R+1)*rowH+16;
+  const wrap=document.createElement('div');wrap.className='rmap';wrap.style.height=H+'px';
+  const px=n=>((n.lane+.5)/LANES+n.jx/LANES)*100, py=n=>H-8-(n.r+.5)*rowH+n.jy*rowH*.5;
+  const taken=new Set();for(let i=1;i<M.trail.length;i++)taken.add(M.trail[i-1]+'>'+M.trail[i]);
+  let svg=`<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none">`;
+  for(const n of Object.values(M.nodes))for(const id of n.next){const m=M.nodes[id];
+    const cls=taken.has(n.id+'>'+id)?'tk':n.id===M.pos?'av':'';
+    svg+=`<line class="${cls}" x1="${px(n)}" y1="${py(n)}" x2="${px(m)}" y2="${py(m)}" vector-effect="non-scaling-stroke"/>`}
+  svg+='</svg>';wrap.innerHTML=svg;
+  for(let r=0;r<=M.R;r++){const st=M.start+r;wrap.insertAdjacentHTML('beforeend',`<span class="rlab" style="top:${H-8-(r+.5)*rowH-8}px">${st}</span>`)}
+  for(const n of Object.values(M.nodes)){const T0=NODE[n.type];
+    const b=document.createElement('button');b.className='rnode t-'+n.type+(avail.includes(n.id)?' av':'')+(M.trail.includes(n.id)?' done':'')+(M.sel===n.id?' sel':'')+(n.id===M.pos?' here':'');
+    b.style.left=px(n)+'%';b.style.top=py(n)+'px';b.textContent=T0.ic;b.setAttribute('aria-label',T0.t+' · etapa '+(M.start+n.r));
+    b.onclick=()=>{if(!avail.includes(n.id)){note(T0.t+': '+T0.d+' (no está en tu camino ahora)');return}M.sel=n.id;choosePath()};
+    wrap.appendChild(b)}
   ex.appendChild(wrap);
+  ex.insertAdjacentHTML('beforeend',`<div class="rlegend">${Object.entries(NODE).map(([k,v])=>`<span><i class="t-${k}">${v.ic}</i>${v.t.replace('Emboscada de élite','Élite').replace('Fortaleza del jefe','Jefe').replace('Lugar misterioso','Misterio')}</span>`).join('')}</div>`);
+  const info=document.createElement('div');info.className='box rinfo';
+  if(M.sel&&avail.includes(M.sel)){const n=M.nodes[M.sel],T0=NODE[n.type],st=M.start+n.r;
+    info.innerHTML=`<div class="grow"><b class="gold">${T0.t}</b> <span class="note">· Etapa ${st} · ${biomeName(st)}</span><br><span class="note">${T0.d}</span></div>`;
+    const go=document.createElement('button');go.className='btn';go.textContent='Partir';go.onclick=()=>travel(n);info.appendChild(go)}
+  else info.innerHTML='<span class="note">Toca uno de los lugares iluminados para ver qué hay. Las rutas se separan y se cruzan: elige bien tu camino hasta el jefe.</span>';
+  ex.appendChild(info);
   const back=document.createElement('button');back.className='btn alt';back.textContent='Volver al campamento';back.style.marginTop='8px';back.onclick=()=>renderShop('camp');ex.appendChild(back);
-  $('#s-shop').scrollTop=0;
+  ex.scrollIntoView({block:'start'});
+}
+function travel(n){
+  const M=run.map;M.pos=n.id;M.sel=null;M.trail.push(n.id);run.stage=M.start+n.r;
+  const camp=(title,text)=>{run.report=`<b class="gold">${title}</b><span>${text}</span>${unlockMsg()}`;rollOffers();renderShop('camp');$('#s-shop').scrollTop=0};
+  if(run.stage>=15)unlock('ingeniero');
+  switch(n.type){
+    case'normal':case'elite':case'boss':startBattle(n.type);break;
+    case'rest':run.squad.forEach(u=>u.hp=Math.min(u.mhp,u.hp+Math.ceil(u.mhp*.6)));camp('Santuario','La compañía descansa y recupera fuerzas.');break;
+    case'treasure':{const g=90+30*run.stage;run.gold+=g;run.earned+=g;camp('Tesoro',`Encontráis un cofre olvidado: <b class="gold">+${g} oro</b>.`);break}
+    case'mystery':mystery(camp);break;
+  }
+}
+function mystery(camp){
+  const s=run.stage,sq=run.squad,r=Math.random();
+  if(r<.18){const g=50+20*s;run.gold+=g;run.earned+=g;camp('Lugar misterioso','Un mercader agradecido os paga por escoltarlo: <b class="gold">+'+g+' oro</b>.')}
+  else if(r<.36){const u=pick(sq);const lv=u.lvl;u.xp+=80;while(u.xp>=100){u.xp-=100;levelUp(u,true)}camp('Lugar misterioso',`Un viejo maestro entrena a <b>${u.name}</b>: +80 XP${u.lvl>lv?' y sube a Nv '+u.lvl:''}.`)}
+  else if(r<.52){sq.forEach(u=>u.hp=Math.min(u.mhp,u.hp+Math.ceil(u.mhp*.3)));camp('Lugar misterioso','Una fuente de aguas claras: todos recuperan un 30% de vida.')}
+  else if(r<.66){sq.forEach(u=>u.hp=Math.max(1,u.hp-Math.ceil(u.mhp*.15)));camp('Lugar misterioso','<span style="color:var(--red)">¡Una trampa!</span> Todos pierden un 15% de vida.')}
+  else if(r<.80){if(sq.length<6){const ks=Object.keys(CLASSES).filter(isOpen);const u=makeUnit(pick(ks),'p',Math.max(1,Math.floor((s+1)/2)));sq.push(u);camp('Lugar misterioso',`<b>${u.name}</b> el ${u.cls.toLowerCase()} se une gratis a la compañía.`)}
+    else{const g=60+15*s;run.gold+=g;run.earned+=g;camp('Lugar misterioso','Un mercenario quería unirse, pero no hay sitio. Os deja <b class="gold">+'+g+' oro</b>.')}}
+  else{run.report='';startBattle('normal');setTimeout(()=>B&&float(players()[0]||{x:3,y:9},'¡EMBOSCADA!','#e0524a',9),400)}
 }
 
 // ================= batalla =================

@@ -7,7 +7,7 @@ Roguelike táctico por turnos para móvil, con gráficos pixel art.
 - Cada héroe evoluciona dos veces (nivel 5 y nivel 10) en el campamento, pagando oro: p. ej. Pícaro → Asesino → Ninja.
 - 3 héroes secretos que se desbloquean con logros: Espartano, Samurái e Ingeniero.
 - Combate en cuadrícula con terreno (bosque, colina, agua, fortín) y mapas aleatorios.
-- Los caídos no vuelven. Entre combates curas, reclutas y eliges camino.
+- Los caídos no vuelven. Entre combates curas, reclutas y avanzas por un mapa de rutas ramificadas que se cruzan (escaramuza, élite, santuario, tesoro, lugar misterioso) hasta el jefe de cada región.
 
 ## Cómo jugar
 
