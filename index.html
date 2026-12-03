@@ -124,6 +124,15 @@ canvas.px{image-rendering:auto}
 .tg{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#0b0e1a;border:1px solid var(--line);color:var(--muted);font-variant-numeric:tabular-nums}
 .tg.up{color:#8fe08f;border-color:#2f6a3a}.tg.dn{color:#ff9a90;border-color:#7a3530}.tg.no{color:#9fb6ff;border-color:#34437a}
 .trow p{font-size:12.5px;color:#c8cde8;line-height:1.35}
+.trow p+p{margin-top:4px}
+.trow canvas.por{background:radial-gradient(circle at 50% 60%,#2a3560,#101428);align-self:start}
+.trow canvas.por.foe{background:radial-gradient(circle at 50% 60%,#5a2630,#1a0e14)}
+.trow .sub{font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.trow .ab{font-size:12.5px;color:#ffe6a8;margin-top:4px}
+.trow .tip{color:#9fb6ff}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:#0b0e1a;border:1px solid var(--line);border-radius:12px}
+.tab{min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:800 14px var(--f-body,inherit);cursor:pointer}
+.tab.on{background:#232c50;color:var(--cream);box-shadow:inset 0 0 0 1px #3a4780}
 @media (prefers-reduced-motion:reduce){.btn:active,.card:active,.path:active{transform:none}}
 </style>
 
@@ -133,7 +142,7 @@ canvas.px{image-rendering:auto}
     <h1>Crónicas<br>de Acero</h1>
     <p class="sub">Recluta una compañía de mercenarios, cruza tierras hostiles y no pierdas a nadie por el camino.</p>
     <button class="btn" id="bNew">Nueva campaña</button>
-    <button class="btn alt" id="bGuideT">Guía de terrenos</button>
+    <button class="btn alt" id="bGuideT">Guía</button>
     <div class="howto box" style="padding:10px">
       <p><b class="gold">1.</b> Empiezas con 1000 de oro. Contrata hasta 6 guerreros en la taberna.</p>
       <p><b class="gold">2.</b> En batalla toca un guerrero azul, elige casilla y luego atacar, habilidad o esperar.</p>
@@ -163,7 +172,7 @@ canvas.px{image-rendering:auto}
       <span class="tag" id="hTurn">TURNO 1</span>
       <span class="tag g" id="hGold">0</span>
       <span class="grow"></span>
-      <button class="btn alt" id="bGuide" style="padding:8px 12px;font-size:12px" aria-label="Guía de terrenos">?</button>
+      <button class="btn alt" id="bGuide" style="padding:8px 12px;font-size:12px" aria-label="Guía">?</button>
       <button class="btn alt" id="bEnd" style="padding:8px 10px;font-size:11px">Fin turno</button>
     </div>
     <div id="stageWrap"><canvas id="board" class="px"></canvas></div>
@@ -172,8 +181,9 @@ canvas.px{image-rendering:auto}
 
   <div class="modal" id="guide" hidden>
     <div class="sheet box">
-      <div class="row"><h2 class="grow">Guía de terrenos</h2><button class="btn alt" id="gClose">Cerrar</button></div>
-      <p class="note">El terreno donde está el <b>defensor</b> le da DEF y EVA. El terreno donde está el <b>atacante</b> puede darle acierto o alcance. MOV es lo que cuesta entrar en la casilla.</p>
+      <div class="row"><h2 class="grow">Guía</h2><button class="btn alt" id="gClose">Cerrar</button></div>
+      <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="terrenos">Terrenos</button><button class="tab" role="tab" data-tab="enemigos">Enemigos</button><button class="tab" role="tab" data-tab="heroes">Héroes</button></div>
+      <p class="note" id="gNote"></p>
       <div id="gList" class="glist"></div>
     </div>
   </div>
@@ -1228,10 +1238,46 @@ function defeat(){
   B=null;show('s-over');
 }
 
-// ---------- guía de terrenos ----------
-function openGuide(){
-  const L=$('#gList');L.innerHTML='';
-  for(const k of TERR_ORDER){const t=TERR[k];const tags=[];
+// ---------- guía ----------
+const HERO_INFO={
+  barbaro:['Atacante cuerpo a cuerpo','Ponlo en primera línea: aguanta y pega fuerte. Guarda la Furia para rematar a un enemigo grande.'],
+  pirata:['Hostigador','El Pistolazo no recibe contraataque. Úsalo para dar el golpe final y cobrar el oro extra.'],
+  paladin:['Tanque y apoyo','Mucha defensa y cura a quien tenga al lado. Ideal para sostener la línea junto a los atacantes.'],
+  brujo:['Mago oscuro','Ataca a 1-2 casillas con magia (la magia ignora la mitad de la defensa) y se cura con Drenar vida.'],
+  cazador:['Arquero','Mantenlo detrás de la primera línea: no puede atacar adyacente. En colina gana alcance.'],
+  caballero:['Tanque','La mejor defensa. En fortín, bosque o pasos estrechos bloquea el avance enemigo.'],
+  clerigo:['Sanador','Cura cada turno. Es frágil: protégelo detrás de tus tanques.'],
+  picaro:['Asesino','Mucha evasión, mucho crítico y el que más se mueve. La Puñalada ignora armaduras: úsala contra esqueletos y orcos.'],
+  mago:['Artillería mágica','Muy frágil pero la Bola de fuego daña a grupos enteros. Espera a que los enemigos se junten.'],
+  lancero:['Lancero','Ataca a 2 casillas, así los enemigos cuerpo a cuerpo no pueden contraatacarle. Ensartar golpea a dos en fila.'],
+  monje:['Luchador ágil','Rápido y esquivo. La Ráfaga golpea dos veces y el primer golpe no recibe contraataque.'],
+  druida:['Controlador','Atrapa con Raíces al enemigo más peligroso para que no llegue a tus unidades frágiles.'],
+};
+const FOE_INFO={
+  goblin:['Desde etapa 1','Rápido y débil. Ataca en grupo: no dejes a tus unidades frágiles aisladas.'],
+  arquero:['Desde etapa 1','Dispara a 2-3 casillas pero no puede atacar adyacente. Acércate y no podrá contraatacar.'],
+  bandido:['Desde etapa 1','Equilibrado y con buen crítico. Peligroso contra unidades de poca vida.'],
+  esqueleto:['Desde etapa 3','Defensa alta. La magia ignora la mitad de su defensa y la Puñalada del pícaro, toda.'],
+  chaman:['Desde etapa 3','Cura a sus aliados heridos y ataca con magia. Elimínalo primero.'],
+  orco:['Desde etapa 5','Mucha vida y golpes muy fuertes. Recíbelo con tanques o en terreno defensivo.'],
+  jefe:['Cada 5 etapas','Jefe de la batalla: vida y ataque enormes. Cura a tu grupo antes del choque y concentra todos los ataques sobre él.'],
+};
+const GNOTE={
+  terrenos:'El terreno donde está el <b>defensor</b> le da DEF y EVA. El terreno donde está el <b>atacante</b> puede darle acierto o alcance. MOV es lo que cuesta entrar en la casilla.',
+  enemigos:'Estadísticas a nivel 1. Los enemigos <b>se hacen más fuertes</b> a medida que avanzas de etapa.',
+  heroes:'Contrata héroes en la taberna con tu oro. Cada clase tiene una <b>habilidad</b> que se recarga tras usarla. Si un héroe cae, lo pierdes para siempre.',
+};
+const rngTxt=r=>r[0]===r[1]?`${r[0]}`:`${r[0]}-${r[1]}`;
+const statTags=c=>[['',`PV ${c.hp}`],['',`ATQ ${c.atk}`],['',`DEF ${c.def}`],['',`MOV ${c.mov}`],['',`ALC ${rngTxt(c.rng)}`],['',`EVA ${c.eva}%`],['',`CRÍT ${c.crit}%`]];
+const tagHtml=tags=>`<div class="tags">${tags.map(([c,x])=>`<span class="tg ${c}">${x}</span>`).join('')}</div>`;
+function guideRow(cv,html){const row=document.createElement('div');row.className='trow';row.appendChild(cv);row.insertAdjacentHTML('beforeend',`<div>${html}</div>`);return row}
+function portraitCanvas(kind,team){const cv=document.createElement('canvas');drawPortrait(cv,kind,team);cv.className='por'+(team==='e'?' foe':'');return cv}
+let gTab='terrenos';
+function renderGuide(tab){
+  gTab=tab;const L=$('#gList');L.innerHTML='';L.scrollTop=0;$('#guide .sheet').scrollTop=0;
+  for(const b of document.querySelectorAll('#guide .tab')){const on=b.dataset.tab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)}
+  $('#gNote').innerHTML=GNOTE[tab];
+  if(tab==='terrenos')for(const k of TERR_ORDER){const t=TERR[k];const tags=[];
     tags.push(t.cost>=99?['no','MOV: infranqueable']:[t.cost>1?'dn':'',`MOV: cuesta ${t.cost}`]);
     if(t.movB)tags.push(['up',`+${t.movB} MOV al empezar aquí`]);
     tags.push([t.def>0?'up':t.def<0?'dn':'',`DEF ${t.def>0?'+':''}${t.def}`]);
@@ -1241,16 +1287,23 @@ function openGuide(){
     if(t.heal)tags.push(['up','Cura 20% por turno']);
     if(t.dmg)tags.push(['dn',`Pierde ${t.dmg*100}% PV por turno`]);
     if(t.from){const bn=Object.values(BIOMES).find(b=>b.from===t.from).name;tags.push(['no',`${bn} · desde etapa ${t.from}`])}
-    const row=document.createElement('div');row.className='trow';
-    const cv=thumbCanvas(k);row.appendChild(cv);
-    row.insertAdjacentHTML('beforeend',`<div><div class="tn">${t.name}</div><div class="tags">${tags.map(([c,x])=>`<span class="tg ${c}">${x}</span>`).join('')}</div><p>${t.desc}</p></div>`);
-    L.appendChild(row)}
-  $('#guide').hidden=false;
+    L.appendChild(guideRow(thumbCanvas(k),`<div class="tn">${t.name}</div>${tagHtml(tags)}<p>${t.desc}</p>`))}
+  if(tab==='heroes')for(const k in CLASSES){const c=CLASSES[k],a=ABIL[c.abil],[role,tip]=HERO_INFO[k];
+    const tags=statTags(c);if(c.magic)tags.push(['no','Mágico']);
+    const cd=a.cd===1?'cada turno':`cada ${a.cd} turnos`;
+    L.appendChild(guideRow(portraitCanvas(k,'p'),`<div class="tn">${c.name} <span class="gold" style="font-size:13px">· ${c.cost} oro</span></div><div class="sub">${role}</div>${tagHtml(tags)}
+      <div class="ab"><b>${a.name}</b> (${cd}${a.rng?', alcance '+rngTxt(a.rng):''}): ${a.desc}</div>
+      ${c.passive?`<p class="ab">${c.passive}</p>`:''}<p>${c.lore}</p><p class="tip">Consejo: ${tip}</p>`))}
+  if(tab==='enemigos')for(const k in FOES){const f=FOES[k],[when,desc]=FOE_INFO[k];
+    const tags=statTags(f);if(f.magic)tags.push(['no','Mágico']);if(f.heals)tags.push(['up','Cura a aliados']);if(f.boss)tags.push(['dn','Jefe']);
+    L.appendChild(guideRow(portraitCanvas(k,'e'),`<div class="tn">${f.name}</div><div class="sub">${when}</div>${tagHtml(tags)}<p>${desc}</p>`))}
 }
+function openGuide(tab){renderGuide(typeof tab==='string'?tab:gTab);$('#guide').hidden=false}
+for(const b of document.querySelectorAll('#guide .tab'))b.onclick=()=>renderGuide(b.dataset.tab);
 function thumbCanvas(k){const src=terrainThumb(k);const c=mk(src.width,src.height);c.getContext('2d').drawImage(src,0,0);return c}
 $('#gClose').onclick=()=>$('#guide').hidden=true;
 $('#guide').onclick=e=>{if(e.target.id==='guide')$('#guide').hidden=true};
-$('#bGuide').onclick=openGuide;$('#bGuideT').onclick=openGuide;
+$('#bGuide').onclick=()=>openGuide('terrenos');$('#bGuideT').onclick=()=>openGuide();
 
 // ---------- arranque ----------
 $('#bNew').onclick=()=>{newRun();show('s-shop');renderShop('tavern')};
