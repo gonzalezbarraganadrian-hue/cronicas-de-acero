@@ -105,7 +105,7 @@ canvas.px{image-rendering:auto}
 .rnode.sel{outline:3px solid #fff;outline-offset:3px;animation:none}
 .rnode.t-boss{width:56px;height:56px;margin:-28px 0 0 -28px;font-size:26px}
 @keyframes pulse{50%{box-shadow:0 3px 0 #000,0 0 0 6px rgba(200,212,255,.25)}}
-.t-normal{background:#5a6aa8}.t-elite{background:#b8453a}.t-rest{background:#3f9a52}.t-treasure{background:#c89a2a;color:#2a1a00!important}.t-mystery{background:#7a4ab0}.t-boss{background:#2a1a1e;color:#ff6a5a!important;border-color:#e0524a!important}
+.t-normal{background:#5a6aa8}.t-tavern{background:#8a5a2a}.t-elite{background:#b8453a}.t-rest{background:#3f9a52}.t-treasure{background:#c89a2a;color:#2a1a00!important}.t-mystery{background:#7a4ab0}.t-boss{background:#2a1a1e;color:#ff6a5a!important;border-color:#e0524a!important}
 .rlegend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);margin-bottom:8px}
 .rlegend i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;margin-right:4px;font-style:normal;font-weight:900;font-size:11px;color:#fff;border:1px solid #000}
 .rinfo{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px}
@@ -178,7 +178,7 @@ canvas.px{image-rendering:auto}
       <p><b class="gold">1.</b> Empiezas con 1000 de oro. Contrata hasta 6 guerreros en la taberna.</p>
       <p><b class="gold">2.</b> En batalla toca un guerrero azul, elige casilla y luego atacar, habilidad o esperar.</p>
       <p><b class="gold">3.</b> El terreno importa: bosques y colinas dan defensa y evasión, los fortines curan.</p>
-      <p><b class="gold">4.</b> Los caídos no vuelven. Cura y recluta en el campamento entre combates.</p>
+      <p><b class="gold">4.</b> Los caídos no vuelven. Cura en el campamento y recluta en las tabernas 🍺 del mapa.</p>
     </div>
   </section>
 
@@ -194,6 +194,15 @@ canvas.px{image-rendering:auto}
     <div style="position:sticky;bottom:-12px;background:var(--ink);padding-block:10px" class="row">
       <span class="note grow" id="shopNote">Toca una carta para contratar.</span>
       <button class="btn" id="bDepart">A la batalla</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-map" hidden>
+    <div class="topline"><h2 id="mapTitle" class="grow">Mapa</h2><span class="purse" id="mapGold"></span><button class="btn alt mbtn" id="bMenuM" aria-label="Menú">☰</button></div>
+    <div id="mapBox"></div>
+    <div style="position:sticky;bottom:-12px;background:var(--ink);padding-block:10px;display:grid;gap:8px">
+      <div class="box rinfo" id="mapInfo"></div>
+      <button class="btn alt" id="mapBack">Volver al campamento</button>
     </div>
   </section>
 
@@ -298,10 +307,10 @@ const CLASSES={
   espartano:{name:'Espartano',cost:260,hp:28,atk:8,def:5,mov:4,rng:[1,1],eva:5,crit:5,abil:'escudazo',pas:['falange'],secret:true,unlock:'Gana una batalla de élite empezándola con 3 héroes o menos.',
     lore:'Lanza, escudo y disciplina. Más fuerte junto a sus aliados.',
     look:{skin:'#d89a6a',top:'#c8923e',top2:'#a02020',armor:true,pants:'#a02020',boots:'#8a5a2a',head:'crested',helm:'#c8923e',plume:'#c02020',cape:'#a02020',weapon:'spear',off:'shield',shield:'#c8923e',emblem:'#a02020'}},
-  samurai:{name:'Samurái',cost:300,hp:26,atk:10,def:3,mov:5,rng:[1,1],eva:15,crit:15,abil:'iaido',secret:true,unlock:'Derrota al jefe de la etapa 10.',
+  samurai:{name:'Samurái',cost:300,hp:26,atk:10,def:3,mov:5,rng:[1,1],eva:15,crit:15,abil:'iaido',secret:true,unlock:'Derrota al jefe de las Ciénagas (etapa 20).',
     lore:'Maestro de la katana: golpes certeros y letales.',
     look:{skin:'#e8c098',hair:'#1a1a1a',top:'#a02020',top2:'#1a1a1a',armor:true,pants:'#2a2a3a',boots:'#1a1a1a',head:'kabuto',helm:'#2a2a30',weapon:'katana'}},
-  ingeniero:{name:'Ingeniero',cost:280,hp:22,atk:7,def:2,mov:4,rng:[1,1],eva:10,crit:5,abil:'torreta',secret:true,unlock:'Llega a la etapa 15.',
+  ingeniero:{name:'Ingeniero',cost:280,hp:22,atk:7,def:2,mov:4,rng:[1,1],eva:10,crit:5,abil:'torreta',secret:true,unlock:'Llega a la Tundra helada (etapa 21).',
     lore:'Construye torretas que disparan solas al final de tu turno.',
     look:{skin:'#e8b888',hair:'#6a4a2a',top:'#7a5a3a',top2:'#c8923e',pants:'#4a4a5a',boots:'#3a2a1a',head:'goggles',weapon:'hammer'}},
 };
@@ -352,21 +361,58 @@ const isOpen=k=>!CLASSES[k].secret||!!UNL[k];
 function unlock(k){if(UNL[k])return;UNL[k]=1;try{localStorage.setItem('cda_unlocks',JSON.stringify(UNL))}catch(e){}if(run)(run.newUnl||(run.newUnl=[])).push(k)}
 function unlockMsg(){const l=(run&&run.newUnl)||[];if(run)run.newUnl=[];return l.map(k=>`<span style="color:#9fe0ff">🔓 ¡Héroe secreto desbloqueado: <b>${CLASSES[k].name}</b>! Ya puedes contratarlo.</span>`).join('')}
 const GOB={skin:'#7cba4a',eyes:'#ff4040',hairStyle:'bald',top:'#6b4a2a',top2:'#4a3020',pants:'#5a4030',boots:'#3a2818',scale:.92};
+const LIZ={skin:'#4a9a6a',eyes:'#ffd23a',hairStyle:'bald',top:'#6a5030',top2:'#3a2a18',bare:true,pants:'#5a4028',boots:'#3a6a4a',extras:['crest'],weapon:'spear',off:'shield',shield:'#6a5030',emblem:'#c8a060'};
+const ICEW={skin:'#e8f0ff',hair:'#d8f0ff',hairStyle:'long',eyes:'#40c8ff',glow:true,top:'#4a8ac8',top2:'#e0f4ff',robe:true,weapon:'staff',orb:'#a0e8ff'};
+const MUM={skin:'#d8cca8',eyes:'#ffd040',glow:true,hairStyle:'bald',top:'#d8cca8',top2:'#a89870',pants:'#c8bc98',boots:'#b8ac88',extras:['bandages']};
+const NOM={skin:'#c08a5a',top:'#c8a870',top2:'#7a3a2a',pants:'#8a6a4a',boots:'#5a3a2a',head:'hood',hood:'#e0d0a8',extras:['mask'],mask:'#e0d0a8'};
+// reg = región donde aparece · late = solo en la segunda mitad de la región
 const FOES={
-  goblin:{name:'Goblin',hp:14,atk:6,def:1,mov:5,rng:[1,1],eva:15,crit:5,look:{...GOB,extras:['ears'],weapon:'club'}},
-  arquero:{name:'Arquero goblin',hp:12,atk:6,def:0,mov:4,rng:[2,3],eva:15,crit:5,look:{...GOB,top:'#5a5a30',extras:['ears'],head:'bandana',band:'#8a3a2a',weapon:'bow'}},
-  bandido:{name:'Bandido',hp:20,atk:8,def:2,mov:5,rng:[1,1],eva:10,crit:10,
+  // --- Praderas ---
+  goblin:{name:'Goblin',reg:'pradera',hp:14,atk:6,def:1,mov:5,rng:[1,1],eva:15,crit:5,look:{...GOB,extras:['ears'],weapon:'club'}},
+  arquero:{name:'Arquero goblin',reg:'pradera',hp:12,atk:6,def:0,mov:4,rng:[2,3],eva:15,crit:5,look:{...GOB,top:'#5a5a30',extras:['ears'],head:'bandana',band:'#8a3a2a',weapon:'bow'}},
+  lobo:{name:'Lobo',reg:'pradera',hp:15,atk:6,def:0,mov:6,rng:[1,1],eva:20,crit:10,look:{beast:true,fur:'#7a6a5a',fur2:'#c8b8a0',eyes:'#ffcc33'}},
+  bandido:{name:'Bandido',reg:'pradera',hp:20,atk:8,def:2,mov:5,rng:[1,1],eva:10,crit:10,
     look:{skin:'#d8a878',hair:'#2a1a10',top:'#5a4a3a',top2:'#3a2a1a',pants:'#4a3a30',boots:'#2a1a10',head:'hood',hood:'#4a3a30',extras:['mask'],mask:'#a83226',weapon:'dagger',off:'dagger'}},
-  esqueleto:{name:'Esqueleto',hp:18,atk:7,def:3,mov:4,rng:[1,1],eva:5,crit:5,
-    look:{skin:'#e6e0cc',skeleton:true,eyes:'#ff6a2a',hairStyle:'bald',top:'#e6e0cc',top2:'#8a8270',bare:true,pants:'#3a3440',boots:'#cfc8b4',extras:['ribs'],weapon:'sword',blade:'#a88a6a',off:'shield',shield:'#5a4a3a',emblem:'#8a8270'}},
-  chaman:{name:'Chamán goblin',hp:16,atk:7,def:1,mov:4,rng:[1,2],eva:10,crit:0,magic:true,heals:true,
+  chaman:{name:'Chamán goblin',reg:'pradera',late:true,hp:16,atk:7,def:1,mov:4,rng:[1,2],eva:10,crit:0,magic:true,heals:true,
     look:{...GOB,eyes:'#ffdd33',top:'#6a3a6a',top2:'#e6e0cc',robe:true,extras:['ears'],head:'feather',plume:'#3ab0e0',weapon:'staff',orb:'#c060ff'}},
-  orco:{name:'Orco',hp:28,atk:10,def:3,mov:4,rng:[1,1],eva:0,crit:5,
-    look:{skin:'#5f8a4a',eyes:'#ffdd33',hair:'#2a2a22',hairStyle:'wild',top:'#4a4a52',top2:'#7a3a2a',armor:true,pants:'#3a3a40',boots:'#2a2a2a',extras:['tusks'],weapon:'axe',scale:1.06}},
-  jefe:{name:'Señor de la Guerra',hp:52,atk:13,def:5,mov:4,rng:[1,1],eva:5,crit:10,boss:true,
+  jefe:{name:'Señor de la Guerra',reg:'pradera',boss:true,hp:52,atk:13,def:5,mov:4,rng:[1,1],eva:5,crit:10,
     look:{skin:'#5f8a4a',eyes:'#ff3030',top:'#3a3a44',top2:GOLD,armor:true,pants:'#3a3a40',boots:'#222222',head:'helmet',helm:'#4a4a52',horns:true,cape:'#9a2020',extras:['tusks'],weapon:'axeBig',scale:1.14}},
+  // --- Ciénagas ---
+  esqueleto:{name:'Esqueleto',reg:'cienaga',hp:18,atk:7,def:3,mov:4,rng:[1,1],eva:5,crit:5,
+    look:{skin:'#e6e0cc',skeleton:true,eyes:'#ff6a2a',hairStyle:'bald',top:'#e6e0cc',top2:'#8a8270',bare:true,pants:'#3a3440',boots:'#cfc8b4',extras:['ribs'],weapon:'sword',blade:'#a88a6a',off:'shield',shield:'#5a4a3a',emblem:'#8a8270'}},
+  lagarto:{name:'Hombre lagarto',reg:'cienaga',hp:22,atk:8,def:3,mov:4,rng:[1,1],eva:10,crit:5,amph:true,look:LIZ},
+  arqesq:{name:'Arquero esqueleto',reg:'cienaga',hp:15,atk:7,def:2,mov:4,rng:[2,3],eva:10,crit:5,
+    look:{skin:'#e6e0cc',skeleton:true,eyes:'#ff6a2a',hairStyle:'bald',top:'#e6e0cc',top2:'#8a8270',bare:true,pants:'#3a3440',boots:'#cfc8b4',head:'hood',hood:'#3a3a32',weapon:'bow',back:'quiver'}},
+  bruja:{name:'Bruja del pantano',reg:'cienaga',late:true,hp:16,atk:8,def:1,mov:4,rng:[1,2],eva:10,crit:5,magic:true,
+    look:{skin:'#a8c890',hair:'#2a2a1a',hairStyle:'long',eyes:'#c0ff40',glow:true,top:'#3a4a2a',top2:'#6a3a6a',robe:true,head:'wizhat',hat:'#2a3a1e',weapon:'staff',orb:'#9aff4a'}},
+  reylagarto:{name:'Rey Lagarto',reg:'cienaga',boss:true,hp:60,atk:13,def:5,mov:4,rng:[1,1],eva:10,crit:10,amph:true,regen:true,
+    look:{...LIZ,head:'crown',cape:'#2a5a4a',scale:1.16,weapon:'halberd',off:'shield',shield:'#2a5a4a'}},
+  // --- Tundra helada ---
+  lobonieve:{name:'Lobo de las nieves',reg:'tundra',hp:18,atk:7,def:1,mov:6,rng:[1,1],eva:20,crit:10,look:{beast:true,fur:'#e8eef6',fur2:'#ffffff',eyes:'#40c0ff'}},
+  saqueador:{name:'Saqueador norteño',reg:'tundra',hp:24,atk:10,def:2,mov:4,rng:[1,1],eva:5,crit:15,
+    look:{skin:'#e8c0a0',hair:'#e0c070',top:'#7a6a5a',top2:'#4a3a2a',pants:'#5a4a3a',boots:'#3a2a1a',head:'helmet',helm:'#9aa4b4',horns:true,extras:['beard'],weapon:'axe',off:'shield',shield:'#6a3a1a',emblem:'#c8c8d0'}},
+  hechicera:{name:'Hechicera de hielo',reg:'tundra',hp:16,atk:8,def:1,mov:4,rng:[1,2],eva:10,crit:5,magic:true,freeze:true,look:ICEW},
+  yeti:{name:'Yeti',reg:'tundra',late:true,hp:34,atk:11,def:2,mov:4,rng:[1,1],eva:0,crit:5,
+    look:{skin:'#b8c8dc',eyes:'#40a0ff',hair:'#f4f8ff',hairStyle:'wild',top:'#f4f8ff',top2:'#c8d8e8',pants:'#e8f0f8',boots:'#c8d8e8',extras:['tusks'],scale:1.16}},
+  reina:{name:'Reina del Hielo',reg:'tundra',boss:true,hp:56,atk:13,def:4,mov:4,rng:[1,2],eva:10,crit:10,magic:true,freeze:true,look:{...ICEW,head:'crown',cape:'#bfe6ff',scale:1.14}},
+  // --- Desierto ---
+  momia:{name:'Momia',reg:'desierto',hp:26,atk:9,def:3,mov:3,rng:[1,1],eva:0,crit:5,regen:true,look:MUM},
+  nomada:{name:'Nómada',reg:'desierto',hp:20,atk:9,def:2,mov:6,rng:[1,2],eva:15,crit:5,look:{...NOM,weapon:'spear'}},
+  tirador:{name:'Arquero del desierto',reg:'desierto',hp:16,atk:8,def:1,mov:4,rng:[2,3],eva:15,crit:10,look:{...NOM,hood:'#a86a3a',mask:'#a86a3a',weapon:'bow',back:'quiver'}},
+  cultista:{name:'Cultista del sol',reg:'desierto',late:true,hp:18,atk:9,def:1,mov:4,rng:[1,2],eva:5,crit:5,magic:true,
+    look:{skin:'#c08a5a',eyes:'#ffb020',glow:true,top:'#c87a2a',top2:'#ffd040',robe:true,head:'hood',hood:'#a85a1a',weapon:'staff',orb:'#ffd040'}},
+  faraon:{name:'Faraón no muerto',reg:'desierto',boss:true,hp:64,atk:14,def:6,mov:4,rng:[1,1],eva:5,crit:10,regen:true,look:{...MUM,head:'nemes',cape:'#2a4aa8',scale:1.14,weapon:'staff',orb:'#40e0ff'}},
+  // --- Volcán ---
+  orco:{name:'Orco',reg:'volcan',hp:28,atk:10,def:3,mov:4,rng:[1,1],eva:0,crit:5,
+    look:{skin:'#5f8a4a',eyes:'#ffdd33',hair:'#2a2a22',hairStyle:'wild',top:'#4a4a52',top2:'#7a3a2a',armor:true,pants:'#3a3a40',boots:'#2a2a2a',extras:['tusks'],weapon:'axe',scale:1.06}},
+  diablillo:{name:'Diablillo',reg:'volcan',hp:16,atk:9,def:1,mov:5,rng:[1,2],eva:20,crit:10,magic:true,ignis:true,
+    look:{skin:'#d04030',eyes:'#ffe040',glow:true,hairStyle:'bald',horns:true,top:'#d04030',top2:'#5a1a1a',bare:true,pants:'#5a1a1a',boots:'#3a0a0a',scale:.9,weapon:'staff',orb:'#ff8a20'}},
+  golem:{name:'Gólem de lava',reg:'volcan',late:true,hp:40,atk:12,def:6,mov:3,rng:[1,1],eva:0,crit:5,ignis:true,
+    look:{skin:'#4a3a3a',eyes:'#ffa020',glow:true,hairStyle:'bald',top:'#4a3a3a',top2:'#2a2020',bare:true,pants:'#3a2a2a',boots:'#2a1a1a',extras:['cracks'],scale:1.2}},
+  demonio:{name:'Demonio de fuego',reg:'volcan',boss:true,hp:70,atk:15,def:6,mov:4,rng:[1,1],eva:5,crit:10,ignis:true,
+    look:{skin:'#a02020',eyes:'#ffe040',glow:true,hairStyle:'bald',horns:true,top:'#3a1a1a',top2:'#ff8a20',armor:true,pants:'#2a1010',boots:'#1a0a0a',cape:'#3a0a0a',extras:['cracks'],weapon:'axeBig',scale:1.2}},
 };
-
+const FOE_FLAGS=['freeze','regen','amph','ignis'];
 // ================= habilidades =================
 const ABIL={
   furia:{name:'Furia',cd:3,rng:[1,1],tgt:'enemy',desc:'Golpe devastador con x1.8 de daño.',o:{mult:1.8}},
@@ -478,7 +524,7 @@ function drawChar(g,L){
     }
   }
   // --- pelo ---
-  if(L.hairStyle!=='bald'&&!['helmet','fullhelm','hood','wizhat','tricorn','kabuto','crested'].includes(L.head)){
+  if(L.hairStyle!=='bald'&&!['helmet','fullhelm','hood','wizhat','tricorn','kabuto','crested','nemes'].includes(L.head)){
     if(L.hairStyle==='wild'){P();g.moveTo(7,7.4);g.lineTo(5.2,3.6);g.lineTo(8.6,5);g.lineTo(9.2,1.6);g.lineTo(11.2,4);g.lineTo(12.8,.9);g.lineTo(13.8,4);g.lineTo(16.2,1.8);g.lineTo(15.8,4.9);g.lineTo(18.8,3.8);g.lineTo(17,7.4);g.closePath();paint(g,vgrad(g,L.hair,1,8))}
     P();g.moveTo(6.8,10.4);g.lineTo(6.8,8.6);g.arc(12,8.6,5.2,PI,2*PI);g.lineTo(17.2,10.4);g.lineTo(16.2,8.3);g.lineTo(15,9.3);g.lineTo(13.8,7.5);g.lineTo(12.2,8.8);g.lineTo(10.6,7.4);g.lineTo(9.2,8.9);g.lineTo(7.8,8);g.closePath();paint(g,vgrad(g,L.hair,3.4,10.4));
     g.fillStyle='rgba(255,255,255,.25)';P();g.ellipse(10,5.4,1.6,.6,-.3,0,2*PI);g.fill();
@@ -488,6 +534,10 @@ function drawChar(g,L){
   if(ex('beard')){P();g.moveTo(7.3,10.4);g.quadraticCurveTo(7.4,16.6,12,17.6);g.quadraticCurveTo(16.6,16.6,16.7,10.4);g.quadraticCurveTo(14.8,12.6,12,12.6);g.quadraticCurveTo(9.2,12.6,7.3,10.4);g.closePath();paint(g,vgrad(g,L.hair,10,18))}
   if(ex('mask')){P();g.moveTo(7.1,10.9);g.lineTo(16.9,10.9);g.quadraticCurveTo(16.4,14.6,12,14.6);g.quadraticCurveTo(7.6,14.6,7.1,10.9);g.closePath();paint(g,vgrad(g,L.mask,10,15))}
   if(ex('patch')){P();g.moveTo(7,7.4);g.lineTo(17,11);g.lineWidth=.4;g.strokeStyle=OL;g.stroke();P();g.ellipse(13.85,10,1.2,1.1,0,0,2*PI);paint(g,'#1e1a2b',.3)}
+  if(ex('bandages')){g.strokeStyle='rgba(110,92,60,.55)';g.lineWidth=.4;for(const[y0,y1]of[[5.2,6],[7.2,6.6],[11.8,12.6],[13.2,12.8],[14.6,15.3],[16.2,15.6]]){P();g.moveTo(7.6,y0);g.lineTo(16.4,y1);g.stroke()}}
+  if(ex('cracks')){g.save();g.shadowColor='#ff8a20';g.shadowBlur=1.6;g.strokeStyle='#ffa030';g.lineWidth=.45;
+    for(const pts of[[[9.6,13.6],[11,15.2],[10.2,16.8]],[[14.4,13.8],[13.2,15.4],[14.2,17]],[[8.6,6.6],[9.8,8]],[[15.2,6],[14.2,7.4],[15,8.4]]]){P();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}g.restore()}
+  if(ex('crest'))for(let i=0;i<4;i++){P();const x=9+i*2;g.moveTo(x-.9,4.6+Math.abs(i-1.5)*.5);g.lineTo(x,1.8+Math.abs(i-1.5)*.6);g.lineTo(x+.9,4.6+Math.abs(i-1.5)*.5);g.closePath();paint(g,shade(L.skin,-.25),.35)}
   if(ex('tusks'))for(const x of[10.6,13.4]){P();g.moveTo(x-.5,12.3);g.lineTo(x,10.6);g.lineTo(x+.5,12.3);g.closePath();paint(g,'#fffbe8',.3)}
   // --- cabeza: equipo ---
   head(g,L);
@@ -541,6 +591,11 @@ function head(g,L){
     case 'goggles':
       P();g.roundRect(6.6,5.6,10.8,1.4,.7);paint(g,'#3a2a1a',.35);
       for(const x of[9.8,14.2]){P();g.arc(x,6.2,1.45,0,2*PI);paint(g,'#8a7a5a',.4);P();g.arc(x,6.2,.95,0,2*PI);g.fillStyle='#8ad0ff';g.fill();g.fillStyle='rgba(255,255,255,.7)';P();g.arc(x-.35,5.85,.3,0,2*PI);g.fill()}break;
+    case 'nemes':
+      P();g.moveTo(6.4,13.6);g.lineTo(6.2,8.2);g.arc(12,8.2,5.8,PI,2*PI);g.lineTo(17.8,13.6);g.lineTo(16.1,13.6);g.lineTo(16.2,9.2);g.lineTo(7.8,9.2);g.lineTo(7.9,13.6);g.closePath();paint(g,hgrad(g,GOLD,6,18));
+      g.strokeStyle='#2a4aa8';g.lineWidth=.65;for(const y of[4.2,6.2]){P();g.moveTo(6.8,y+2);g.quadraticCurveTo(12,y-1.4,17.2,y+2);g.stroke()}
+      for(const x of[6.9,17.1]){P();g.moveTo(x,10);g.lineTo(x,13.2);g.stroke()}
+      P();g.arc(12,3,.9,0,2*PI);paint(g,GOLD,.3);break;
     case 'crown':
       P();g.moveTo(8.2,5.8);g.lineTo(7.8,2.2);g.lineTo(9.9,3.8);g.lineTo(12,1);g.lineTo(14.1,3.8);g.lineTo(16.2,2.2);g.lineTo(15.8,5.8);g.closePath();paint(g,hgrad(g,GOLD,8,16),.4);
       g.fillStyle='#c0392b';P();g.arc(12,4.4,.55,0,2*PI);g.fill();break;
@@ -601,13 +656,26 @@ function sprite(kind,variant=''){
     for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;if(variant==='white'){p[i]=p[i+1]=p[i+2]=255}else{const v=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)*.72;p[i]=v;p[i+1]=v;p[i+2]=v+12}}
     g.putImageData(id,0,0);}
   else{c=mk(24*SK,(24+OFF)*SK);const g=c.getContext('2d');g.scale(SK,SK);g.translate(0,OFF);g.lineJoin='round';g.lineCap='round';
-    if(kind==='torreta'||kind==='catapulta')machine(g,kind==='catapulta');else drawChar(g,lookOf(kind))}
+    if(kind==='torreta'||kind==='catapulta')machine(g,kind==='catapulta');else{const L=lookOf(kind);if(L.beast)beast(g,L);else drawChar(g,L)}}
   sprCache.set(k,c);return c;
 }
 // clave de sprite: clase + nivel de evolución (p.ej. 'picaro@2')
 const sprKey=u=>u.kind+(u.tier?'@'+u.tier:'');
 function lookOf(key){const[k,t]=key.split('@');const d=CLASSES[k]||FOES[k];const L=Object.assign({},LOOK0,d.look);
   for(let i=0;i<(+t||0);i++)Object.assign(L,EVO[k][i].look);L.extras=L.extras||[];return L}
+// cuadrúpedos (lobos): mira a la derecha, como los demás sprites
+function beast(g,L){const P=()=>g.beginPath(),c=L.fur;
+  P();g.moveTo(5.8,13.4);g.quadraticCurveTo(1.6,11.6,2.2,7.6);g.quadraticCurveTo(4.2,11,7.2,12.4);g.closePath();paint(g,vgrad(g,c,8,14),.45);
+  for(const[x,dk]of[[6.6,1],[14.8,1],[8.8,0],[16.8,0]]){P();g.roundRect(x,15.4,1.9,6,.9);paint(g,vgrad(g,dk?shade(c,-.25):c,15,21.4),.4)}
+  P();g.ellipse(11.6,14.2,6.6,3.7,-.06,0,2*PI);paint(g,rgrad(g,c,11,13,6.8));
+  P();g.ellipse(15,15.4,2.4,1.8,0,0,2*PI);g.fillStyle=L.fur2;g.globalAlpha=.6;g.fill();g.globalAlpha=1;
+  for(const dx of[-1.3,1]){P();g.moveTo(16.3+dx,8.6);g.lineTo(16.9+dx,4.8);g.lineTo(18.6+dx,8.2);g.closePath();paint(g,shade(c,-.1),.4)}
+  P();g.ellipse(17.6,10.6,3.5,3.1,0,0,2*PI);paint(g,rgrad(g,c,17.4,10.4,3.6));
+  P();g.moveTo(19.6,9.8);g.quadraticCurveTo(23.6,10.4,22.8,12.2);g.quadraticCurveTo(20.8,13.4,18.8,12.6);g.closePath();paint(g,vgrad(g,L.fur2,10,13),.4);
+  g.fillStyle=OL;P();g.arc(22.6,10.9,.6,0,2*PI);g.fill();
+  g.save();g.shadowColor=L.eyes;g.shadowBlur=1.5;P();g.ellipse(18.7,9.8,.55,.7,0,0,2*PI);g.fillStyle=L.eyes;g.fill();g.restore();
+  g.fillStyle='#fffbe8';for(const x of[20,21.2]){P();g.moveTo(x-.3,12.3);g.lineTo(x,13.3);g.lineTo(x+.3,12.3);g.fill()}
+}
 function machine(g,cat){const P=()=>g.beginPath();
   P();g.roundRect(5,16.8,14,4.6,1.4);paint(g,vgrad(g,'#8a6038',17,22));g.fillStyle='rgba(0,0,0,.25)';g.fillRect(5.6,18.8,12.8,.5);
   for(const x of[7,17]){P();g.arc(x,21.4,1.7,0,2*PI);paint(g,rgrad(g,'#5a4030',x,21.4,1.7),.4)}
@@ -648,15 +716,21 @@ const TERR={
   t:{name:'Fortín',cost:1,def:3,avo:20,heal:true,desc:'La mejor defensa. Cura un 20% de la vida máxima al empezar el turno de quien lo ocupa.'},
   h:{name:'Agua poco profunda',cost:2,def:0,avo:-10,hit:-10,desc:'Se puede vadear despacio. El fondo resbaladizo resta evasión y puntería a quien está dentro.'},
   w:{name:'Agua profunda',cost:99,def:0,avo:0,desc:'Infranqueable. Bloquea el paso, pero los ataques a distancia y la magia la cruzan.'},
-  s:{name:'Pantano',cost:3,def:0,avo:-10,hit:-10,dmg:.08,from:4,desc:'Fango y vapores tóxicos: muy lento, inestable y quita un 8% de la vida máxima al empezar el turno.'},
-  a:{name:'Arena',cost:2,def:-1,avo:-5,from:7,desc:'Dunas sueltas: cuesta avanzar y es difícil plantarse para defenderse.'},
-  l:{name:'Lava',cost:2,def:0,avo:0,dmg:.25,from:10,desc:'Roca fundida. Se puede cruzar, pero quema un 25% de la vida máxima al empezar el turno sobre ella. ¡Puede matar!'},
+  s:{name:'Pantano',cost:3,def:0,avo:-10,hit:-10,dmg:.08,from:11,desc:'Fango y vapores tóxicos: muy lento, inestable y quita un 8% de la vida máxima al empezar el turno.'},
+  n:{name:'Nieve profunda',cost:2,def:0,avo:-10,from:21,desc:'Te hundes hasta las rodillas: cuesta avanzar y es difícil esquivar.'},
+  i:{name:'Hielo',cost:1,def:-1,avo:-20,hit:-5,from:21,desc:'Lago helado y resbaladizo: se cruza rápido, pero pierdes el equilibrio (-1 DEF, -20 EVA y peor puntería).'},
+  a:{name:'Arena',cost:2,def:-1,avo:-5,from:31,desc:'Dunas sueltas: cuesta avanzar y es difícil plantarse para defenderse.'},
+  l:{name:'Lava',cost:2,def:0,avo:0,dmg:.25,from:41,desc:'Roca fundida. Se puede cruzar, pero quema un 25% de la vida máxima al empezar el turno sobre ella. ¡Puede matar!'},
 };
-const TERR_ORDER=['g','r','f','m','t','h','w','s','a','l'];
-const BIOMES={pradera:{name:'Praderas',from:1},cienaga:{name:'Ciénagas',from:4},desierto:{name:'Desierto',from:7},volcan:{name:'Volcán',from:10}};
-function biomeOf(st){if(st<=3)return'pradera';if(st<=6)return'cienaga';if(st<=9)return'desierto';if(st<=12)return'volcan';return pick(Object.keys(BIOMES))}
-const biomeName=st=>st>12?'Tierras salvajes':BIOMES[biomeOf(st)].name;
-const tName=k=>k==='g'&&B?({desierto:'Tierra firme',volcan:'Roca volcánica'}[B.biome]||TERR.g.name):TERR[k].name;
+const TERR_ORDER=['g','r','f','m','t','h','w','s','n','i','a','l'];
+// cada región dura 10 etapas y acaba con su jefe
+const REGION_LEN=10;
+const BIOMES={pradera:{name:'Praderas',from:1},cienaga:{name:'Ciénagas',from:11},tundra:{name:'Tundra helada',from:21},desierto:{name:'Desierto',from:31},volcan:{name:'Volcán',from:41}};
+const REGIONS=Object.keys(BIOMES);
+const regionIdx=st=>Math.floor((st-1)/REGION_LEN);
+function biomeOf(st){const i=regionIdx(Math.max(1,st));return i<REGIONS.length?REGIONS[i]:REGIONS[(i*7+3)%REGIONS.length]}
+const biomeName=st=>regionIdx(Math.max(1,st))>=REGIONS.length?'Tierras salvajes ('+BIOMES[biomeOf(st)].name+')':BIOMES[biomeOf(st)].name;
+const tName=k=>k==='g'&&B?({desierto:'Tierra firme',volcan:'Roca volcánica',tundra:'Llanura nevada'}[B.biome]||TERR.g.name):TERR[k].name;
 const rngOf=(u,x=u.x,y=u.y)=>{const r=u.rng;return(B&&r[1]>=2&&TERR[B.m[y][x]].rngB)?[r[0],r[1]+TERR[B.m[y][x]].rngB]:r};
 
 function vnoise(seed){const p=new Float32Array(65536);const r=rng(seed);for(let i=0;i<65536;i++)p[i]=r();
@@ -678,6 +752,7 @@ function paintMap(m,v,Kp,seed,frame=true,biome='pradera'){
     const dry=clamp((N2(wx/18+50,wy/18)-.6)*2.2,0,1)*.6;
     const i=(y*nw+x)*4;
     if(biome==='desierto'){d[i]=176+n*48;d[i+1]=140+n*40;d[i+2]=92+n*30}
+    else if(biome==='tundra'){d[i]=196+n*46-dry*30;d[i+1]=208+n*40-dry*22;d[i+2]=226+n*26-dry*8}
     else if(biome==='volcan'){const e=clamp((N2(wx/6,wy/6)-.7)*3,0,1);d[i]=54+n*40+e*40;d[i+1]=46+n*32+e*8;d[i+2]=44+n*28}
     else if(biome==='cienaga'){d[i]=52+n*50+dry*20;d[i+1]=80+n*60;d[i+2]=40+n*32}
     else{d[i]=58+n*72+dry*42;d[i+1]=108+n*84+dry*10;d[i+2]=38+n*40}
@@ -701,8 +776,9 @@ function paintMap(m,v,Kp,seed,frame=true,biome='pradera'){
   const tilesOf=k=>{const o=[];for(let y=0;y<R;y++)for(let x=0;x<C;x++)if(m[y][x]===k)o.push([x,y]);return o};
   // 3) briznas de hierba
   if(!lush){for(let i=0;i<C*R*5;i++){const x=rnd()*W,y=rnd()*H,t=at(x/T|0,y/T|0);if(t!=='g'&&t!=='m'&&t!=='f')continue;
-      if(rnd()<.5){P();g.ellipse(x,y,.3+rnd()*.5,.25+rnd()*.3,0,0,2*PI);g.fillStyle=biome==='volcan'?'rgba(20,14,12,.6)':'rgba(120,90,55,.6)';g.fill()}
-      else{g.strokeStyle=biome==='volcan'?'rgba(15,10,8,.55)':'rgba(130,95,55,.45)';g.lineWidth=.35;P();g.moveTo(x,y);g.lineTo(x+(rnd()-.5)*3,y+(rnd()-.5)*2);g.lineTo(x+(rnd()-.5)*4,y+(rnd()-.5)*3);g.stroke()}}
+      if(rnd()<.5){P();g.ellipse(x,y,.3+rnd()*.5,.25+rnd()*.3,0,0,2*PI);g.fillStyle=biome==='volcan'?'rgba(20,14,12,.6)':biome==='tundra'?'rgba(120,145,185,.5)':'rgba(120,90,55,.6)';g.fill()}
+      else{g.strokeStyle=biome==='volcan'?'rgba(15,10,8,.55)':biome==='tundra'?'rgba(130,155,195,.45)':'rgba(130,95,55,.45)';g.lineWidth=.35;P();g.moveTo(x,y);g.lineTo(x+(rnd()-.5)*3,y+(rnd()-.5)*2);g.lineTo(x+(rnd()-.5)*4,y+(rnd()-.5)*3);g.stroke()}}
+    if(biome==='tundra')for(let i=0;i<C*R*3;i++){const x=rnd()*W,y=rnd()*H;g.fillStyle='rgba(255,255,255,.85)';P();g.arc(x,y,.22+rnd()*.2,0,2*PI);g.fill()}
     if(biome==='volcan')for(let i=0;i<C*R;i++){const x=rnd()*W,y=rnd()*H;if(at(x/T|0,y/T|0)!=='g')continue;g.fillStyle='rgba(255,120,40,.55)';P();g.arc(x,y,.25,0,2*PI);g.fill()}}
   for(let i=0;i<(lush?C*R*16:0);i++){const x=rnd()*W,y=rnd()*H,t=at(x/T|0,y/T|0);if(t!=='g'&&t!=='f'&&t!=='m')continue;
     g.strokeStyle=rnd()<.5?'rgba(34,82,26,.55)':'rgba(160,215,115,.45)';g.lineWidth=.32;P();g.moveTo(x,y);g.quadraticCurveTo(x+.3,y-1,x+(rnd()-.5)*1.5,y-2.1);g.stroke()}
@@ -712,6 +788,12 @@ function paintMap(m,v,Kp,seed,frame=true,biome='pradera'){
     for(const[x,y]of sand)for(let i=0;i<4;i++){const px=x*T+3+rnd()*15,py=y*T+4+i*5+rnd()*2,w=4+rnd()*4;
       P();g.moveTo(px,py);g.quadraticCurveTo(px+w/2,py-1.4,px+w,py);g.lineWidth=.5;g.strokeStyle=biome==='volcan'?'rgba(30,24,20,.5)':'rgba(150,110,55,.45)';g.stroke();
       P();g.moveTo(px+.3,py-.5);g.quadraticCurveTo(px+w/2,py-1.9,px+w-.3,py-.5);g.lineWidth=.35;g.strokeStyle=biome==='volcan'?'rgba(200,190,180,.35)':'rgba(255,245,215,.55)';g.stroke()}}
+  // 3b2) nieve profunda: ventisqueros blancos con sombra azulada
+  const snow=tilesOf('n');
+  if(snow.length){blobs(snow,'n',13,'rgba(110,140,185,.42)');blobs(snow,'n',10.5,'#f7fbff');
+    for(const[x,y]of snow)for(let i=0;i<3;i++){const px=x*T+3+rnd()*14,py=y*T+6+i*6+rnd()*2,w=5+rnd()*4;
+      P();g.moveTo(px,py);g.quadraticCurveTo(px+w/2,py-1.6,px+w,py);g.lineWidth=.6;g.strokeStyle='rgba(130,160,205,.55)';g.stroke();
+      g.fillStyle='rgba(255,255,255,.9)';P();g.arc(px+w*.3,py-1.2,.3,0,2*PI);g.fill()}}
   // 3c) pantano: fango, charcos, juncos y nenúfares
   const swamp=tilesOf('s');
   if(swamp.length){blobs(swamp,'s',13,'rgba(52,62,30,.8)');blobs(swamp,'s',10,'rgba(66,76,38,.95)');blobs(swamp,'s',5,'rgba(40,62,50,.55)');
@@ -737,14 +819,24 @@ function paintMap(m,v,Kp,seed,frame=true,biome='pradera'){
     for(let y=0;y<R;y++)for(let x=0;x<C;x++)if(m[y][x]==='r')for(let i=0;i<6;i++){const a=rnd()*7,r=rnd()*5.5;P();g.ellipse(x*T+12+Math.cos(a)*r,y*T+12+Math.sin(a)*r,.4+rnd()*.6,.3+rnd()*.35,rnd()*3,0,2*PI);g.fillStyle=rnd()<.5?'#7d6040':'#e2c89a';g.fill()}
     // hierba que invade los bordes del camino
     for(let i=0;i<segs.length*30;i++){const s=segs[i%segs.length],t=rnd(),x=s[0]+(s[2]-s[0])*t,y=s[1]+(s[3]-s[1])*t,hor=s[1]===s[3],side=rnd()<.5?-1:1,o=6+rnd()*1.6;
-      const px=x+(hor?0:side*o),py=y+(hor?side*o:0);g.strokeStyle=rnd()<.5?'rgba(60,120,40,.8)':'rgba(140,200,95,.7)';g.lineWidth=.35;P();g.moveTo(px,py);g.quadraticCurveTo(px+.3,py-1,px+(rnd()-.5)*1.4,py-2);g.stroke()}
+      const px=x+(hor?0:side*o),py=y+(hor?side*o:0);g.strokeStyle=biome==='tundra'?(rnd()<.5?'rgba(250,252,255,.9)':'rgba(170,190,220,.7)'):biome==='desierto'||biome==='volcan'?'rgba(0,0,0,0)':rnd()<.5?'rgba(60,120,40,.8)':'rgba(140,200,95,.7)';g.lineWidth=.35;P();g.moveTo(px,py);g.quadraticCurveTo(px+.3,py-1,px+(rnd()-.5)*1.4,py-2);g.stroke()}
   }
+  // 4b) hielo: lago helado con reflejos y grietas
+  const ice=tilesOf('i');
+  if(ice.length){const isI=t=>t==='i';
+    upath(g,ice,isI,2.2);g.fillStyle='#8aaac4';g.fill();
+    const ig=g.createLinearGradient(0,0,W*.6,H);ig.addColorStop(0,'#e6f7ff');ig.addColorStop(1,'#a2d0ea');upath(g,ice,isI,.4);g.fillStyle=ig;g.fill();
+    g.save();upath(g,ice,isI,0);g.clip();
+    const DS=.3,ic=mk(Math.ceil(W*DS),Math.ceil(H*DS)),ig2=ic.getContext('2d');ig2.setTransform(DS,0,0,DS,0,0);upath(ig2,ice,isI,-6);ig2.fillStyle='rgba(120,180,220,.35)';ig2.fill();g.drawImage(ic,0,0,W,H);
+    for(const[x,y]of ice){for(let k=0;k<2;k++){const px=x*T+2+rnd()*15,py=y*T+3+rnd()*15;g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=.8;P();g.moveTo(px,py+3);g.lineTo(px+4,py);g.stroke();g.lineWidth=.4;P();g.moveTo(px+2.2,py+4);g.lineTo(px+5.2,py+1.8);g.stroke()}
+      g.strokeStyle='rgba(80,130,175,.55)';g.lineWidth=.35;let cx=x*T+4+rnd()*16,cy=y*T+4+rnd()*16;P();g.moveTo(cx,cy);for(let k=0;k<4;k++){cx+=(rnd()-.5)*9;cy+=(rnd()-.5)*9;g.lineTo(cx,cy)}g.stroke()}
+    g.restore()}
   // 5) agua: poco profunda (turquesa, se ve el fondo) y profunda (azul oscuro)
   const isWet=t=>t==='w'||t==='h',isDeep=t=>t==='w';
   const wt=[];for(let y=0;y<R;y++)for(let x=0;x<C;x++)if(isWet(m[y][x]))wt.push([x,y]);
   if(wt.length){
     const deep=wt.filter(([x,y])=>m[y][x]==='w');
-    upath(g,wt,isWet,2.8);g.fillStyle=biome==='volcan'?'#3a3230':'#d2b981';g.fill();upath(g,wt,isWet,1.5);g.fillStyle=biome==='volcan'?'#26201e':'#a48c5c';g.fill();
+    upath(g,wt,isWet,2.8);g.fillStyle=biome==='volcan'?'#3a3230':biome==='tundra'?'#c4d2e2':'#d2b981';g.fill();upath(g,wt,isWet,1.5);g.fillStyle=biome==='volcan'?'#26201e':biome==='tundra'?'#7d90aa':'#a48c5c';g.fill();
     const wl=mk(W*Kp,H*Kp),wg=wl.getContext('2d');wg.setTransform(Kp,0,0,Kp,0,0);
     upath(wg,wt,isWet,0);wg.fillStyle='rgba(236,248,255,.95)';wg.fill();
     const gr=wg.createLinearGradient(0,0,W*.4,H);gr.addColorStop(0,'#6cc4d8');gr.addColorStop(1,'#3c94c2');upath(wg,wt,isWet,-1);wg.fillStyle=gr;wg.fill();
@@ -783,7 +875,8 @@ function paintMap(m,v,Kp,seed,frame=true,biome='pradera'){
     P();g.roundRect(x-.6,y-h*.22,1.2,h*.24,.4);paint(g,'#5a3a1e',.4);
     for(let i=0;i<3;i++){const w=h*(.34-.075*i),by=y-h*(.16+.24*i),ty=by-h*.38;
       P();g.moveTo(x-w,by);g.quadraticCurveTo(x,by+h*.06,x+w,by);g.lineTo(x,ty);g.closePath();
-      const gg=g.createLinearGradient(x-w,0,x+w,0);gg.addColorStop(0,'#4f9a5a');gg.addColorStop(.5,'#2e7044');gg.addColorStop(1,'#1a4a2e');paint(g,gg,.55)}
+      const gg=g.createLinearGradient(x-w,0,x+w,0);gg.addColorStop(0,'#4f9a5a');gg.addColorStop(.5,'#2e7044');gg.addColorStop(1,'#1a4a2e');paint(g,gg,.55);
+      if(biome==='tundra'){P();g.moveTo(x-w*.78,by-h*.04);g.lineTo(x,ty+.1);g.lineTo(x+w*.78,by-h*.04);g.quadraticCurveTo(x+w*.4,by-h*.16,x+w*.1,by-h*.08);g.quadraticCurveTo(x-w*.2,by-h*.18,x-w*.78,by-h*.04);g.closePath();g.fillStyle='rgba(248,252,255,.96)';g.fill()}}
     P();g.moveTo(x-h*.02,y-h*.92);g.lineTo(x-h*.16,y-h*.6);g.lineWidth=.4;g.strokeStyle='rgba(200,240,190,.4)';g.stroke()};
   const bush=(x,y,r)=>{g.fillStyle='rgba(8,30,8,.3)';P();g.ellipse(x+.6,y+.3,r*1.2,r*.45,0,0,2*PI);g.fill();
     for(const[dx,dy]of[[-.6,0],[.6,0],[0,-.5]]){P();g.arc(x+dx*r,y-r*.5+dy*r,r*.7,0,2*PI);const gg=g.createRadialGradient(x+dx*r-r*.3,y-r*.8+dy*r,.1,x+dx*r,y-r*.5+dy*r,r*.7);gg.addColorStop(0,'#8acb62');gg.addColorStop(1,'#2f7034');paint(g,gg,.45)}};
@@ -795,7 +888,7 @@ function paintMap(m,v,Kp,seed,frame=true,biome='pradera'){
   const deadTree=(x,y,h)=>{g.fillStyle='rgba(0,0,0,.3)';P();g.ellipse(x+h*.2,y+.3,h*.3,h*.1,0,0,2*PI);g.fill();g.lineCap='round';
     const br=[[x,y,x,y-h*.7,1.4],[x,y-h*.45,x-h*.3,y-h*.8,.7],[x,y-h*.6,x+h*.32,y-h*.95,.7],[x-h*.18,y-h*.66,x-h*.12,y-h*.92,.45],[x,y-h*.7,x+h*.05,y-h*1.02,.55]];
     for(const pass of[0,1])for(const[a1,b1,a2,b2,w]of br){P();g.moveTo(a1,b1);g.lineTo(a2,b2);g.lineWidth=pass?w:w+.7;g.strokeStyle=pass?'#4a3a34':OL;g.stroke()}};
-  const HILLPAL={desierto:['#ecb87e','#c47e46','#7a4424'],volcan:['#857872','#544a46','#2a2220']};
+  const HILLPAL={desierto:['#ecb87e','#c47e46','#7a4424'],volcan:['#857872','#544a46','#2a2220'],tundra:['#eef3fa','#9fb2ca','#566a86']};
   const hill=(cx,cy,s,snow)=>{const hp=HILLPAL[biome]||['#dbc293','#a88a5c','#5e4628'];
     g.fillStyle='rgba(20,14,4,.3)';P();g.ellipse(cx+2*s,cy+.4,12*s,3*s,0,0,2*PI);g.fill();
     P();g.moveTo(cx-11*s,cy);g.bezierCurveTo(cx-9*s,cy-7*s,cx-5.4*s,cy-12.4*s,cx-.6*s,cy-13.2*s);g.bezierCurveTo(cx+4*s,cy-13.2*s,cx+9.2*s,cy-7*s,cx+11*s,cy);g.quadraticCurveTo(cx,cy+2.4*s,cx-11*s,cy);g.closePath();
@@ -823,9 +916,9 @@ function paintMap(m,v,Kp,seed,frame=true,biome='pradera'){
       if(vv===1&&rnd()<.5){const bx=X+5+rnd()*14,by=Y+8+rnd()*12;objs.push([by,()=>bush(bx,by,2+rnd()*.8)])}
       if(rnd()<.25){const sx=X+3+rnd()*18,sy=Y+3+rnd()*18;P();g.ellipse(sx,sy,.9,.6,0,0,2*PI);paint(g,'#9a958a',.3)}}
     if(t==='f'){const list=vv===0?[['d',X+11,Y+21,6.6],['p',X+19,Y+15,10]]:vv===1?[['p',X+6,Y+12,9],['p',X+17,Y+13,10],['p',X+11,Y+22.5,11]]:[['d',X+7,Y+14,4.8],['d',X+16,Y+21.5,6]];
-      for(const[k,tx,ty,s]of list){const fn=biome==='desierto'?()=>palm(tx,ty,s*1.15):biome==='volcan'?()=>deadTree(tx,ty,s*1.05):k==='d'?()=>decid(tx,ty,s):()=>pine(tx,ty,s);objs.push([ty,fn])}}
+      for(const[k,tx,ty,s]of list){const fn=biome==='desierto'?()=>palm(tx,ty,s*1.15):biome==='volcan'?()=>deadTree(tx,ty,s*1.05):biome==='tundra'?()=>pine(tx,ty,k==='d'?s*1.4:s):k==='d'?()=>decid(tx,ty,s):()=>pine(tx,ty,s);objs.push([ty,fn])}}
     if(t==='m'){if(vv===1){objs.push([Y+17,()=>hill(X+8,Y+17,.62,false)]);objs.push([Y+21.5,()=>hill(X+15,Y+21.5,.68,false)])}
-      else objs.push([Y+20.5,()=>hill(X+12,Y+20.5,vv===2?1:.95,vv===2&&lush)])}
+      else objs.push([Y+20.5,()=>hill(X+12,Y+20.5,vv===2?1:.95,(vv===2&&lush)||biome==='tundra')])}
     if(t==='t')objs.push([Y,()=>fort(X+1.5,Y+2)])}
   objs.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
   // 7) luz general
@@ -840,7 +933,7 @@ function terrainThumb(t){
   const m=[['g','g','g'],['g',t,'g'],['g','g','g']];if(t==='r')for(const row of m)row[1]='r';
   const v=[[0,0,0],[0,t==='m'?2:t==='f'?0:2,0],[0,0,0]];
   if(t==='w'){for(const row of m)row.fill('h');m[1][1]='w'}
-  const full=paintMap(m,v,4,4242,false,{a:'desierto',l:'volcan',s:'cienaga'}[t]||'pradera');const S=4*(T+8);const c=mk(S,S);c.getContext('2d').drawImage(full,(T-4)*4,(T-4)*4,S,S,0,0,S,S);
+  const full=paintMap(m,v,4,4242,false,{a:'desierto',l:'volcan',s:'cienaga',n:'tundra',i:'tundra'}[t]||'pradera');const S=4*(T+8);const c=mk(S,S);c.getContext('2d').drawImage(full,(T-4)*4,(T-4)*4,S,S,0,0,S,S);
   return thumbCache[t]=c;
 }
 let paradeGround=null;
@@ -848,12 +941,13 @@ let paradeGround=null;
 // ================= estado de partida =================
 const NAMES=['Aldric','Brenna','Corvo','Dalia','Ebro','Fausto','Greta','Hugo','Isolda','Jorán','Kael','Lucía','Mirko','Nerea','Osric','Petra','Quirón','Rhea','Sancho','Talia','Ulrich','Vera','Wendel','Ximena','Yago','Zoe','Bruna','Tristán','Elvira','Rodrigo','Jimena','Gonzalo','Urraca','Bermudo','Leonor','Teodor','Iñigo','Malva','Ramiro','Sabela'];
 let run=null, uid=1;
-function newRun(){run={gold:1000,stage:1,squad:[],fallen:[],kills:0,earned:0,offers:[],first:true,battles:0}}
+function newRun(){run={gold:1000,stage:0,squad:[],fallen:[],kills:0,earned:0,offers:[],first:true,battles:0}}
 function makeUnit(kind,team,lvl=1){
   const d=team==='p'?CLASSES[kind]:FOES[kind];
   const u={id:uid++,kind,team,cls:d.name,name:team==='p'?pick(NAMES.filter(n=>!run.squad.some(s=>s.name===n))):d.name,lvl:1,xp:0,
     mhp:d.hp,hp:d.hp,atk:d.atk,def:d.def,mov:d.mov,rng:d.rng,eva:d.eva,crit:d.crit,magic:!!d.magic,heals:!!d.heals,boss:!!d.boss,abil:d.abil,cd:0,abil2:null,cd2:0,tier:0,pas:[...(d.pas||[])],
     x:0,y:0,px:0,py:0,ox:0,oy:0,alpha:1,flash:0,acted:false,shield:0,rooted:0,dead:false};
+  for(const f of FOE_FLAGS)u[f]=!!d[f];
   if(team==='p'){for(let i=1;i<lvl;i++)levelUp(u,true)}
   else{const L=lvl-1;u.lvl=lvl;u.mhp=u.hp=Math.round(d.hp*(1+.11*L));u.atk=d.atk+Math.floor(.7*L);u.def=d.def+Math.floor(.35*L)}
   return u;
@@ -880,8 +974,9 @@ function drawParade(t){
 
 // --- taberna y campamento ---
 function renderShop(mode){
-  const camp=mode==='camp';run.screen=mode;
-  $('#shopTitle').textContent=camp?'Campamento · Etapa '+run.stage:'La Taberna';
+  const start=mode==='start',camp=!start,tav=mode!=='camp';run.screen=mode;run.onMap=false;
+  $('#shopTitle').textContent=start?'La Taberna':(mode==='tavern'?'Taberna':'Campamento')+' · Etapa '+run.stage;
+  $('#offerTitle').hidden=$('#cards').hidden=!tav;
   $('#shopGold').textContent=run.gold+' oro';
   $('#sqCount').textContent='('+run.squad.length+'/6)';
   const sq=$('#squad');sq.innerHTML='';
@@ -890,7 +985,7 @@ function renderShop(mode){
     const el=document.createElement('div');el.className='chip';
     const cv=document.createElement('canvas');cv.className='px';drawPortrait(cv,sprKey(u),'p');
     el.appendChild(cv);el.insertAdjacentHTML('beforeend',`<div>${u.name}</div><div style="color:var(--muted)">Nv ${u.lvl}</div>`);
-    if(!camp){const x=document.createElement('span');x.className='x';x.textContent='×';el.appendChild(x);
+    if(start){const x=document.createElement('span');x.className='x';x.textContent='×';el.appendChild(x);
       el.onclick=()=>{run.squad=run.squad.filter(s=>s!==u);run.gold+=recruitCost(u.kind,1);renderShop(mode)};el.title='Despedir y recuperar el oro'}
     sq.appendChild(el);
   });
@@ -931,8 +1026,8 @@ function renderShop(mode){
   }
   // cartas
   const cards=$('#cards');cards.innerHTML='';
-  const offers=camp?run.offers:Object.keys(CLASSES).map(k=>({kind:k,lvl:1,locked:!isOpen(k)}));
-  $('#offerTitle').textContent=camp?'Mercenarios de paso':'Mercenarios disponibles';
+  const offers=!tav?[]:camp?run.offers:Object.keys(CLASSES).map(k=>({kind:k,lvl:1,locked:!isOpen(k)}));
+  $('#offerTitle').textContent=camp?'Mercenarios en la taberna':'Mercenarios disponibles';
   offers.forEach((o,i)=>{
     const d=CLASSES[o.kind],a=ABIL[d.abil],cost=recruitCost(o.kind,o.lvl);
     const full=run.squad.length>=6,poor=run.gold<cost;
@@ -954,57 +1049,60 @@ function renderShop(mode){
     };
     cards.appendChild(el);
   });
-  if(camp){
+  if(mode==='tavern'){
     const rr=document.createElement('button');rr.className='btn alt';rr.style.gridColumn='1/-1';rr.textContent='Buscar otros mercenarios · 25 oro';rr.disabled=run.gold<25;
     rr.onclick=()=>{run.gold-=25;rollOffers();renderShop(mode)};
     cards.appendChild(rr);
   }
   // botón de partida
   const dep=$('#bDepart');
-  if(camp){dep.textContent='Elegir camino';dep.disabled=!run.squad.length;dep.onclick=()=>choosePath()}
+  dep.textContent=start?'Al mapa':'Ver mapa';dep.disabled=!run.squad.length;dep.onclick=()=>{run.first=false;openMap()};
   if(camp)saveGame();
-  else{dep.textContent='A la batalla';dep.disabled=!run.squad.length;dep.onclick=()=>{run.first=false;startBattle('normal')}}
 }
 function note(t){$('#shopNote').textContent=t}
-function rollOffers(){const ks=Object.keys(CLASSES).filter(isOpen);run.offers=[];const lvl=Math.max(1,Math.floor((run.stage+1)/2));for(let i=0;i<4;i++)run.offers.push({kind:pick(ks),lvl})}
+function rollOffers(){const ks=Object.keys(CLASSES).filter(isOpen);run.offers=[];const lvl=Math.max(1,Math.round(run.stage*.5));for(let i=0;i<5;i++)run.offers.push({kind:pick(ks),lvl})}
 
 // ================= mapa de la región (caminos ramificados) =================
 const NODE={
   normal:{ic:'⚔',t:'Escaramuza',d:'Combate normal. Recompensa estándar.'},
   elite:{ic:'✸',t:'Emboscada de élite',d:'Enemigos más fuertes y numerosos. +60% de oro.'},
+  tavern:{ic:'🍺',t:'Taberna',d:'Contrata mercenarios nuevos y cura a tu compañía.'},
   rest:{ic:'✚',t:'Santuario',d:'Sin combate. Todos recuperan el 60% de su vida.'},
   treasure:{ic:'◆',t:'Tesoro',d:'Un cofre sin vigilancia. Oro gratis.'},
   mystery:{ic:'?',t:'Lugar misterioso',d:'Algo ocurre aquí… puede ser bueno o malo.'},
-  boss:{ic:'☠',t:'Fortaleza del jefe',d:'Un Señor de la Guerra y su escolta. Gran botín.'},
+  boss:{ic:'☠',t:'Fortaleza del jefe',d:'El jefe de la región y su escolta. Gran botín.'},
 };
 const LANES=4;
-function pickType(r,R){
-  const w=r===0?{normal:55,treasure:15,mystery:30}:r===R-1?{normal:35,elite:20,rest:30,mystery:15}:{normal:40,elite:22,rest:10,treasure:10,mystery:18};
+function pickType(r,NR){
+  const w=r===0?{normal:70,treasure:15,mystery:15}:r===NR-1?{normal:30,elite:20,rest:35,mystery:15}:{normal:40,elite:r<2?0:18,rest:9,treasure:9,mystery:16,tavern:r<2?0:6};
   let n=Math.random()*Object.values(w).reduce((a,b)=>a+b);for(const k in w){n-=w[k];if(n<0)return k}return'normal'}
-function genRegion(){for(let i=0;i<30;i++){const m=genRegion1();if(m.rows.every(r=>r.length>=2))return m}return genRegion1()}
+function genRegion(){for(let i=0;i<40;i++){const m=genRegion1();if(m.rows.every(r=>r.length>=2))return m}return genRegion1()}
 function genRegion1(){
-  const start=run.stage+1,boss=Math.ceil(start/5)*5,NR=boss-start;
+  const start=run.stage+1,boss=Math.ceil(start/REGION_LEN)*REGION_LEN,NR=boss-start;
   const nodes={},rows=[...Array(NR)].map(()=>[]);
   const add=(r,l)=>{const id=r+'-'+l;if(!nodes[id]){nodes[id]={id,r,lane:l,type:'normal',jx:(Math.random()-.5)*.35,jy:(Math.random()-.5)*.25,next:[]};rows[r].push(id)}return nodes[id]};
   // varias rutas que avanzan y a veces se cruzan o se juntan
   const starts=[0,1,2,3].sort(()=>Math.random()-.5);
-  for(let w=0;w<4;w++){let l=w<3?starts[w]:R(0,LANES-1);
+  for(let w=0;w<5;w++){let l=w<3?starts[w]:R(0,LANES-1);
     for(let r=0;r<NR;r++){const n=add(r,l);
       if(r<NR-1){const nl=clamp(l+R(-1,1),0,LANES-1);const id=(r+1)+'-'+nl;if(!n.next.includes(id))n.next.push(id);l=nl}
       else if(!n.next.includes('boss'))n.next.push('boss')}}
   nodes.boss={id:'boss',r:NR,lane:1.5,type:'boss',jx:0,jy:0,next:[]};
   rows.forEach((row,r)=>{row.sort((a,b)=>nodes[a].lane-nodes[b].lane);row.forEach(id=>nodes[id].type=pickType(r,NR));
     if(row.length>1&&row.every(id=>nodes[id].type===nodes[row[0]].type))nodes[row[0]].type=nodes[row[0]].type==='normal'?'mystery':'normal'});
-  // nunca dos santuarios seguidos
-  for(const n of Object.values(nodes))if(n.type==='rest'&&n.next.some(id=>nodes[id].type==='rest'))n.type='treasure';
+  // tabernas fijas hacia un tercio y dos tercios de la región (en la mitad de los caminos)
+  for(const r of[Math.round(NR*.33),Math.round(NR*.7)])if(r>0&&r<NR-1){const row=rows[r];row.filter((_,i)=>i%2===(r%2)).forEach(id=>nodes[id].type='tavern');if(!row.some(id=>nodes[id].type==='tavern'))nodes[row[0]].type='tavern'}
+  // nunca dos santuarios ni dos tabernas seguidos
+  for(const n of Object.values(nodes)){if(n.type==='rest'&&n.next.some(id=>nodes[id].type==='rest'))n.type='treasure';if(n.type==='tavern'&&n.next.some(id=>nodes[id].type==='tavern'))n.type='normal'}
   return{start,R:NR,nodes,rows,pos:null,sel:null,trail:[]};
 }
-function choosePath(){
-  if(!run.map||run.map.pos==='boss')run.map=genRegion();
-  const M=run.map,ex=$('#shopExtra');
+function openMap(){if(!run.map||run.map.pos==='boss')run.map=genRegion();run.onMap=true;show('s-map');renderMap(true);saveGame()}
+function renderMap(scroll){
+  const M=run.map,box=$('#mapBox');
   const avail=M.pos===null?M.rows[0]:M.nodes[M.pos].next;
-  ex.innerHTML=`<h3>Mapa de la región · Etapas ${M.start}–${M.start+M.R}</h3>`;
-  const rowH=76,H=(M.R+1)*rowH+16;
+  $('#mapTitle').textContent=biomeName(M.start);$('#mapBack').textContent=run.screen==='start'?'Volver a la taberna':run.screen==='tavern'?'Volver a la taberna':'Volver al campamento';$('#mapGold').textContent=run.gold+' oro';
+  box.innerHTML=`<h3>Etapas ${M.start}–${M.start+M.R} · el jefe espera arriba</h3>`;
+  const rowH=74,H=(M.R+1)*rowH+16;
   const wrap=document.createElement('div');wrap.className='rmap';wrap.style.height=H+'px';
   const px=n=>((n.lane+.5)/LANES+n.jx/LANES)*100, py=n=>H-8-(n.r+.5)*rowH+n.jy*rowH*.5;
   const taken=new Set();for(let i=1;i<M.trail.length;i++)taken.add(M.trail[i-1]+'>'+M.trail[i]);
@@ -1013,42 +1111,42 @@ function choosePath(){
     const cls=taken.has(n.id+'>'+id)?'tk':n.id===M.pos?'av':'';
     svg+=`<line class="${cls}" x1="${px(n)}" y1="${py(n)}" x2="${px(m)}" y2="${py(m)}" vector-effect="non-scaling-stroke"/>`}
   svg+='</svg>';wrap.innerHTML=svg;
-  for(let r=0;r<=M.R;r++){const st=M.start+r;wrap.insertAdjacentHTML('beforeend',`<span class="rlab" style="top:${H-8-(r+.5)*rowH-8}px">${st}</span>`)}
+  for(let r=0;r<=M.R;r++)wrap.insertAdjacentHTML('beforeend',`<span class="rlab" style="top:${H-8-(r+.5)*rowH-8}px">${M.start+r}</span>`);
   for(const n of Object.values(M.nodes)){const T0=NODE[n.type];
     const b=document.createElement('button');b.className='rnode t-'+n.type+(avail.includes(n.id)?' av':'')+(M.trail.includes(n.id)?' done':'')+(M.sel===n.id?' sel':'')+(n.id===M.pos?' here':'');
     b.style.left=px(n)+'%';b.style.top=py(n)+'px';b.textContent=T0.ic;b.setAttribute('aria-label',T0.t+' · etapa '+(M.start+n.r));
-    b.onclick=()=>{if(!avail.includes(n.id)){note(T0.t+': '+T0.d+' (no está en tu camino ahora)');return}M.sel=n.id;choosePath()};
+    b.onclick=()=>{if(!avail.includes(n.id)){mapInfo(`<span class="note"><b>${T0.t}</b> · ${T0.d} No está en tu camino ahora.</span>`);return}M.sel=n.id;renderMap(false)};
     wrap.appendChild(b)}
-  ex.appendChild(wrap);
-  ex.insertAdjacentHTML('beforeend',`<div class="rlegend">${Object.entries(NODE).map(([k,v])=>`<span><i class="t-${k}">${v.ic}</i>${v.t.replace('Emboscada de élite','Élite').replace('Fortaleza del jefe','Jefe').replace('Lugar misterioso','Misterio')}</span>`).join('')}</div>`);
-  const info=document.createElement('div');info.className='box rinfo';
+  box.appendChild(wrap);
+  box.insertAdjacentHTML('beforeend',`<div class="rlegend">${Object.entries(NODE).map(([k,v])=>`<span><i class="t-${k}">${v.ic}</i>${v.t.replace('Emboscada de élite','Élite').replace('Fortaleza del jefe','Jefe').replace('Lugar misterioso','Misterio')}</span>`).join('')}</div>`);
   if(M.sel&&avail.includes(M.sel)){const n=M.nodes[M.sel],T0=NODE[n.type],st=M.start+n.r;
-    info.innerHTML=`<div class="grow"><b class="gold">${T0.t}</b> <span class="note">· Etapa ${st} · ${biomeName(st)}</span><br><span class="note">${T0.d}</span></div>`;
-    const go=document.createElement('button');go.className='btn';go.textContent='Partir';go.onclick=()=>travel(n);info.appendChild(go)}
-  else info.innerHTML='<span class="note">Toca uno de los lugares iluminados para ver qué hay. Las rutas se separan y se cruzan: elige bien tu camino hasta el jefe.</span>';
-  ex.appendChild(info);
-  const back=document.createElement('button');back.className='btn alt';back.textContent='Volver al campamento';back.style.marginTop='8px';back.onclick=()=>renderShop('camp');ex.appendChild(back);
-  ex.scrollIntoView({block:'start'});
+    mapInfo(`<div class="grow"><b class="gold">${T0.t}</b> <span class="note">· Etapa ${st} · ${biomeName(st)}</span><br><span class="note">${T0.d}</span></div>`,()=>travel(n))}
+  else mapInfo('<span class="note">Toca uno de los lugares iluminados. Las rutas se separan y se cruzan: busca las tabernas 🍺 para reclutar y llega fuerte al jefe.</span>');
+  if(scroll){const t=wrap.querySelector('.rnode.here')||wrap.querySelector('.rnode.av');if(t)requestAnimationFrame(()=>t.scrollIntoView({block:'center'}))}
 }
+function mapInfo(html,go){const el=$('#mapInfo');el.innerHTML=html;if(go){const b=document.createElement('button');b.className='btn';b.textContent='Partir';b.onclick=go;el.appendChild(b)}}
+$('#mapBack').onclick=()=>{show('s-shop');renderShop(run.screen||'camp')};
+$('#bMenuM').onclick=()=>openMenu();
 function travel(n){
   const M=run.map;M.pos=n.id;M.sel=null;M.trail.push(n.id);run.stage=M.start+n.r;
-  const camp=(title,text)=>{run.report=`<b class="gold">${title}</b><span>${text}</span>${unlockMsg()}`;rollOffers();renderShop('camp');$('#s-shop').scrollTop=0};
-  if(run.stage>=15)unlock('ingeniero');
+  const camp=(title,text,mode='camp')=>{run.report=`<b class="gold">${title}</b><span>${text}</span>${unlockMsg()}`;show('s-shop');renderShop(mode);$('#s-shop').scrollTop=0};
+  if(run.stage>=21)unlock('ingeniero');
   switch(n.type){
     case'normal':case'elite':case'boss':startBattle(n.type);break;
+    case'tavern':rollOffers();camp('Taberna','Mercenarios de todas partes buscan trabajo. Puedes contratar y curar aquí.','tavern');break;
     case'rest':run.squad.forEach(u=>u.hp=Math.min(u.mhp,u.hp+Math.ceil(u.mhp*.6)));camp('Santuario','La compañía descansa y recupera fuerzas.');break;
-    case'treasure':{const g=90+30*run.stage;run.gold+=g;run.earned+=g;camp('Tesoro',`Encontráis un cofre olvidado: <b class="gold">+${g} oro</b>.`);break}
+    case'treasure':{const g=60+15*run.stage;run.gold+=g;run.earned+=g;camp('Tesoro',`Encontráis un cofre olvidado: <b class="gold">+${g} oro</b>.`);break}
     case'mystery':mystery(camp);break;
   }
 }
 function mystery(camp){
   const s=run.stage,sq=run.squad,r=Math.random();
-  if(r<.18){const g=50+20*s;run.gold+=g;run.earned+=g;camp('Lugar misterioso','Un mercader agradecido os paga por escoltarlo: <b class="gold">+'+g+' oro</b>.')}
+  if(r<.18){const g=40+10*s;run.gold+=g;run.earned+=g;camp('Lugar misterioso','Un mercader agradecido os paga por escoltarlo: <b class="gold">+'+g+' oro</b>.')}
   else if(r<.36){const u=pick(sq);const lv=u.lvl;u.xp+=80;while(u.xp>=100){u.xp-=100;levelUp(u,true)}camp('Lugar misterioso',`Un viejo maestro entrena a <b>${u.name}</b>: +80 XP${u.lvl>lv?' y sube a Nv '+u.lvl:''}.`)}
   else if(r<.52){sq.forEach(u=>u.hp=Math.min(u.mhp,u.hp+Math.ceil(u.mhp*.3)));camp('Lugar misterioso','Una fuente de aguas claras: todos recuperan un 30% de vida.')}
   else if(r<.66){sq.forEach(u=>u.hp=Math.max(1,u.hp-Math.ceil(u.mhp*.15)));camp('Lugar misterioso','<span style="color:var(--red)">¡Una trampa!</span> Todos pierden un 15% de vida.')}
-  else if(r<.80){if(sq.length<6){const ks=Object.keys(CLASSES).filter(isOpen);const u=makeUnit(pick(ks),'p',Math.max(1,Math.floor((s+1)/2)));sq.push(u);camp('Lugar misterioso',`<b>${u.name}</b> el ${u.cls.toLowerCase()} se une gratis a la compañía.`)}
-    else{const g=60+15*s;run.gold+=g;run.earned+=g;camp('Lugar misterioso','Un mercenario quería unirse, pero no hay sitio. Os deja <b class="gold">+'+g+' oro</b>.')}}
+  else if(r<.80){if(sq.length<6){const ks=Object.keys(CLASSES).filter(isOpen);const u=makeUnit(pick(ks),'p',Math.max(1,Math.round(s*.5)));sq.push(u);camp('Lugar misterioso',`<b>${u.name}</b> el ${u.cls.toLowerCase()} se une gratis a la compañía.`)}
+    else{const g=40+10*s;run.gold+=g;run.earned+=g;camp('Lugar misterioso','Un mercenario quería unirse, pero no hay sitio. Os deja <b class="gold">+'+g+' oro</b>.')}}
   else{run.report='';startBattle('normal');setTimeout(()=>B&&float(players()[0]||{x:3,y:9},'¡EMBOSCADA!','#e0524a',9),400)}
 }
 
@@ -1064,12 +1162,15 @@ function genMap(biome){
     if(biome==='pradera'){if(v>.42)t='m';else if(v>.18)t='f';else if(v<-.5)t='w';else if(v<-.36)t='h'}
     else if(biome==='cienaga'){if(v>.52)t='m';else if(v>.22)t='f';else if(v<-.52)t='w';else if(v<-.32)t='h';else if(v<-.02)t='s'}
     else if(biome==='desierto'){if(v>.45)t='m';else if(v>.1)t='a';else if(v<-.62)t='w';else if(v<-.45)t='h'}
+    else if(biome==='tundra'){if(v>.48)t='m';else if(v>.22)t='f';else if(v<-.42)t='i';else if(v<-.26)t='n';else if(v>.06&&rnd()<.3)t='n'}
     else{if(v>.45)t='m';else if(v>.3)t='f';else if(v<-.42)t='l';else if(v>.12&&rnd()<.3)t='a'}
     m[y].push(t)}}
   // río ocasional (de lava en el volcán), con un vado poco profundo
   if(rnd()<.5){const riv=biome==='volcan'?'l':'w';const cells=[];let x=R(1,COLS-2);const y0=R(3,4);
     for(let y=y0;y<y0+R(2,4)&&y<ROWS-3;y++){m[y][x]=riv;cells.push([x,y]);if(rnd()<.4){x=clamp(x+(rnd()<.5?-1:1),0,COLS-1);m[y][x]=riv;cells.push([x,y])}}
-    if(riv==='w'&&cells.length){const[fx,fy]=pick(cells);m[fy][fx]='h'}}
+    if(riv==='w'&&cells.length){const[fx,fy]=pick(cells);m[fy][fx]=biome==='tundra'?'i':'h'}}
+  // agujeros en el hielo
+  if(biome==='tundra')for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)if(m[y][x]==='i'&&DIRS.every(([dx,dy])=>'iw'.includes(m[y+dy][x+dx]))&&rnd()<.5)m[y][x]='w';
   // palmeras junto al agua del desierto
   if(biome==='desierto')for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if((m[y][x]==='g'||m[y][x]==='a')&&DIRS.some(([dx,dy])=>inb(x+dx,y+dy)&&'wh'.includes(m[y+dy][x+dx]))&&rnd()<.5)m[y][x]='f';
   // camino vertical
@@ -1077,7 +1178,7 @@ function genMap(biome){
   // fortines
   const nf=R(1,2);for(let i=0;i<nf;i++){m[R(3,7)][R(0,COLS-1)]='t'}
   // zonas de despliegue despejadas
-  for(const y of [0,1,ROWS-2,ROWS-1])for(let x=0;x<COLS;x++){if('wmtlsh'.includes(m[y][x]))m[y][x]=rnd()<.25&&biome!=='desierto'?'f':'g'}
+  for(const y of [0,1,ROWS-2,ROWS-1])for(let x=0;x<COLS;x++){if('wmtlshni'.includes(m[y][x]))m[y][x]=rnd()<.25&&biome!=='desierto'?'f':'g'}
   const v=m.map(r=>r.map(()=>R(0,2)));
   return {m,v};
 }
@@ -1093,18 +1194,16 @@ function startBattle(kind){
   pSpots.sort((a,b)=>Math.abs(a[0]-3.5)-Math.abs(b[0]-3.5));
   run.squad.forEach((u,i)=>{const[x,y]=pSpots[i];Object.assign(u,{x,y,px:x*T,py:y*T,ox:0,oy:0,alpha:1,flash:0,acted:false,shield:0,rooted:0,cd:0,cd2:0,bear:0,revived:false,dead:false});B.units.push(u)});
   B.start=run.squad.length;B.post=false;
-  if(s>=15)unlock('ingeniero');
+  if(s>=21)unlock('ingeniero');
   // enemigos
-  let pool=['goblin','goblin','arquero','bandido'];
-  if(s>=3)pool.push('esqueleto','chaman','bandido');
-  if(s>=5)pool.push('orco','esqueleto');
-  if(s>=8)pool.push('orco','chaman');
-  let count=Math.min(3+Math.floor(s*.6),9),lvl=s;
-  if(kind==='elite'){count=Math.min(count+1,10);lvl=s+2}
+  const reg=biomeOf(s),late=(s-1)%REGION_LEN>=REGION_LEN/2,wild=regionIdx(s)>=REGIONS.length;
+  const pool=Object.keys(FOES).filter(k=>!FOES[k].boss&&(wild||FOES[k].reg===reg)&&(wild||late||!FOES[k].late));
+  let count=Math.min(3+Math.floor(s*.22),8),lvl=1+Math.floor((s-1)*.6);
+  if(kind==='elite'){count=Math.min(count+1,10);lvl+=2}
   const eSpots=[];for(let y=0;y<4;y++)for(let x=0;x<COLS;x++)if(reachSet.has(key(x,y))&&!'wl'.includes(m[y][x]))eSpots.push([x,y]);
   eSpots.sort(()=>Math.random()-.5);eSpots.sort((a,b)=>a[1]-b[1]);
   const list=[];
-  if(kind==='boss'){list.push('jefe');count=Math.max(3,count-2)}
+  if(kind==='boss'){list.push(Object.keys(FOES).find(k=>FOES[k].boss&&FOES[k].reg===reg));count=Math.max(3,count-2)}
   while(list.length<count)list.push(pick(pool));
   list.forEach((k,i)=>{const sp=eSpots[i];if(!sp)return;const u=makeUnit(k,'e',lvl);u.x=sp[0];u.y=sp[1];u.px=u.x*T;u.py=u.y*T;B.units.push(u)});
   show('s-battle');updateHud();
@@ -1124,7 +1223,7 @@ function reach(u,mo){
   const q=[s];
   while(q.length){q.sort((a,b)=>res.get(a).c-res.get(b).c);const k=q.shift();const c=res.get(k).c;const x=k%COLS,y=k/COLS|0;
     for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const t=terrAt(nx,ny);if(t.cost>=99)continue;const o=unitAt(nx,ny);if(o&&o.team!==u.team)continue;
-      const tc=t.cost>1&&B.m[ny][nx]==='f'&&has(u,'bosque')?1:t.cost;
+      const tk=B.m[ny][nx];let tc=t.cost;if(tc>1&&tk==='f'&&has(u,'bosque'))tc=1;if(u.amph&&(tk==='s'||tk==='h'))tc=1;if(u.ignis&&tk==='l')tc=1;
       const nc=c+tc;if(nc>mv)continue;const nk=key(nx,ny);if(!res.has(nk)||res.get(nk).c>nc){res.set(nk,{c:nc,prev:k});if(!zocAt(u,nx,ny))q.push(nk)}}}
   return res;
 }
@@ -1172,6 +1271,7 @@ async function strike(a,d,o={}){
     if(crit)B.shake=performance.now()+260;
     burst(d.x,d.y,crit?'#ffd23a':'#ffffff',crit?16:8);
     float(d,(crit?'CRÍT ':'')+dmg,crit?'#ffd23a':'#ffffff',crit?10:8);
+    if(a.freeze&&d.hp>0&&!d.rooted){d.rooted=1;setTimeout(()=>float(d,'CONGELADO','#9fe0ff',7),300)}
     if(o.drain&&dmg>0){const h=Math.min(a.mhp-a.hp,Math.ceil(dmg*o.drain));if(h>0){a.hp+=h;setTimeout(()=>float(a,'+'+h,'#6fd26f'),250)}}
     if(a.team==='p')gainXP(a,10+Math.max(0,(d.lvl-a.lvl)*3));
   }
@@ -1246,7 +1346,8 @@ async function terrainTick(team){
   let any=false;
   for(const u of B.units.filter(u=>u.team===team&&!u.dead)){const t=terrAt(u.x,u.y);
     if(t.heal&&u.hp<u.mhp){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*.2));u.hp+=h;float(u,'+'+h,'#6fd26f');burst(u.x,u.y,'#6fd26f',6);any=true}
-    if(t.dmg){const d=Math.max(1,Math.ceil(u.mhp*t.dmg));u.hp=Math.max(0,u.hp-d);u.flash=performance.now()+180;const hot=t.dmg>.2;float(u,(hot?'Quemadura ':'Veneno ')+d,hot?'#ff9a4a':'#c6e07a',7);burst(u.x,u.y,hot?'#ff7a2a':'#9ab84a',10);any=true}}
+    if(u.regen&&u.hp<u.mhp){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*.1));u.hp+=h;float(u,'+'+h,'#c8e080');burst(u.x,u.y,'#c8e080',6);any=true}
+    if(t.dmg&&!(u.amph&&B.m[u.y][u.x]==='s')&&!(u.ignis&&B.m[u.y][u.x]==='l')){const d=Math.max(1,Math.ceil(u.mhp*t.dmg));u.hp=Math.max(0,u.hp-d);u.flash=performance.now()+180;const hot=t.dmg>.2;float(u,(hot?'Quemadura ':'Veneno ')+d,hot?'#ff9a4a':'#c6e07a',7);burst(u.x,u.y,hot?'#ff7a2a':'#9ab84a',10);any=true}}
   if(any)await wait(650);
   for(const u of B.units.filter(u=>u.team===team&&!u.dead&&u.hp<=0))await kill(u,null);
 }
@@ -1258,6 +1359,7 @@ async function endTurn(){
     const ts=enemies().filter(e=>canHit(m,e));if(!ts.length)continue;
     const sc=e=>{const f=forecast(m,e);return(f.dmg>=e.hp?100:0)+f.dmg*f.hit/100};ts.sort((a,b)=>sc(b)-sc(a));
     B.sel=m;await wait(150);await attack(m,ts[0]);B.sel=null;if(await checkEnd())return}
+  for(const u of players())u.rooted=Math.max(0,u.rooted-1);
   await banner('TURNO ENEMIGO','#e0524a');
   for(const e of enemies())e.shield=0;
   await terrainTick('e');if(await checkEnd())return;
@@ -1530,11 +1632,11 @@ function render(now){
 // ---------- fin de combate ----------
 function victory(){
   const mult=B.kind==='elite'?1.6:B.kind==='boss'?2.2:1;
-  const base=Math.round((150+35*B.stage)*mult);
+  const base=Math.round((130+18*B.stage)*mult);
   const total=base+B.loot;
   run.gold+=total;run.earned+=total;run.battles++;
   if(B.kind==='elite'&&B.start<=3)unlock('espartano');
-  if(B.kind==='boss'&&B.stage>=10)unlock('samurai');
+  if(B.kind==='boss'&&B.stage>=20)unlock('samurai');
   const heals=[];
   for(const u of run.squad){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*.2));u.hp+=h}
   const fallenNow=run.fallen.filter(f=>f._noted!==true);fallenNow.forEach(f=>f._noted=true);
@@ -1543,7 +1645,7 @@ function victory(){
     <span class="note">La compañía recupera un 20% de vida al acampar.</span>
     ${fallenNow.length?`<span style="color:var(--red)">Caídos: ${fallenNow.map(f=>f.name+' ('+f.cls+')').join(', ')}</span>`:''}
     ${run.squad.some(u=>u.tier<2&&u.lvl>=EVO_LVL[u.tier])?'<span class="gold">¡Hay héroes listos para evolucionar!</span>':''}${unlockMsg()}`;
-  rollOffers();B=null;show('s-shop');renderShop('camp');$('#s-shop').scrollTop=0;
+  B=null;show('s-shop');renderShop('camp');$('#s-shop').scrollTop=0;
 }
 function defeat(){
   $('#overLog').innerHTML=`<p>Tu compañía cayó en la <b class="gold">etapa ${run.stage}</b>.</p>
@@ -1571,17 +1673,35 @@ const HERO_INFO={
   ingeniero:['Constructor','Coloca la torreta en un bosque o colina y protégela: dispara sola cada turno y distrae a los enemigos.'],
 };
 const FOE_INFO={
-  goblin:['Desde etapa 1','Rápido y débil. Ataca en grupo: no dejes a tus unidades frágiles aisladas.'],
-  arquero:['Desde etapa 1','Dispara a 2-3 casillas pero no puede atacar adyacente. Acércate y no podrá contraatacar.'],
-  bandido:['Desde etapa 1','Equilibrado y con buen crítico. Peligroso contra unidades de poca vida.'],
-  esqueleto:['Desde etapa 3','Defensa alta. La magia ignora la mitad de su defensa y la Puñalada del pícaro, toda.'],
-  chaman:['Desde etapa 3','Cura a sus aliados heridos y ataca con magia. Elimínalo primero.'],
-  orco:['Desde etapa 5','Mucha vida y golpes muy fuertes. Recíbelo con tanques o en terreno defensivo.'],
-  jefe:['Cada 5 etapas','Jefe de la batalla: vida y ataque enormes. Cura a tu grupo antes del choque y concentra todos los ataques sobre él.'],
+  goblin:'Rápido y débil. Ataca en grupo: no dejes a tus unidades frágiles aisladas.',
+  arquero:'Dispara a 2-3 casillas pero no puede atacar adyacente. Acércate y no podrá contraatacar.',
+  lobo:'Muy rápido y esquivo. Llega antes que nadie a tu retaguardia.',
+  bandido:'Equilibrado y con buen crítico. Peligroso contra unidades de poca vida.',
+  chaman:'Cura a sus aliados heridos y ataca con magia. Elimínalo primero.',
+  jefe:'Jefe de las Praderas: vida y ataque enormes. Concentra a todo tu grupo sobre él.',
+  esqueleto:'Defensa alta. La magia ignora la mitad de su defensa y la Puñalada del pícaro, toda.',
+  lagarto:'Anfibio: se mueve por pantano y agua poco profunda sin frenarse y el veneno no le afecta.',
+  arqesq:'Arquero no muerto con buena defensa. Atácalo de cerca.',
+  bruja:'Magia a 1-2 casillas. Frágil: acaba con ella rápido.',
+  reylagarto:'Jefe de las Ciénagas: anfibio y se regenera un 10% cada turno. Golpéalo fuerte y seguido.',
+  lobonieve:'Lobo veloz de la tundra, más resistente que el de las praderas.',
+  saqueador:'Guerrero norteño con mucho crítico. Recíbelo con tanques.',
+  hechicera:'Su magia congela: el héroe golpeado no podrá moverse su próximo turno.',
+  yeti:'Mucha vida y golpes fuertes. Mejor desde lejos.',
+  reina:'Jefa de la Tundra: ataca a 1-2 casillas y congela. Rodéala con varios héroes a la vez.',
+  momia:'Lenta pero dura, y se regenera un 10% cada turno. No la dejes a medias.',
+  nomada:'Muy móvil y con lanza: ataca a 1-2 casillas.',
+  tirador:'Arquero del desierto: esquivo y con buen crítico.',
+  cultista:'Magia de fuego a 1-2 casillas. Frágil.',
+  faraon:'Jefe del Desierto: enorme defensa y se regenera. Usa magia y Puñalada.',
+  orco:'Mucha vida y golpes muy fuertes. Recíbelo con tanques o en terreno defensivo.',
+  diablillo:'Pequeño demonio esquivo con magia. Camina sobre la lava sin quemarse.',
+  golem:'Muy lento, pero con muchísima vida y defensa. Inmune a la lava.',
+  demonio:'Jefe del Volcán: el enemigo más fuerte. Inmune a la lava; no luches junto a ella.',
 };
 const GNOTE={
   terrenos:'El terreno donde está el <b>defensor</b> le da DEF y EVA. El terreno donde está el <b>atacante</b> puede darle acierto o alcance. MOV es lo que cuesta entrar en la casilla.',
-  enemigos:'Estadísticas a nivel 1. Los enemigos <b>se hacen más fuertes</b> a medida que avanzas de etapa.',
+  enemigos:'Cada región tiene sus propios enemigos y su jefe. Estadísticas a nivel 1: los enemigos <b>se hacen más fuertes</b> a medida que avanzas de etapa.',
   heroes:'Contrata héroes en la taberna con tu oro. Cada clase tiene una <b>habilidad</b> que se recarga tras usarla. Al <b>nivel 5 y 10</b> pueden <b>evolucionar</b> en el campamento pagando oro. Si un héroe cae, lo pierdes para siempre. Hay <b>3 héroes secretos</b> que se desbloquean con logros.',
 };
 const rngTxt=r=>r[0]===r[1]?`${r[0]}`:`${r[0]}-${r[1]}`;
@@ -1617,8 +1737,10 @@ function renderGuide(tab){
     row.querySelectorAll('canvas[data-por]').forEach(cv=>{drawPortrait(cv,cv.dataset.por,'p');if(locked)silhouette(cv)});
     if(locked)silhouette(row.querySelector('canvas.por'));
     L.appendChild(row)}
-  if(tab==='enemigos')for(const k in FOES){const f=FOES[k],[when,desc]=FOE_INFO[k];
+  if(tab==='enemigos')for(const k in FOES){const f=FOES[k],desc=FOE_INFO[k],b=BIOMES[f.reg];
+    const when=b.name+(f.boss?' · jefe (etapa '+(b.from+REGION_LEN-1)+')':f.late?' · desde la etapa '+(b.from+REGION_LEN/2):' · desde la etapa '+b.from);
     const tags=statTags(f);if(f.magic)tags.push(['no','Mágico']);if(f.heals)tags.push(['up','Cura a aliados']);if(f.boss)tags.push(['dn','Jefe']);
+    if(f.freeze)tags.push(['no','Congela']);if(f.regen)tags.push(['no','Se regenera']);if(f.amph)tags.push(['no','Anfibio']);if(f.ignis)tags.push(['no','Inmune a la lava']);
     L.appendChild(guideRow(portraitCanvas(k,'e'),`<div class="tn">${f.name}</div><div class="sub">${when}</div>${tagHtml(tags)}<p>${desc}</p>`))}
 }
 function openGuide(tab){renderGuide(typeof tab==='string'?tab:gTab);$('#guide').hidden=false}
@@ -1650,7 +1772,8 @@ function loadGame(){
       units:b.units.map(u=>u.ref?run.squad.find(s=>s.id===u.ref):u).filter(Boolean)};
     for(const u of B.units)Object.assign(u,{px:u.x*T,py:u.y*T,ox:0,oy:0,alpha:1,flash:0});
     show('s-battle');updateHud();B.phase='player';renderPanel();
-  }else{show('s-shop');renderShop(run.screen||'camp');$('#s-shop').scrollTop=0}
+  }else if(run.onMap&&run.map){openMap()}
+  else{show('s-shop');renderShop(run.screen||'camp');$('#s-shop').scrollTop=0}
 }
 function refreshTitle(){const d=readSave(),b=$('#bCont');b.hidden=!d;if(d)b.textContent='Continuar · Etapa '+d.run.stage+(d.battle?' (en combate)':'')}
 function openMenu(){
@@ -1671,8 +1794,8 @@ $('#mAbandon').onclick=e=>{const b=e.currentTarget;if(!b.dataset.armed){b.datase
 $('#bCont').onclick=loadGame;
 
 // ---------- arranque ----------
-$('#bNew').onclick=()=>{newRun();show('s-shop');renderShop('tavern')};
-$('#bAgain').onclick=()=>{newRun();show('s-shop');renderShop('tavern')};
+$('#bNew').onclick=()=>{newRun();show('s-shop');renderShop('start')};
+$('#bAgain').onclick=()=>{newRun();show('s-shop');renderShop('start')};
 document.fonts&&document.fonts.load('900 8px Nunito').catch(()=>{});
 refreshTitle();
 requestAnimationFrame(render);
