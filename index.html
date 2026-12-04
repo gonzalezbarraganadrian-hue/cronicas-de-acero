@@ -136,6 +136,11 @@ canvas.px{image-rendering:auto}
 .modal{position:absolute;inset:0;z-index:20;background:rgba(5,6,14,.72);display:flex;align-items:flex-end;justify-content:center;padding:12px max(12px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px))}
 .sheet{width:100%;max-height:100%;overflow-y:auto;padding:14px;display:grid;gap:10px;align-content:start}
 .glist{display:grid;gap:8px}
+#evModal{position:fixed;align-items:center}.evtbox{max-width:440px;text-align:center;border-color:#7a4ab0!important;box-shadow:0 0 0 2px #2a1a40,0 20px 60px rgba(0,0,0,.6)}
+.evtic{font-size:54px;line-height:1;margin:4px auto 0;width:84px;height:84px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#4a2a70,#1a1030 70%);border:2px solid #7a4ab0}
+.evtbox h2{color:#d9b8ff}.evtbox .etx{font-size:14.5px;line-height:1.45;color:#dde1f5}
+.evtbox .eopts{display:grid;gap:8px;text-align:left}.evtbox .eopts .btn small{display:block;font-family:var(--f-body,inherit);font-weight:600;font-size:12px;text-transform:none;letter-spacing:0;opacity:.85;margin-top:2px}
+.evtbox .eres{padding:10px;border-radius:10px;background:#0b0e1a;border:1px solid var(--line);font-size:14px;line-height:1.4}
 .trow{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center;padding:8px;background:#141a30;border:1px solid var(--line);border-radius:12px}
 .trow canvas{width:72px;height:72px;border-radius:10px;border:2px solid #000}
 .trow .tn{font-family:var(--f-display);font-weight:900;font-size:15px;color:var(--cream)}
@@ -237,6 +242,15 @@ canvas.px{image-rendering:auto}
       <button class="btn alt" id="mQuit">Guardar y salir al menú principal</button>
       <button class="btn red" id="mAbandon">Salir sin guardar</button>
       <p class="note" id="mNote"></p>
+    </div>
+  </div>
+  <div class="modal" id="evModal" hidden>
+    <div class="sheet box evtbox">
+      <div class="evtic" id="evIc">?</div>
+      <h2 id="evTitle"></h2>
+      <p class="etx" id="evD"></p>
+      <div class="eopts" id="evO"></div>
+      <span class="note" id="evG"></span>
     </div>
   </div>
   <div id="toast" hidden></div>
@@ -974,7 +988,7 @@ function drawParade(t){
 
 // --- taberna y campamento ---
 function renderShop(mode){
-  const start=mode==='start',camp=!start,tav=mode!=='camp';run.screen=mode;run.onMap=false;
+  const start=mode==='start',camp=!start,tav=mode!=='camp';run.screen=mode;run.onMap=false;note(mode==='camp'?'Cura y evoluciona a tus héroes, luego vuelve al mapa.':'Toca una carta para contratar.');
   $('#shopTitle').textContent=start?'La Taberna':(mode==='tavern'?'Taberna':'Campamento')+' · Etapa '+run.stage;
   $('#offerTitle').hidden=$('#cards').hidden=!tav;
   $('#shopGold').textContent=run.gold+' oro';
@@ -1140,14 +1154,61 @@ function travel(n){
   }
 }
 function mystery(camp){
-  const s=run.stage,sq=run.squad,r=Math.random();
-  if(r<.18){const g=40+10*s;run.gold+=g;run.earned+=g;camp('Lugar misterioso','Un mercader agradecido os paga por escoltarlo: <b class="gold">+'+g+' oro</b>.')}
-  else if(r<.36){const u=pick(sq);const lv=u.lvl;u.xp+=80;while(u.xp>=100){u.xp-=100;levelUp(u,true)}camp('Lugar misterioso',`Un viejo maestro entrena a <b>${u.name}</b>: +80 XP${u.lvl>lv?' y sube a Nv '+u.lvl:''}.`)}
-  else if(r<.52){sq.forEach(u=>u.hp=Math.min(u.mhp,u.hp+Math.ceil(u.mhp*.3)));camp('Lugar misterioso','Una fuente de aguas claras: todos recuperan un 30% de vida.')}
-  else if(r<.66){sq.forEach(u=>u.hp=Math.max(1,u.hp-Math.ceil(u.mhp*.15)));camp('Lugar misterioso','<span style="color:var(--red)">¡Una trampa!</span> Todos pierden un 15% de vida.')}
-  else if(r<.80){if(sq.length<6){const ks=Object.keys(CLASSES).filter(isOpen);const u=makeUnit(pick(ks),'p',Math.max(1,Math.round(s*.5)));sq.push(u);camp('Lugar misterioso',`<b>${u.name}</b> el ${u.cls.toLowerCase()} se une gratis a la compañía.`)}
-    else{const g=40+10*s;run.gold+=g;run.earned+=g;camp('Lugar misterioso','Un mercenario quería unirse, pero no hay sitio. Os deja <b class="gold">+'+g+' oro</b>.')}}
-  else{run.report='';startBattle('normal');setTimeout(()=>B&&float(players()[0]||{x:3,y:9},'¡EMBOSCADA!','#e0524a',9),400)}
+  const s=run.stage,sq=run.squad,h=pick(sq),h2=pick(sq.filter(u=>u!==h))||h,chance=p=>Math.random()<p;
+  const gain=g=>{run.gold+=g;run.earned+=g;return `<b class="gold">+${g} oro</b>`};
+  const pay=g=>{run.gold-=g;return `<b class="gold">−${g} oro</b>`};
+  const heal=f=>sq.forEach(u=>u.hp=Math.min(u.mhp,u.hp+Math.ceil(u.mhp*f)));
+  const hurt=f=>sq.forEach(u=>u.hp=Math.max(1,u.hp-Math.ceil(u.mhp*f)));
+  const xp=(u,n)=>{const lv=u.lvl;u.xp+=n;while(u.xp>=100){u.xp-=100;levelUp(u,true)}return u.lvl>lv?` ¡${u.name} sube a Nv ${u.lvl}!`:''};
+  const red=t=>`<span style="color:var(--red)">${t}</span>`,grn=t=>`<span style="color:#8fe08f">${t}</span>`;
+  const c1=40+8*s,c2=60+10*s,bet=Math.min(run.gold,50+10*s);
+  const EV=[
+    {ic:'🩸',t:'Altar de sangre',d:`Un altar de piedra cubierto de runas late con un brillo rojo. Una voz susurra: «Sangre a cambio de fuerza».`,o:[
+      {l:`Ofrecer la sangre de ${h.name}`,sub:`−30% PV a ${h.name}, +2 ATQ permanente`,f:()=>{h.hp=Math.max(1,h.hp-Math.ceil(h.mhp*.3));h.atk+=2;return `${h.name} se corta la mano sobre el altar. ${grn('+2 ATQ permanente')} y ${red('−30% PV')}.`}},
+      {l:'Marcharse',f:()=>'Os alejáis del altar sin mirar atrás.'}]},
+    {ic:'🧳',t:'Mercader ambulante',d:'Un mercader con una mula cargada de frascos y pergaminos os sale al paso. «¡Lo mejor del reino, a buen precio!»',o:[
+      {l:'Elixir de vida',sub:`${c1} oro · todos curados al máximo`,c:c1,f:()=>{pay(c1);heal(1);return `Bebéis el elixir: ${grn('toda la compañía recupera la vida')}.`}},
+      {l:'Pergamino de saber',sub:`${c2} oro · +60 XP a todos`,c:c2,f:()=>{pay(c2);const ups=sq.map(u=>xp(u,60)).join('');return `Estudiáis el pergamino junto al fuego: ${grn('+60 XP a todos')}.${ups}`}},
+      {l:'Seguir el camino',f:()=>'El mercader se encoge de hombros y sigue su ruta.'}]},
+    {ic:'🎁',t:'Cofre sospechoso',d:'En mitad del camino hay un cofre cerrado, sin dueño a la vista. Demasiado fácil…',o:[
+      {l:'Abrirlo',sub:'60% oro · 40% trampa',f:()=>chance(.6)?`¡Está lleno de monedas! ${gain(80+20*s)}.`:(hurt(.2),`${red('¡Una trampa!')} Una nube de dardos alcanza a todos: −20% PV.`)},
+      {l:'Dejarlo',f:()=>'Mejor no tentar a la suerte.'}]},
+    {ic:'🩹',t:'Viajero herido',d:'Un guerrero malherido descansa junto a un árbol. «Ayudadme… y os seré leal».',o:[
+      {l:'Curarle',sub:`${c1} oro · ${sq.length<6?'se une a la compañía':'compañía llena: os recompensa'}`,c:c1,f:()=>{pay(c1);if(sq.length<6){const ks=Object.keys(CLASSES).filter(isOpen);const u=makeUnit(pick(ks),'p',Math.max(1,Math.round(s*.5)));sq.push(u);return `${grn(u.name+' el '+u.cls.toLowerCase()+' se une a la compañía.')}`}return `Agradecido, os entrega su bolsa: ${gain(c1*2)}.`}},
+      {l:'Ignorarle',f:()=>'Pasáis de largo. Sus gemidos se pierden a lo lejos.'}]},
+    {ic:'⚔️',t:'Emboscada',d:'¡Figuras armadas salen de entre la maleza y os rodean!',o:[
+      {l:'¡Luchar!',sub:'Combate · +50% de oro si ganáis',f:()=>({battle:true})},
+      {l:'Huir',sub:`−15% PV a todos · −${Math.min(run.gold,20+5*s)} oro`,f:()=>{hurt(.15);return `Escapáis por los pelos, perdiendo parte del equipaje: ${pay(Math.min(run.gold,20+5*s))} y ${red('−15% PV')}.`}}]},
+    {ic:'⛲',t:'Fuente encantada',d:'Una fuente de aguas cristalinas brilla con luz propia en un claro tranquilo.',o:[
+      {l:'Beber',sub:'Recupera vida',f:()=>{heal(.4);if(chance(.3)){const ups=sq.map(u=>xp(u,40)).join('');return `${grn('Todos recuperan un 40% de vida')} y sienten la mente clara: ${grn('+40 XP a todos')}.${ups}`}return grn('Todos recuperan un 40% de vida.')}},
+      {l:'Lanzar una moneda',sub:'10 oro · ¿un deseo?',c:10,f:()=>{pay(10);if(chance(.5)){const u=pick(sq);return `La fuente brilla sobre ${u.name}: ${grn('+100 XP')}.${xp(u,100)}`}return 'La moneda se hunde… y no pasa nada.'}}]},
+    {ic:'🎲',t:'El tahúr',d:'Un tipo sonriente agita un cubilete de dados. «¿Una partidita, valientes?»',o:[
+      {l:`Apostar ${bet} oro`,sub:'50% doblas · 50% pierdes',c:Math.max(1,bet),f:()=>chance(.5)?`¡Seis doble! Ganáis ${gain(bet)}.`:`Los dados no acompañan: ${pay(bet)}.`},
+      {l:'No apostar',f:()=>'«Vosotros os lo perdéis», ríe el tahúr.'}]},
+    {ic:'🔨',t:'Herrero errante',d:'Un herrero ha montado su yunque junto al camino y ofrece sus servicios.',o:[
+      {l:'Afilar armas',sub:`${c2} oro · +1 ATQ a todos`,c:c2,f:()=>{pay(c2);sq.forEach(u=>u.atk++);return grn('+1 ATQ permanente a toda la compañía.')}},
+      {l:'Reforzar armaduras',sub:`${c2} oro · +1 DEF a todos`,c:c2,f:()=>{pay(c2);sq.forEach(u=>u.def++);return grn('+1 DEF permanente a toda la compañía.')}},
+      {l:'No, gracias',f:()=>'El herrero vuelve a su yunque.'}]},
+    {ic:'📜',t:'Viejo maestro',d:'Un anciano de mirada afilada os observa. «Puedo enseñar a uno… o aconsejar a todos».',o:[
+      {l:`Entrenar a ${h.name}`,sub:'+120 XP',f:()=>`${h.name} entrena hasta el anochecer: ${grn('+120 XP')}.${xp(h,120)}`},
+      {l:'Pedir consejo',sub:'+35 XP a todos',f:()=>{const ups=sq.map(u=>xp(u,35)).join('');return grn('+35 XP a toda la compañía.')+ups}}]},
+    {ic:'🕯️',t:'Santuario olvidado',d:'Unas ruinas cubiertas de musgo guardan una estatua con ofrendas de oro a sus pies.',o:[
+      {l:'Rezar',sub:'Recupera vida',f:()=>{heal(.35);return grn('Una paz cálida os envuelve: todos recuperan un 35% de vida.')}},
+      {l:'Llevarse las ofrendas',sub:'Oro · ¿maldición?',f:()=>{const g=gain(70+15*s);if(chance(.5)){hurt(.2);return `Cogéis ${g}… y ${red('una maldición os debilita: −20% PV a todos')}.`}return `Cogéis ${g} y no pasa nada. ¿Nada?`}}]},
+    {ic:'🐺',t:'Cachorro perdido',d:`Un cachorro gimotea atrapado en un cepo. ${h2.name} se agacha a mirarlo.`,o:[
+      {l:'Liberarlo',sub:'¿Quién sabe?',f:()=>{if(chance(.7)){h2.eva+=5;return `El cachorro lame la mano de ${h2.name} y os sigue un rato. ${grn('+5 esquiva permanente a '+h2.name)}.`}h2.hp=Math.max(1,h2.hp-Math.ceil(h2.mhp*.2));return `¡Su madre aparece furiosa! ${red(h2.name+' pierde un 20% de vida')} antes de huir.`}},
+      {l:'Dejarlo',f:()=>'Seguís adelante con mal sabor de boca.'}]},
+  ];
+  const E=pick(EV),box=$('#evO');
+  $('#evIc').textContent=E.ic;$('#evTitle').textContent=E.t;$('#evD').innerHTML=E.d;$('#evG').textContent=`Oro: ${run.gold}`;box.innerHTML='';
+  E.o.forEach(o=>{const b=document.createElement('button');const poor=o.c&&run.gold<o.c;b.className='btn'+(o.sub?'':' alt');b.disabled=!!poor;
+    b.innerHTML=`${o.l}${o.sub?`<small>${o.sub}${poor?' · no tienes oro':''}</small>`:''}`;
+    b.onclick=()=>{const r=o.f();if(r&&r.battle){$('#evModal').hidden=true;run.report='';run.bonus=1.5;startBattle('normal');setTimeout(()=>B&&float(players()[0]||{x:3,y:9},'¡EMBOSCADA!','#e0524a',9),400);return}
+      $('#evD').innerHTML=`<div class="eres">${r}</div>`;$('#evG').textContent=`Oro: ${run.gold}`;box.innerHTML='';
+      const c=document.createElement('button');c.className='btn';c.textContent='Continuar';
+      c.onclick=()=>{$('#evModal').hidden=true;camp(E.t,r)};box.appendChild(c)};
+    box.appendChild(b)});
+  $('#evModal').hidden=false;
 }
 
 // ================= batalla =================
@@ -1632,7 +1693,7 @@ function render(now){
 // ---------- fin de combate ----------
 function victory(){
   const mult=B.kind==='elite'?1.6:B.kind==='boss'?2.2:1;
-  const base=Math.round((130+18*B.stage)*mult);
+  const base=Math.round((130+18*B.stage)*mult*(run.bonus||1));run.bonus=0;
   const total=base+B.loot;
   run.gold+=total;run.earned+=total;run.battles++;
   if(B.kind==='elite'&&B.start<=3)unlock('espartano');
