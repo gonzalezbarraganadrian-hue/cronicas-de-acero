@@ -392,7 +392,7 @@ const EVO={
   alquimista:[{name:'Boticario',d:{hp:4,atk:1,def:1},abil2:'elixir',desc:'Nueva habilidad: Elixir (cura 10 PV + nivel a un aliado a 2 casillas).',look:{top:'#2a6a5a',top2:'#e3b341',orb:'#ff6a8a'}},
               {name:'Gran alquimista',d:{hp:5,atk:2,def:1},abil:'acido2',pas:['herbolario2'],desc:'Ácido cubre un área de 3×3. Destila 2 pociones tras cada victoria.',look:{top:'#1a1a3a',top2:GOLD,cape:'#6a4a8a',hair:'#d0d0d0',orb:'#ffd23a',scale:1.05}}],
 };
-const EVO_LVL=[5,10], EVO_COST=[150,300];
+const EVO_LVL=[10,20], EVO_COST=[150,300], MAX_LVL=20;
 const PAS={saqueo:'Saqueo: +15 oro por cada enemigo que derrota.',saqueo2:'Saqueo: +25 oro por cada enemigo que derrota.',rabia:'Rabia: +3 ATQ con menos de la mitad de vida.',
   aura:'Aura: los aliados que tenga al lado ganan +2 DEF.',filacteria:'Filacteria: revive una vez por batalla con el 50% de vida.',bosque:'Montaraz: el bosque solo le cuesta 1 de movimiento.',
   zoc:'Bastión: los enemigos que llegan a su lado deben detenerse.',resurreccion:'Resurrección: una vez por campaña resucita a un caído (en una taberna).',
@@ -1059,8 +1059,8 @@ function makeUnit(kind,team,lvl=1){
   else{const L=lvl-1;u.lvl=lvl;u.mhp=u.hp=Math.round(d.hp*(1+.11*L));u.atk=d.atk+Math.floor(.7*L);u.def=d.def+Math.floor(.35*L)}
   return u;
 }
-function levelUp(u,silent){u.lvl++;u.mhp+=3;u.hp+=3;u.atk+=1;if(u.lvl%2===0)u.def+=1;if(!silent)float(u,'¡NIVEL '+u.lvl+'!','#ffd23a',10)}
-function gainXP(u,n){if(u.team!=='p'||u.dead||u.summon)return;u.xp+=Math.max(1,n|0);while(u.xp>=100){u.xp-=100;levelUp(u)}}
+function levelUp(u,silent){if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;return}u.lvl++;if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;if(!silent)setTimeout(()=>float(u,'¡NIVEL MÁXIMO!','#ffd23a',9),500)}u.mhp+=3;u.hp+=3;u.atk+=1;if(u.lvl%2===0)u.def+=1;if(!silent)float(u,'¡NIVEL '+u.lvl+'!','#ffd23a',10)}
+function gainXP(u,n){if(u.team!=='p'||u.dead||u.summon||u.lvl>=MAX_LVL)return;u.xp+=Math.max(1,n|0);while(u.xp>=100){u.xp-=100;levelUp(u)}}
 const recruitCost=(kind,lvl)=>CLASSES[kind].cost+45*(lvl-1);
 function evolve(u){const e=EVO[u.kind][u.tier],d=e.d||{};run.gold-=EVO_COST[u.tier];u.tier++;u.cls=e.name;
   u.mhp+=d.hp||0;u.hp+=d.hp||0;u.atk+=d.atk||0;u.def+=d.def||0;u.mov+=d.mov||0;u.eva+=d.eva||0;u.crit+=d.crit||0;
@@ -1121,7 +1121,7 @@ function renderShop(mode){
       const cv=document.createElement('canvas');cv.className='px';drawPortrait(cv,sprKey(u),'p');row.appendChild(cv);
       const evoTxt=u.tier<2?(()=>{const e=EVO[u.kind][u.tier],need=EVO_LVL[u.tier];return u.lvl>=need?` · <span class="gold">lista para ser ${e.name}</span>`:''})():'';
       row.insertAdjacentHTML('beforeend',`<div class="grow"><div><b>${u.name}</b> <span class="note">${u.cls} · Nv ${u.lvl}</span></div>
-        <div class="hpbar"><i style="width:${u.hp/u.mhp*100}%;background:${hpCol(u)}"></i></div><div class="note">${u.hp}/${u.mhp} PV · ATQ ${u.atk} · DEF ${u.def} · XP ${u.xp}/100${care?'':evoTxt}</div>
+        <div class="hpbar"><i style="width:${u.hp/u.mhp*100}%;background:${hpCol(u)}"></i></div><div class="note">${u.hp}/${u.mhp} PV · ATQ ${u.atk} · DEF ${u.def} · ${u.lvl>=MAX_LVL?'<span class="gold">Nivel máximo</span>':'XP '+u.xp+'/100'}${care?'':evoTxt}</div>
         ${miss&&mapPots.length?`<div class="potbar">${mapPots.map(k=>`<button class="btn alt ibtn" data-pot="${k}">${ITEMS[k].ic} ${ITEMS[k].name} ×${inv()[k]}</button>`).join('')}</div>`:''}</div>`);
       row.querySelectorAll('[data-pot]').forEach(pb=>pb.onclick=()=>{const k=pb.dataset.pot,r=useItem(k,u);renderShop(mode);if(r)note(`${u.name} bebe ${ITEMS[k].name.toLowerCase()}: ${r.txt} PV.`)});
       if(care){const b=document.createElement('button');b.className='btn alt';b.style.padding='8px';b.style.fontSize='11px';
@@ -1184,7 +1184,7 @@ function renderShop(mode){
   if(camp)saveGame();
 }
 function note(t){$('#shopNote').textContent=t}
-function rollOffers(){const ks=Object.keys(CLASSES).filter(isOpen);run.offers=[];const lvl=Math.max(1,Math.round(run.stage*.5));for(let i=0;i<5;i++)run.offers.push({kind:pick(ks),lvl})}
+function rollOffers(){const ks=Object.keys(CLASSES).filter(isOpen);run.offers=[];const lvl=Math.min(MAX_LVL,Math.max(1,Math.round(run.stage*.5)));for(let i=0;i<5;i++)run.offers.push({kind:pick(ks),lvl})}
 
 // ================= mapa de la región (caminos ramificados) =================
 const NODE={
@@ -1691,7 +1691,7 @@ function unitBlock(u){
     <div class="hpbar"><i style="width:${u.hp/u.mhp*100}%;background:${hpCol(u)}"></i></div>
     <div class="line"><b>${u.hp}/${u.mhp}</b> PV · ATQ <b>${u.atk}</b> · DEF <b>${u.def}${u.shield?'+'+u.shield:''}</b> · MOV <b>${u.mov}${mvB?'+'+mvB:''}</b> · ALC <b>${rng}</b></div>
     <div class="line"><b>${tName(B.m[u.y][u.x])}</b>${tt.def?` · DEF <b>${sg(tt.def)}</b>`:''}${tt.avo?` · EVA <b>${sg(tt.avo)}%</b>`:''}${tt.hit?` · Acierto <b>+${tt.hit}%</b>`:''}${tt.heal?' · cura 20%':''}${tt.dmg?` · <b style="color:#ff9a4a">pierde ${tt.dmg*100}% PV/turno</b>`:''}${u.rooted?' · <b style="color:#8ad04a">Atrapado</b>':''}${u.bear?' · <b style="color:#e0a060">Forma de oso</b>':''}${u.potA?' · <b style="color:#ff9a4a">+4 ATQ</b>':''}${u.potD?' · <b style="color:#9fc8ff">+4 DEF</b>':''}${ab?` · ${ab}`:''}</div>
-    ${u.team==='p'&&!u.summon?`<div class="xpbar"><i style="width:${u.xp}%"></i></div>`:''}
+    ${u.team==='p'&&!u.summon?`<div class="xpbar"><i style="width:${u.lvl>=MAX_LVL?100:u.xp}%${u.lvl>=MAX_LVL?';background:#e3b341':''}"></i></div>`:''}
   </div></div>`;
 }
 function renderPanel(){
@@ -2218,7 +2218,7 @@ const FOE_INFO={
 const GNOTE={
   terrenos:'El terreno donde está el <b>defensor</b> le da DEF y EVA. El terreno donde está el <b>atacante</b> puede darle acierto o alcance. MOV es lo que cuesta entrar en la casilla.',
   enemigos:'Cada región tiene sus propios enemigos y su jefe. Estadísticas a nivel 1: los enemigos <b>se hacen más fuertes</b> a medida que avanzas de etapa.',
-  heroes:'Contrata héroes en la taberna con tu oro. Cada clase tiene una <b>habilidad</b> que se recarga tras usarla. Al <b>nivel 5 y 10</b> pueden <b>evolucionar</b> en las <b>tabernas 🍺</b> del mapa pagando oro (allí también se curan). El <b>mercader 🧳</b> vende pociones: el botón <b>Objeto</b> las usa en combate y gasta la acción del héroe. Si un héroe cae, lo pierdes para siempre. Hay <b>6 héroes secretos</b>: solo verás su silueta y el reto para desbloquearlos.',
+  heroes:'Contrata héroes en la taberna con tu oro. Cada clase tiene una <b>habilidad</b> que se recarga tras usarla. Suben hasta el <b>nivel 20</b>. Al <b>nivel 10 y 20</b> pueden <b>evolucionar</b> en las <b>tabernas 🍺</b> del mapa pagando oro (allí también se curan). El <b>mercader 🧳</b> vende pociones: el botón <b>Objeto</b> las usa en combate y gasta la acción del héroe. Si un héroe cae, lo pierdes para siempre. Hay <b>6 héroes secretos</b>: solo verás su silueta y el reto para desbloquearlos.',
 };
 const rngTxt=r=>r[0]===r[1]?`${r[0]}`:`${r[0]}-${r[1]}`;
 const statTags=c=>[['',`PV ${c.hp}`],['',`ATQ ${c.atk}`],['',`DEF ${c.def}`],['',`MOV ${c.mov}`],['',`ALC ${rngTxt(c.rng)}`],['',`EVA ${c.eva}%`],['',`CRÍT ${c.crit}%`]];

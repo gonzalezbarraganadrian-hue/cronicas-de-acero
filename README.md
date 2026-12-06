@@ -4,7 +4,7 @@ Roguelike táctico por turnos para móvil, con gráficos pixel art.
 
 - Empiezas con 1000 de oro y contratas hasta 6 mercenarios.
 - 12 clases con habilidades propias: Bárbaro, Pirata, Paladín, Brujo, Cazador, Caballero, Clérigo, Pícaro, Mago, Lancero, Monje y Druida.
-- Cada héroe evoluciona dos veces (nivel 5 y nivel 10) en las tabernas del mapa, pagando oro: p. ej. Pícaro → Asesino → Ninja.
+- Cada héroe evoluciona dos veces (nivel 10 y nivel 20, que es el máximo) en las tabernas del mapa, pagando oro: p. ej. Pícaro → Asesino → Ninja.
 - 6 héroes secretos que se desbloquean con retos (en el juego solo se ve su silueta y el reto, nunca el nombre): Espartano, Samurái, Ingeniero, Bardo (vuelve a hacer actuar a un aliado), Valquiria (vuela y cae en picado) y Alquimista (ácido que baja la DEF y destila pociones).
 - Combate en cuadrícula con terreno (bosque, colina, agua, fortín, pantano, arena, lava, nieve profunda y hielo) en mapas aleatorios grandes (10×14 a 10×18) que se recorren arrastrando.
 - Escenas de combate cara a cara al atacar, con el paisaje de la región y el terreno de cada luchador (se pueden desactivar en el menú; toca para acelerar).
