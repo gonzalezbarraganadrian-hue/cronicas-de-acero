@@ -545,7 +545,7 @@ const PAS={saqueo:'Saqueo: +15 oro por cada enemigo que derrota.',saqueo2:'Saque
   fuga:'Golpe y fuga: tras atacar puede moverse hasta 3 casillas.',contra2:'Contraataca dos veces.',falange:'Falange: +1 DEF por cada aliado a su lado (máx. +3).',
   resistencia:'Resistencia: +4 DEF con menos de la mitad de vida.',mando:'Mando: los aliados a 2 casillas o menos ganan +2 ATQ.',
   vuelo:'Vuelo: todo terreno transitable le cuesta 1 de movimiento y no sufre daño del terreno.',balada:'Balada: al empezar tu turno, los aliados a 2 casillas o menos recuperan 4 PV.',
-  herbolario:'Herbolario: destila una poción 🧪 para la mochila tras cada victoria.',herbolario2:'Herbolario: destila dos pociones 🧪 para la mochila tras cada victoria.'};
+  herbolario:'Herbolario: destila una poción 🧪 tras cada victoria, y con su maletín la mochila admite 3 de cada poción en vez de 2.',herbolario2:'Herbolario: destila dos pociones 🧪 tras cada victoria, y con su maletín la mochila admite 3 de cada poción en vez de 2.'};
 const has=(u,p)=>!!(u&&u.pas&&u.pas.includes(p));
 // desbloqueos (se guardan en el dispositivo)
 const UNL=(()=>{try{return JSON.parse(localStorage.getItem('cda_unlocks')||'{}')||{}}catch(e){return{}}})();
@@ -1311,6 +1311,9 @@ function openGear(u,s,mode){const B2=$('#gearBody');const cur=gearOf(u)[s];
 }
 const itemPrice=k=>Math.round((ITEMS[k].base+3*run.stage)*DF().price);
 const invCount=()=>Object.values(inv()).reduce((a,b)=>a+b,0);
+// mochila: como mucho 2 de cada poción (3 si hay un alquimista en la compañía, que lleva su maletín)
+const potCap=()=>2+(run&&run.squad.some(u=>has(u,'herbolario')||has(u,'herbolario2'))?1:0);
+const addPot=(k,n=1)=>{const before=inv()[k]||0,now=Math.min(potCap(),before+n);if(now>0)inv()[k]=now;return now-before};
 function useItem(k,u){const it=ITEMS[k];if(!inv()[k]||!it.ok(u))return null;sfx('potion');inv()[k]--;if(!inv()[k])delete inv()[k];return it.use(u)}
 function makeUnit(kind,team,lvl=1){
   const d=team==='p'?CLASSES[kind]:FOES[kind];
@@ -1369,11 +1372,12 @@ function renderShop(mode){
     if(run.report)box.insertAdjacentHTML('beforeend',`<div class="box log" style="padding:10px">${run.report}</div>`);
     // tienda del mercader
     if(shop){
-      box.insertAdjacentHTML('beforeend','<h3>Pociones a la venta</h3>');
+      box.insertAdjacentHTML('beforeend',`<h3>Pociones a la venta · máximo ${potCap()} de cada</h3>`);
       for(const k in ITEMS){const it=ITEMS[k],c=itemPrice(k),row=document.createElement('div');row.className='slot itrow';
-        row.innerHTML=`<span class="ic">${it.ic}</span><div class="grow"><b>${it.name}</b> <span class="note">· tienes ${inv()[k]||0}</span><div class="note">${it.desc}${it.map?' Se puede usar también fuera de combate.':' Solo en combate.'}</div></div>`;
+        row.innerHTML=`<span class="ic">${it.ic}</span><div class="grow"><b>${it.name}</b> <span class="note">· tienes ${inv()[k]||0}/${potCap()}</span><div class="note">${it.desc}${it.map?' Se puede usar también fuera de combate.':' Solo en combate.'}</div></div>`;
         const b=document.createElement('button');b.className='btn ibtn';b.textContent='Comprar · '+c;b.disabled=run.gold<c;
-        b.onclick=()=>{sfx('coins');run.gold-=c;inv()[k]=(inv()[k]||0)+1;run.bought=(run.bought||0)+1;if(run.bought>=8&&!UNL.alquimista){unlock('alquimista');run.report+=unlockMsg()}renderShop(mode);note(`Compras ${it.name.toLowerCase()}. Mochila: ${invCount()} objetos.`)};
+        const full=(inv()[k]||0)>=potCap();if(full){b.textContent='Mochila llena';b.disabled=true}
+        b.onclick=()=>{if((inv()[k]||0)>=potCap())return;sfx('coins');run.gold-=c;addPot(k);run.bought=(run.bought||0)+1;if(run.bought>=8&&!UNL.alquimista){unlock('alquimista');run.report+=unlockMsg()}renderShop(mode);note(`Compras ${it.name.toLowerCase()}. Mochila: ${invCount()} objetos.`)};
         row.appendChild(b);box.appendChild(row)}
       box.insertAdjacentHTML('beforeend','<h3>Equipo a la venta</h3>');
       if(!(run.stock||[]).length)box.insertAdjacentHTML('beforeend','<span class="note">El mercader ya no tiene más equipo.</span>');
@@ -2464,7 +2468,7 @@ function victory(){
   if(B.kind==='boss'&&['dificil','pesadilla'].includes(run.diff))unlock('valquiria');
   const heals=[];
   const cH=DF().camp;for(const u of run.squad){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*cH));u.hp+=h;u.potA=u.potD=0}
-  let brewed=0;for(const u of run.squad)brewed+=has(u,'herbolario2')?2:has(u,'herbolario')?1:0;if(brewed)inv().pocion=(inv().pocion||0)+brewed;
+  let brewed=0;for(const u of run.squad)brewed+=has(u,'herbolario2')?2:has(u,'herbolario')?1:0;if(brewed)brewed=addPot('pocion',brewed);
   for(const u of run.squad){stat(u,'bt');if(u.hp<=Math.ceil(u.mhp*.15))stat(u,'cl')}
   if(B.kind==='boss'){const bn=(B.units.find(u=>u.boss)||{}).name||'el jefe';chron(`La compañía asaltó la fortaleza y derrotó a ${bn}${B.bossBy&&B.bossBy.team==='p'?`. ${heroTxt(B.bossBy)} asestó el golpe final`:''}.`)}
   else if(B.kind==='elite')chron(`Una emboscada de élite cayó sobre la compañía; ${B.kills} enemigos no volvieron a levantarse.`);
@@ -2923,7 +2927,7 @@ const DEV_ENABLED=true;
     // recursos
     body.appendChild(sec('Recursos',
       act('+1000 oro',()=>{run.gold+=1000}),
-      act('+3 de cada poción',()=>{for(const k in ITEMS)inv()[k]=(inv()[k]||0)+3}),
+      act('Llenar la mochila',()=>{for(const k in ITEMS)addPot(k,9)}),
       act('Todo el equipo al arsenal',()=>{for(const k in GEAR)arsenal().push(k)}),
       act('Curar a todos',()=>{for(const u of run.squad){u.hp=u.mhp}})));
     // héroes

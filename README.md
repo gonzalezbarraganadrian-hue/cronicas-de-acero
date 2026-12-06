@@ -24,6 +24,7 @@ Abre `index.html` en el navegador (también en el móvil). No necesita instalaci
 - Estética de crónica: cada partida tiene nombre de compañía (cámbialo con ↻ en la taberna inicial) y una crónica que se escribe sola, por libros (uno por región), con letras capitulares; léela en ☰ › La Crónica o al caer. Los héroes ganan apodos por sus hazañas (Rompefilas, Matagigantes, Siete Vidas, Manos Santas…), y las mejores compañías quedan en el 🏛 Salón de la Fama. El mapa de región está dibujado a tinta sobre pergamino, con rosa de los vientos.
 - Aspecto de escritorio de cronista: fondo de madera a la luz de una vela, portada con las opciones en un pergamino enrollado, botones de cuero burdeos y pardo con filete dorado, paneles de cuero y un emblema propio (escudo de acero con libro, espada y pluma, y la divisa «Ferro et Calamo»: por el acero y la pluma).
 - Equipo: cada héroe tiene arma, armadura y abalorio. Hay 30 piezas en 4 rangos (común, raro, épico y legendario), algunas con efectos especiales: robar vida, regenerarse, más oro o más experiencia. Se compran al mercader 🧳 (que también las compra a mitad de precio) y se ganan en emboscadas de élite, cofres y fortalezas; cada jefe guarda un objeto legendario. Lo que no se lleva puesto queda en el arsenal de la compañía, y el equipo de un héroe caído vuelve al arsenal.
+- Mochila limitada: como mucho 2 de cada poción (3 si llevas un Alquimista, que carga su maletín).
 
 ## Simulador de equilibrio
 
