@@ -211,6 +211,14 @@ canvas.px{image-rendering:auto}
 .hallrow{display:grid;gap:2px;text-align:left;padding:10px;font:inherit;color:inherit;cursor:pointer;background:rgba(255,248,225,.45);border:1px solid #a08050;border-radius:6px}
 .hallrow b{font-family:var(--f-display);color:var(--inkr)}
 #emblem{width:86px;height:auto;margin-bottom:-6px;filter:drop-shadow(0 4px 0 #000)}
+.gearbar{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.gbtn{font-size:11.5px!important;padding:4px 8px!important;letter-spacing:0!important;text-transform:none!important;font-family:var(--f-body)!important;font-weight:700!important}
+.gbtn.empty{opacity:.55}
+.r1{color:#d8dce8}.r2{color:#7fc0ff}.r3{color:#c99bff}.r4{color:#ffb84a}
+.parch .r1{color:#3a2a18}.parch .r2{color:#1d4f8a}.parch .r3{color:#6a2a9a}.parch .r4{color:#a0520a}
+#gearModal{position:fixed;align-items:center}#gearModal .sheet{max-width:520px;display:grid;gap:8px}
+.grow2{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:8px;border:1px solid #a08050;border-radius:6px;background:rgba(255,248,225,.45)}
+.grow2 .ic,.itrow .ic.g{font-size:24px}
 .flourish{display:block;width:190px;height:16px;margin:-8px auto 0;color:var(--gold-dk)}
 </style>
 
@@ -240,7 +248,7 @@ canvas.px{image-rendering:auto}
       <p><b class="gold">1.</b> Elige dificultad (Fácil, Normal, Difícil o Pesadilla) y contrata hasta 6 guerreros en la taberna.</p>
       <p><b class="gold">2.</b> En batalla toca un guerrero azul, elige casilla y luego atacar, habilidad o esperar.</p>
       <p><b class="gold">3.</b> El terreno importa: bosques y colinas dan defensa y evasión, los fortines curan.</p>
-      <p><b class="gold">4.</b> Los caídos no vuelven. Cura, evoluciona y recluta en las tabernas 🍺 del mapa; compra pociones al mercader 🧳.</p>
+      <p><b class="gold">4.</b> Los caídos no vuelven. Cura, evoluciona y recluta en las tabernas 🍺 del mapa; compra pociones y equipo al mercader 🧳. Las emboscadas de élite, los cofres y los jefes también dejan armas, armaduras y abalorios.</p>
     </div>
   </section>
 
@@ -322,6 +330,7 @@ canvas.px{image-rendering:auto}
       <button class="btn alt" id="dfX">Volver</button>
     </div>
   </div>
+  <div class="modal" id="gearModal" hidden><div class="sheet parch" id="gearBody"></div></div>
   <div class="modal" id="chronModal" hidden><div class="sheet parch chron" id="chronBody"></div></div>
   <div class="modal" id="hallModal" hidden><div class="sheet parch" style="display:grid;gap:10px"><h2 style="text-align:center">🏛 Salón de la Fama</h2><div id="hallList" style="display:grid;gap:8px"></div><button class="btn alt" id="hallX">Cerrar</button></div></div>
   <div id="toast" hidden></div>
@@ -1152,6 +1161,74 @@ const ITEMS={
   piedra:{ic:'🛡️',name:'Poción de piedra',kind:'consumible',base:45,desc:'+4 DEF durante el resto del combate.',ok:u=>!u.potD,use:u=>{u.potD=4;return{txt:'+4 DEF',col:'#9fc8ff'}}},
 };
 const inv=()=>run.items||(run.items={});
+// ================= equipo =================
+// s: hueco · t: rango (1 común, 2 raro, 3 épico, 4 legendario, solo de jefes)
+const GEAR={
+  espada:{s:'arma',t:1,ic:'🗡️',n:'Espada de mercenario',atk:2},
+  hacha:{s:'arma',t:1,ic:'🪓',n:'Hacha de leñador',atk:3,eva:-3},
+  daga:{s:'arma',t:1,ic:'🔪',n:'Daga curva',atk:1,crit:8},
+  mandoble:{s:'arma',t:2,ic:'⚔️',n:'Mandoble rúnico',atk:4},
+  sedienta:{s:'arma',t:2,ic:'🩸',n:'Hoja sedienta',atk:2,sp:'vamp'},
+  certera:{s:'arma',t:2,ic:'🎯',n:'Filo certero',atk:3,crit:10},
+  draco:{s:'arma',t:3,ic:'🐉',n:'Hoja de dragón',atk:6},
+  segadora:{s:'arma',t:3,ic:'💀',n:'Segadora de almas',atk:4,crit:5,sp:'vamp'},
+  jubon:{s:'armadura',t:1,ic:'🧥',n:'Jubón acolchado',hp:6},
+  cota:{s:'armadura',t:1,ic:'⛓️',n:'Cota de malla',def:2,eva:-2},
+  capa:{s:'armadura',t:1,ic:'🧣',n:'Capa de viajero',eva:6},
+  placas:{s:'armadura',t:2,ic:'🛡️',n:'Armadura de placas',def:4,eva:-5},
+  elfica:{s:'armadura',t:2,ic:'🍃',n:'Capa élfica',def:1,eva:10},
+  brigantina:{s:'armadura',t:2,ic:'🦺',n:'Brigantina',def:2,hp:10},
+  escamas:{s:'armadura',t:3,ic:'🐲',n:'Escamas de dragón',def:4,hp:14},
+  sombras:{s:'armadura',t:3,ic:'🌑',n:'Manto de sombras',def:2,eva:15},
+  trebol:{s:'amuleto',t:1,ic:'🍀',n:'Trébol de cuatro hojas',crit:5,eva:4},
+  colgante:{s:'amuleto',t:1,ic:'📿',n:'Colgante de vida',hp:8},
+  bolsa:{s:'amuleto',t:1,ic:'💰',n:'Bolsa del avaro',sp:'oro'},
+  anillo:{s:'amuleto',t:2,ic:'💍',n:'Anillo de regeneración',sp:'regen'},
+  medallon:{s:'amuleto',t:2,ic:'🏅',n:'Medallón del sabio',sp:'xp'},
+  botas:{s:'amuleto',t:2,ic:'👢',n:'Botas aladas',mov:1},
+  talisman:{s:'amuleto',t:3,ic:'🔥',n:'Talismán del berserker',atk:3,crit:10},
+  fenix:{s:'amuleto',t:3,ic:'🪶',n:'Pluma de fénix',hp:10,sp:'regen'},
+  matarreyes:{s:'arma',t:4,ic:'👑',n:'Matarreyes',atk:7,crit:10},
+  colmillo:{s:'arma',t:4,ic:'🦷',n:'Colmillo del Rey Lagarto',atk:5,sp:'vamp'},
+  invierno:{s:'armadura',t:4,ic:'❄️',n:'Manto del Invierno',def:3,eva:12},
+  diadema:{s:'amuleto',t:4,ic:'🔱',n:'Diadema del Faraón',def:2,eva:8,sp:'xp'},
+  corazon:{s:'amuleto',t:4,ic:'🌋',n:'Corazón del Volcán',atk:3,hp:10,sp:'regen'},
+  egida:{s:'armadura',t:4,ic:'☀️',n:'Égida del Alba',def:5,hp:15},
+};
+const SLOTS={arma:'Arma',armadura:'Armadura',amuleto:'Abalorio'};
+const RANK=['','Común','Raro','Épico','Legendario'];
+const rankOf=k=>{const t=GEAR[k].t,f=GEAR[k].s!=='amuleto';return t===1?'común':(['','','rar','épic','legendari'][t]+(f?'a':'o'))};
+const GSTAT=[['hp','PV'],['atk','ATQ'],['def','DEF'],['eva','EVA'],['crit','CRÍT'],['mov','MOV']];
+const GSP={vamp:'roba el 30% del daño que causa',regen:'recupera un 8% de vida (mín. 3) cada turno',oro:'+10 oro por cada enemigo que derrota',xp:'+50% de experiencia'};
+const arsenal=()=>run.arsenal||(run.arsenal=[]);
+const gearOf=u=>u.gear||(u.gear={});
+const gSp=(u,sp)=>!!(u&&u.gear&&Object.values(u.gear).some(k=>k&&GEAR[k]&&GEAR[k].sp===sp));
+const gSum=(u,st)=>u&&u.gear?Object.values(u.gear).reduce((a,k)=>a+((k&&GEAR[k]&&GEAR[k][st])||0),0):0;
+const gName=k=>`<span class="r${GEAR[k].t}">${GEAR[k].ic} ${GEAR[k].n}</span>`;
+function gearTxt(k){const g=GEAR[k];const a=GSTAT.filter(([st])=>g[st]).map(([st,l])=>(g[st]>0?'+':'')+g[st]+' '+l);if(g.sp)a.push(GSP[g.sp]);return a.join(' · ')}
+const gearTier=st=>{const r=regionIdx(Math.max(1,st));return r<2?1:r<4?2:3};
+const gearPrice=k=>Math.round([0,90,170,280,0][GEAR[k].t]*DF().price);
+const gearSell=k=>GEAR[k].t===4?160:Math.round(gearPrice(k)*.4);
+function applyGear(u,k,sg){const g=GEAR[k];
+  for(const[st]of GSTAT){const v=(g[st]||0)*sg;if(!v)continue;if(st==='hp'){u.mhp+=v;u.hp=u.dead?0:sg>0?u.hp+v:Math.max(1,Math.min(u.hp,u.mhp))}else u[st]+=v}}
+function unequip(u,s){const k=gearOf(u)[s];if(!k)return null;applyGear(u,k,-1);u.gear[s]=null;arsenal().push(k);return k}
+function equip(u,k){const i=arsenal().indexOf(k);if(i<0)return;const s=GEAR[k].s;unequip(u,s);arsenal().splice(arsenal().indexOf(k),1);gearOf(u)[s]=k;applyGear(u,k,1);sfx('build')}
+function rollGear(t){return pick(Object.keys(GEAR).filter(k=>GEAR[k].t===t))}
+function lootLegend(){const own=[...arsenal(),...run.squad.flatMap(u=>Object.values(u.gear||{}))];const free=Object.keys(GEAR).filter(k=>GEAR[k].t===4&&!own.includes(k));return free.length?pick(free):rollGear(3)}
+function stockMerchant(){const t=gearTier(run.stage),pool=Object.keys(GEAR).filter(k=>GEAR[k].t===t).sort(()=>Math.random()-.5);run.stock=pool.slice(0,3);if(t<3)run.stock.push(rollGear(t+1))}
+const gearIcons=u=>Object.values(u.gear||{}).filter(Boolean).map(k=>`<span class="r${GEAR[k].t}" title="${GEAR[k].n}">${GEAR[k].ic}</span>`).join('');
+function openGear(u,s,mode){const B2=$('#gearBody');const cur=gearOf(u)[s];
+  const opts=[...new Set(arsenal().filter(k=>GEAR[k].s===s))];
+  let h=`<h2 style="text-align:center">${SLOTS[s]} de ${u.name}</h2>`;
+  h+=cur?`<div class="grow2"><span class="ic">${GEAR[cur].ic}</span><div><b class="r${GEAR[cur].t}">${GEAR[cur].n}</b> <span class="note">· ${RANK[GEAR[cur].t]} · equipado</span><div class="note">${gearTxt(cur)}</div></div><button class="btn alt ibtn" data-un>Quitar</button></div>`:`<p class="note" style="text-align:center">Nada equipado en este hueco.</p>`;
+  h+=opts.length?'<h3>En el arsenal</h3>'+opts.map(k=>`<div class="grow2"><span class="ic">${GEAR[k].ic}</span><div><b class="r${GEAR[k].t}">${GEAR[k].n}</b> <span class="note">· ${RANK[GEAR[k].t]}${arsenal().filter(x=>x===k).length>1?' · ×'+arsenal().filter(x=>x===k).length:''}</span><div class="note">${gearTxt(k)}</div></div><button class="btn ibtn" data-eq="${k}">Equipar</button></div>`).join(''):`<p class="note" style="text-align:center">No hay ${SLOTS[s].toLowerCase()}s en el arsenal. Cómpralas al mercader 🧳 o gánalas en emboscadas de élite, cofres y fortalezas.</p>`;
+  h+='<button class="btn alt" data-x>Cerrar</button>';
+  B2.innerHTML=h;const M=$('#gearModal');M.hidden=false;sfx('page');
+  const done=t=>{M.hidden=true;renderShop(mode);if(t)note(t)};
+  B2.querySelector('[data-x]').onclick=()=>{M.hidden=true};
+  const un=B2.querySelector('[data-un]');if(un)un.onclick=()=>{const k=unequip(u,s);sfx('click');done(`${u.name} guarda ${GEAR[k].n.toLowerCase()} en el arsenal.`)};
+  B2.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{const k=b.dataset.eq;equip(u,k);done(`${u.name} se equipa: ${GEAR[k].n}.`)});
+}
 const itemPrice=k=>Math.round((ITEMS[k].base+3*run.stage)*DF().price);
 const invCount=()=>Object.values(inv()).reduce((a,b)=>a+b,0);
 function useItem(k,u){const it=ITEMS[k];if(!inv()[k]||!it.ok(u))return null;sfx('potion');inv()[k]--;if(!inv()[k])delete inv()[k];return it.use(u)}
@@ -1166,11 +1243,11 @@ function makeUnit(kind,team,lvl=1){
   return u;
 }
 function levelUp(u,silent){if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;return}u.lvl++;if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;if(!silent)setTimeout(()=>float(u,'¡NIVEL MÁXIMO!','#ffd23a',9),500)}u.mhp+=3;u.hp+=3;u.atk+=1;if(u.lvl%2===0)u.def+=1;if(!silent){float(u,'¡NIVEL '+u.lvl+'!','#ffd23a',10);sfx('levelup',{d:.3})}}
-function gainXP(u,n){if(u.team!=='p'||u.dead||u.summon||u.lvl>=MAX_LVL)return;u.xp+=Math.max(1,n|0);while(u.xp>=100){u.xp-=100;levelUp(u)}}
+function gainXP(u,n){if(u.team!=='p'||u.dead||u.summon||u.lvl>=MAX_LVL)return;if(gSp(u,'xp'))n*=1.5;u.xp+=Math.max(1,n|0);while(u.xp>=100){u.xp-=100;levelUp(u)}}
 const recruitCost=(kind,lvl)=>CLASSES[kind].cost+45*(lvl-1);
 function evolve(u){sfx('evolve');const e=EVO[u.kind][u.tier],d=e.d||{};chron(`${heroTxt(u)} dejó atrás su vida de ${u.cls.toLowerCase()} y se convirtió en ${e.name}.`);run.gold-=EVO_COST[u.tier];u.tier++;u.cls=e.name;
   u.mhp+=d.hp||0;u.hp+=d.hp||0;u.atk+=d.atk||0;u.def+=d.def||0;u.mov+=d.mov||0;u.eva+=d.eva||0;u.crit+=d.crit||0;
-  if(e.mov)u.mov=e.mov;if(e.rng)u.rng=e.rng;if(e.abil)u.abil=e.abil;if(e.abil2)u.abil2=e.abil2;if(e.pas)u.pas=[...e.pas];return e}
+  if(e.mov)u.mov=e.mov+gSum(u,'mov');if(e.rng)u.rng=e.rng;if(e.abil)u.abil=e.abil;if(e.abil2)u.abil2=e.abil2;if(e.pas)u.pas=[...e.pas];return e}
 
 // ================= pantallas =================
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.hidden=s.id!==id);if(id==='s-battle')fitBoard();if(typeof musScreen==='function')musScreen(id)}
@@ -1188,7 +1265,7 @@ function drawParade(t){
 // --- taberna y campamento ---
 function renderShop(mode){
   const start=mode==='start',camp=!start,tav=mode==='tavern'||start,care=mode==='tavern',shop=mode==='merchant';run.screen=mode;run.onMap=false;
-  note(care?'Cura, evoluciona y contrata. Luego vuelve al mapa.':shop?'Compra pociones para la mochila.':start?'Toca una carta para contratar.':'Cura y evoluciona en las tabernas 🍺 del mapa.');
+  note(care?'Cura, evoluciona y contrata. Luego vuelve al mapa.':shop?'Compra pociones y equipo para la compañía.':start?'Toca una carta para contratar.':'Cura y evoluciona en las tabernas 🍺 del mapa.');
   $('#shopTitle').textContent=start?'La Taberna · '+DF().n:(care?'Taberna':shop?'Mercader':'Campamento')+' · Etapa '+run.stage;
   $('#offerTitle').hidden=$('#cards').hidden=!tav;
   $('#shopGold').textContent=run.gold+' oro';
@@ -1216,6 +1293,13 @@ function renderShop(mode){
         const b=document.createElement('button');b.className='btn ibtn';b.textContent='Comprar · '+c;b.disabled=run.gold<c;
         b.onclick=()=>{sfx('coins');run.gold-=c;inv()[k]=(inv()[k]||0)+1;run.bought=(run.bought||0)+1;if(run.bought>=8&&!UNL.alquimista){unlock('alquimista');run.report+=unlockMsg()}renderShop(mode);note(`Compras ${it.name.toLowerCase()}. Mochila: ${invCount()} objetos.`)};
         row.appendChild(b);box.appendChild(row)}
+      box.insertAdjacentHTML('beforeend','<h3>Equipo a la venta</h3>');
+      if(!(run.stock||[]).length)box.insertAdjacentHTML('beforeend','<span class="note">El mercader ya no tiene más equipo.</span>');
+      (run.stock||[]).forEach((k,i)=>{const g=GEAR[k],c=gearPrice(k),row=document.createElement('div');row.className='slot itrow';
+        row.innerHTML=`<span class="ic g">${g.ic}</span><div class="grow"><b class="r${g.t}">${g.n}</b> <span class="note">· ${SLOTS[g.s]} ${rankOf(k)}</span><div class="note">${gearTxt(k)}</div></div>`;
+        const b=document.createElement('button');b.className='btn ibtn';b.textContent='Comprar · '+c;b.disabled=run.gold<c;
+        b.onclick=()=>{sfx('coins');run.gold-=c;run.stock.splice(i,1);arsenal().push(k);renderShop(mode);note(`Compras ${g.n.toLowerCase()}: ya está en el arsenal. Toca un hueco de equipo de un héroe para ponérselo.`)};
+        row.appendChild(b);box.appendChild(row)});
     }
     // estado de la compañía (+ enfermería y evolución solo en la taberna)
     box.insertAdjacentHTML('beforeend',care?`<h3>Enfermería · ${DF().heal} oro por PV</h3>`:'<h3>Estado de la compañía</h3>');
@@ -1228,8 +1312,10 @@ function renderShop(mode){
       const cv=document.createElement('canvas');cv.className='px';drawPortrait(cv,sprKey(u),'p');row.appendChild(cv);
       const evoTxt=u.tier<2?(()=>{const e=EVO[u.kind][u.tier],need=EVO_LVL[u.tier];return u.lvl>=need?` · <span class="gold">lista para ser ${e.name}</span>`:''})():'';
       row.insertAdjacentHTML('beforeend',`<div class="grow"><div><b>${u.name}</b>${epiTag(u)} <span class="note">${u.cls} · Nv ${u.lvl}</span></div>
-        <div class="hpbar"><i style="width:${u.hp/u.mhp*100}%;background:${hpCol(u)}"></i></div><div class="note">${u.hp}/${u.mhp} PV · ATQ ${u.atk} · DEF ${u.def} · ${u.lvl>=MAX_LVL?'<span class="gold">Nivel máximo</span>':'XP '+u.xp+'/100'}${care?'':evoTxt}</div>
+        <div class="hpbar"><i style="width:${u.hp/u.mhp*100}%;background:${hpCol(u)}"></i></div><div class="note">${u.hp}/${u.mhp} PV · ATQ ${u.atk} · DEF ${u.def} · EVA ${u.eva}${u.mov!==CLASSES[u.kind].mov||gSum(u,'mov')?' · MOV '+u.mov:''} · ${u.lvl>=MAX_LVL?'<span class="gold">Nivel máximo</span>':'XP '+u.xp+'/100'}${care?'':evoTxt}</div>
+        <div class="gearbar">${Object.keys(SLOTS).map(sl=>{const k=gearOf(u)[sl];return k?`<button class="btn alt gbtn" data-gs="${sl}">${gName(k)}</button>`:`<button class="btn alt gbtn empty" data-gs="${sl}">＋ ${SLOTS[sl]}</button>`}).join('')}</div>
         ${miss&&mapPots.length?`<div class="potbar">${mapPots.map(k=>`<button class="btn alt ibtn" data-pot="${k}">${ITEMS[k].ic} ${ITEMS[k].name} ×${inv()[k]}</button>`).join('')}</div>`:''}</div>`);
+      row.querySelectorAll('[data-gs]').forEach(gb=>gb.onclick=()=>openGear(u,gb.dataset.gs,mode));
       row.querySelectorAll('[data-pot]').forEach(pb=>pb.onclick=()=>{const k=pb.dataset.pot,r=useItem(k,u);renderShop(mode);if(r)note(`${u.name} bebe ${ITEMS[k].name.toLowerCase()}: ${r.txt} PV.`)});
       if(care){const b=document.createElement('button');b.className='btn alt';b.style.padding='8px';b.style.fontSize='11px';
         const cost=miss*DF().heal;b.textContent=miss?('Curar '+cost):'Sano';b.disabled=!miss||run.gold<cost;
@@ -1252,6 +1338,13 @@ function renderShop(mode){
         row.appendChild(b);box.appendChild(row)});
     }
     if(care&&missingAll){const all=document.createElement('button');all.className='btn alt';const c=missingAll*DF().heal;all.textContent='Curar a todos · '+c+' oro';all.disabled=run.gold<c;all.onclick=()=>{sfx('heal');run.gold-=c;run.squad.forEach(u=>u.hp=u.mhp);renderShop(mode)};box.appendChild(all)}
+    if(arsenal().length){box.insertAdjacentHTML('beforeend',`<h3>Arsenal de la compañía (${arsenal().length})</h3>`);
+      const cnt={};for(const k of arsenal())cnt[k]=(cnt[k]||0)+1;
+      Object.keys(cnt).sort((a,b)=>GEAR[b].t-GEAR[a].t).forEach(k=>{const g=GEAR[k],row=document.createElement('div');row.className='slot itrow';
+        row.innerHTML=`<span class="ic g">${g.ic}</span><div class="grow"><b class="r${g.t}">${g.n}</b>${cnt[k]>1?' ×'+cnt[k]:''} <span class="note">· ${SLOTS[g.s]} ${rankOf(k)}</span><div class="note">${gearTxt(k)}</div></div>`;
+        if(shop){const b=document.createElement('button');b.className='btn alt ibtn';const v=gearSell(k);b.textContent='Vender · '+v;b.onclick=()=>{sfx('coins');arsenal().splice(arsenal().indexOf(k),1);run.gold+=v;renderShop(mode);note(`Vendes ${g.n.toLowerCase()} por ${v} oro.`)};row.appendChild(b)}
+        box.appendChild(row)});
+      if(!shop)box.insertAdjacentHTML('beforeend','<span class="note">Toca un hueco de equipo de un héroe para ponérselo. Puedes vender equipo al mercader 🧳.</span>')}
     if(invCount()&&!shop)box.insertAdjacentHTML('beforeend',`<span class="note">Mochila: ${Object.entries(inv()).map(([k,n])=>ITEMS[k].ic+' '+ITEMS[k].name+' ×'+n).join(' · ')}</span>`);
     ex.appendChild(box);
   }
@@ -1299,7 +1392,7 @@ const NODE={
   normal:{ic:'⚔',t:'Escaramuza',d:'Combate normal. Recompensa estándar.'},
   elite:{ic:'✸',t:'Emboscada de élite',d:'Enemigos más fuertes y numerosos. +60% de oro.'},
   tavern:{ic:'🍺',t:'Taberna',d:'El único lugar donde curarse del todo y evolucionar. También se contratan mercenarios.'},
-  merchant:{ic:'🧳',t:'Mercader',d:'Compra pociones para la mochila: úsalas en combate o en el camino.'},
+  merchant:{ic:'🧳',t:'Mercader',d:'Compra pociones y equipo (armas, armaduras y abalorios).'},
   rest:{ic:'✚',t:'Santuario',d:'Sin combate. Todos recuperan parte de su vida (60%; menos en Difícil y Pesadilla).'},
   treasure:{ic:'◆',t:'Tesoro',d:'Un cofre sin vigilancia. Oro gratis.'},
   mystery:{ic:'?',t:'Lugar misterioso',d:'Algo ocurre aquí… puede ser bueno o malo.'},
@@ -1359,7 +1452,7 @@ function renderMap(scroll){
   box.insertAdjacentHTML('beforeend',`<div class="rlegend">${Object.entries(NODE).map(([k,v])=>`<span><i class="t-${k}">${v.ic}</i>${v.t.replace('Emboscada de élite','Élite').replace('Fortaleza del jefe','Jefe').replace('Lugar misterioso','Misterio')}</span>`).join('')}</div>`);
   if(M.sel&&avail.includes(M.sel)){const n=M.nodes[M.sel],T0=NODE[n.type],st=M.start+n.r;
     mapInfo(`<div class="grow"><b class="gold">${T0.t}</b> <span class="note">· Etapa ${st} · ${biomeName(st)}</span><br><span class="note">${T0.d}</span></div>`,()=>travel(n))}
-  else mapInfo('<span class="note">Toca uno de los lugares iluminados. Las rutas se separan y se cruzan: busca las tabernas 🍺 para curarte, evolucionar y reclutar, y los mercaderes 🧳 para comprar pociones.</span>');
+  else mapInfo('<span class="note">Toca uno de los lugares iluminados. Las rutas se separan y se cruzan: busca las tabernas 🍺 para curarte, evolucionar y reclutar, y los mercaderes 🧳 para comprar pociones y equipo.</span>');
   if(scroll){const t=wrap.querySelector('.rnode.here')||wrap.querySelector('.rnode.av');if(t)requestAnimationFrame(()=>t.scrollIntoView({block:'center'}))}
 }
 // ---- dibujos a tinta del mapa ----
@@ -1393,9 +1486,9 @@ function travel(n){sfx('travel');
   switch(n.type){
     case'normal':case'elite':case'boss':startBattle(n.type);break;
     case'tavern':sfx('mug');rollOffers();camp('Taberna','Un fuego cálido, camas limpias y mercenarios buscando trabajo. Aquí puedes curar, evolucionar y contratar.','tavern');break;
-    case'merchant':sfx('shopbell');camp('Mercader','Un mercader ha montado su puesto junto al camino. «¡Pociones frescas, valientes!»','merchant');break;
+    case'merchant':sfx('shopbell');stockMerchant();camp('Mercader','Un mercader ha montado su puesto junto al camino. «¡Pociones frescas y buen acero, valientes!»','merchant');break;
     case'rest':{sfx('heal');const f=DF().rest;run.squad.forEach(u=>u.hp=Math.min(u.mhp,u.hp+Math.ceil(u.mhp*f)));camp('Santuario',`La compañía descansa y recupera un ${Math.round(f*100)}% de vida.`)};break;
-    case'treasure':{sfx('coins');const g=60+15*run.stage;run.gold+=g;run.earned+=g;camp('Tesoro',`Encontráis un cofre olvidado: <b class="gold">+${g} oro</b>.`);break}
+    case'treasure':{sfx('coins');const g=60+15*run.stage;run.gold+=g;run.earned+=g;const it=Math.random()<.45?rollGear(gearTier(run.stage)):null;if(it)arsenal().push(it);camp('Tesoro',`Encontráis un cofre olvidado: <b class="gold">+${g} oro</b>${it?` y ${gName(it)} (al arsenal)`:''}.`);break}
     case'mystery':mystery(camp);break;
   }
 }
@@ -1590,6 +1683,7 @@ async function strike(a,d,o={}){
     d.hp=Math.max(0,d.hp-dmg);
     if(a.freeze&&d.hp>0&&!d.rooted){d.rooted=1;froze=true}
     if(o.drain&&dmg>0){drained=Math.min(a.mhp-a.hp,Math.ceil(dmg*o.drain));a.hp+=drained}
+    if(dmg>0&&gSp(a,'vamp')){const v=Math.min(a.mhp-a.hp,Math.ceil(dmg*.3));a.hp+=v;drained+=v}
   }
   const dies=d.hp<=0&&!(d.team==='p'&&has(d,'filacteria')&&!d.revived);
   if(scene)await sceneStrike(a,d,{hit,crit,dmg,magic,froze,drained,dies,ranged});
@@ -1664,8 +1758,8 @@ async function kill(d,by){
   if(d.team==='p'&&!d.summon)chron(by?`${heroTxt(d)} el ${d.cls.toLowerCase()} (Nv ${d.lvl}) cayó en combate. Su verdugo: ${by.name}.`:`${heroTxt(d)} el ${d.cls.toLowerCase()} (Nv ${d.lvl}) sucumbió al terreno.`);
   d.dead=true;sfx(d.team==='e'||d.summon?'die_e':'die_p');burst(d.x,d.y,d.team==='p'?'#4aa3ff':'#e0524a',14);
   await tween(d,{alpha:0},380);
-  if(d.team==='e'){if(by){stat(by,'k');if(d.boss){stat(by,'bk');B.bossBy=by}}B.kills++;run.kills++;statAdd('kills');if(by&&by.team==='p'){gainXP(by,30+(d.boss?60:0));const lo=has(by,'saqueo2')?25:has(by,'saqueo')?15:0;if(lo){B.loot+=lo;float(by,'+'+lo+' oro','#e3b341')}}}
-  else if(!d.summon){run.fallen.push(d);run.squad=run.squad.filter(s=>s!==d)}
+  if(d.team==='e'){if(by){stat(by,'k');if(d.boss){stat(by,'bk');B.bossBy=by}}B.kills++;run.kills++;statAdd('kills');if(by&&by.team==='p'){gainXP(by,30+(d.boss?60:0));const lo=(has(by,'saqueo2')?25:has(by,'saqueo')?15:0)+(gSp(by,'oro')?10:0);if(lo){B.loot+=lo;float(by,'+'+lo+' oro','#e3b341')}}}
+  else if(!d.summon){run.fallen.push(d);run.squad=run.squad.filter(s=>s!==d);for(const sl in (d.gear||{}))unequip(d,sl)}
 }
 
 // ---------- fases ----------
@@ -1683,6 +1777,7 @@ async function terrainTick(team){
   let any=false;
   for(const u of B.units.filter(u=>u.team===team&&!u.dead)){const t=terrAt(u.x,u.y);
     if(t.heal&&u.hp<u.mhp){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*.2));u.hp+=h;float(u,'+'+h,'#6fd26f');burst(u.x,u.y,'#6fd26f',6);any=true}
+    if(gSp(u,'regen')&&u.hp<u.mhp){const h=Math.min(u.mhp-u.hp,Math.max(3,Math.ceil(u.mhp*.08)));u.hp+=h;float(u,'+'+h+' ✚','#9fe08f');any=true}
     if(u.regen&&u.hp<u.mhp){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*.1));u.hp+=h;float(u,'+'+h,'#c8e080');burst(u.x,u.y,'#c8e080',6);any=true}
     if(t.dmg&&!has(u,'vuelo')&&!(u.amph&&B.m[u.y][u.x]==='s')&&!(u.ignis&&B.m[u.y][u.x]==='l')){const d=Math.max(1,Math.ceil(u.mhp*t.dmg));u.hp=Math.max(0,u.hp-d);u.flash=performance.now()+180;const hot=t.dmg>.2;float(u,(hot?'Quemadura ':'Veneno ')+d,hot?'#ff9a4a':'#c6e07a',7);burst(u.x,u.y,hot?'#ff7a2a':'#9ab84a',10);any=true}}
   if(any)await wait(650);
@@ -1823,7 +1918,7 @@ function unitBlock(u){
   const tt=terrAt(u.x,u.y);const ab=[u.abil,u.abil2].filter(Boolean).map(k=>ABIL[k].name+(cdOf(u,k)?' ('+cdOf(u,k)+')':'')).join(', ');
   const er=rngOf(u),rng=er[0]===er[1]?er[0]:er[0]+'-'+er[1];const mvB=tt.movB||0;const sg=n=>(n>0?'+':'')+n;
   return `<div class="uinfo team-${u.team}"><canvas class="px" id="pPort"></canvas><div class="grow">
-    <div class="row"><span class="nm grow">${u.name}${u.team==='p'?epiTag(u):''}</span><span class="line">${u.team==='p'?u.cls+' · ':''}Nv ${u.lvl}</span></div>
+    <div class="row"><span class="nm grow">${u.name}${u.team==='p'?epiTag(u):''}</span><span class="line">${u.team==='p'?gearIcons(u)+' '+u.cls+' · ':''}Nv ${u.lvl}</span></div>
     <div class="hpbar"><i style="width:${u.hp/u.mhp*100}%;background:${hpCol(u)}"></i></div>
     <div class="line"><b>${u.hp}/${u.mhp}</b> PV · ATQ <b>${u.atk}</b> · DEF <b>${u.def}${u.shield?'+'+u.shield:''}</b> · MOV <b>${u.mov}${mvB?'+'+mvB:''}</b> · ALC <b>${rng}</b></div>
     <div class="line"><b>${tName(B.m[u.y][u.x])}</b>${tt.def?` · DEF <b>${sg(tt.def)}</b>`:''}${tt.avo?` · EVA <b>${sg(tt.avo)}%</b>`:''}${tt.hit?` · Acierto <b>+${tt.hit}%</b>`:''}${tt.heal?' · cura 20%':''}${tt.dmg?` · <b style="color:#ff9a4a">pierde ${tt.dmg*100}% PV/turno</b>`:''}${u.rooted?' · <b style="color:#8ad04a">Atrapado</b>':''}${u.bear?' · <b style="color:#e0a060">Forma de oso</b>':''}${u.potA?' · <b style="color:#ff9a4a">+4 ATQ</b>':''}${u.potD?' · <b style="color:#9fc8ff">+4 DEF</b>':''}${ab?` · ${ab}`:''}</div>
@@ -2291,11 +2386,16 @@ function victory(){
   for(const u of run.squad){stat(u,'bt');if(u.hp<=Math.ceil(u.mhp*.15))stat(u,'cl')}
   if(B.kind==='boss'){const bn=(B.units.find(u=>u.boss)||{}).name||'el jefe';chron(`La compañía asaltó la fortaleza y derrotó a ${bn}${B.bossBy&&B.bossBy.team==='p'?`. ${heroTxt(B.bossBy)} asestó el golpe final`:''}.`)}
   else if(B.kind==='elite')chron(`Una emboscada de élite cayó sobre la compañía; ${B.kills} enemigos no volvieron a levantarse.`);
+  let drop=null;
+  if(B.kind==='boss'){drop=lootLegend();if(GEAR[drop].t===4)chron(`Entre los tesoros de la fortaleza, la compañía encontró ${GEAR[drop].n}, un objeto de leyenda.`)}
+  else if(B.kind==='elite')drop=rollGear(Math.min(3,gearTier(B.stage)+(Math.random()<.25?1:0)));
+  if(drop)arsenal().push(drop);
   const epis=awardEpithets();
   const fallenNow=run.fallen.filter(f=>f._noted!==true);fallenNow.forEach(f=>f._noted=true);
   run.report=`<b class="gold">Victoria en la etapa ${B.stage}</b>
     <span>Botín: ${base} oro${B.loot?` + ${B.loot} de saqueo`:''} · Enemigos derrotados: ${B.kills} · Turnos: ${B.turn}</span>
     <span class="note">${cH?'La compañía recupera un 20% de vida al acampar (Fácil). ':'Las heridas no se curan solas. '}Para curarse del todo o evolucionar, busca una taberna 🍺 en el mapa.</span>
+    ${drop?`<span>🎁 Botín: <b>${gName(drop)}</b> <span class="note">(${SLOTS[GEAR[drop].s].toLowerCase()} ${rankOf(drop)}, al arsenal)</span></span>`:''}
     ${epis.map(t=>`<span class="gold">📜 ${t}</span>`).join('')}
     ${brewed?`<span style="color:#8fe08f">🧪 El alquimista destila ${brewed} ${brewed>1?'pociones':'poción'} para la mochila.</span>`:''}
     ${fallenNow.length?`<span style="color:var(--red)">Caídos: ${fallenNow.map(f=>f.name+' ('+f.cls+')').join(', ')}</span>`:''}
@@ -2429,7 +2529,7 @@ function saveGame(){
 }
 function loadGame(){
   const d=readSave();if(!d||!d.run)return;
-  run=d.run;run.newUnl=run.newUnl||[];run.company=run.company||pick(COMPANIES);run.log=run.log||[];run.items=run.items||{};
+  run=d.run;run.newUnl=run.newUnl||[];run.company=run.company||pick(COMPANIES);run.log=run.log||[];run.items=run.items||{};run.arsenal=run.arsenal||[];
   const all=[...run.squad,...run.fallen,...(d.battle?d.battle.units.filter(u=>!u.ref):[])];uid=Math.max(1,...all.map(u=>u.id||0))+1;
   if(d.battle){const b=d.battle;ROWS=b.m.length;COLS=b.m[0].length;
     B={...b,cam:null,map:null,mapK:0,phase:'busy',sel:null,mode:'idle',reach:null,targets:[],pending:null,abilMode:false,floats:[],fx:[],banner:null,origin:null,shake:0,inspect:null,threat:null,post:false,
@@ -2742,6 +2842,7 @@ const DEV_ENABLED=true;
     body.appendChild(sec('Recursos',
       act('+1000 oro',()=>{run.gold+=1000}),
       act('+3 de cada poción',()=>{for(const k in ITEMS)inv()[k]=(inv()[k]||0)+3}),
+      act('Todo el equipo al arsenal',()=>{for(const k in GEAR)arsenal().push(k)}),
       act('Curar a todos',()=>{for(const u of run.squad){u.hp=u.mhp}})));
     // héroes
     const sel=document.createElement('select');for(const k in CLASSES){const o=document.createElement('option');o.value=k;o.textContent=CLASSES[k].name+(CLASSES[k].secret?' (secreto)':'');sel.appendChild(o)}
