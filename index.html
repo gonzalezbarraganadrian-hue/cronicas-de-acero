@@ -403,11 +403,12 @@ const PAS={saqueo:'Saqueo: +15 oro por cada enemigo que derrota.',saqueo2:'Saque
 const has=(u,p)=>!!(u&&u.pas&&u.pas.includes(p));
 // desbloqueos (se guardan en el dispositivo)
 const UNL=(()=>{try{return JSON.parse(localStorage.getItem('cda_unlocks')||'{}')||{}}catch(e){return{}}})();
-const isOpen=k=>!CLASSES[k].secret||!!UNL[k];
+const TUNL={};// desbloqueos temporales de las partidas de prueba (no se guardan)
+const isOpen=k=>!CLASSES[k].secret||!!UNL[k]||!!TUNL[k];
 const STATS=(()=>{try{return JSON.parse(localStorage.getItem('cda_stats')||'{}')||{}}catch(e){return{}}})();
-function statAdd(k,n=1){STATS[k]=(STATS[k]||0)+n;try{localStorage.setItem('cda_stats',JSON.stringify(STATS))}catch(e){}if(k==='kills'&&STATS.kills>=150)unlock('ingeniero')}
+function statAdd(k,n=1){if(run&&run.test)return;STATS[k]=(STATS[k]||0)+n;try{localStorage.setItem('cda_stats',JSON.stringify(STATS))}catch(e){}if(k==='kills'&&STATS.kills>=150)unlock('ingeniero')}
 const unlockTxt=c=>c.unlock+(c.goal?' '+c.goal():'');
-function unlock(k){if(UNL[k])return;UNL[k]=1;try{localStorage.setItem('cda_unlocks',JSON.stringify(UNL))}catch(e){}if(run)(run.newUnl||(run.newUnl=[])).push(k)}
+function unlock(k){if(UNL[k]||TUNL[k])return;if(run&&run.test){TUNL[k]=1;(run.newUnl||(run.newUnl=[])).push(k);return}UNL[k]=1;try{localStorage.setItem('cda_unlocks',JSON.stringify(UNL))}catch(e){}if(run)(run.newUnl||(run.newUnl=[])).push(k)}
 function checkBard(){if(UNL.bardo||!run||run.squad.length<6)return false;if(new Set(run.squad.map(u=>u.kind)).size<6)return false;unlock('bardo');return true}
 function unlockMsg(){const l=(run&&run.newUnl)||[];if(run)run.newUnl=[];return l.map(k=>`<span style="color:#9fe0ff">🔓 ¡Héroe secreto desbloqueado: <b>${CLASSES[k].name}</b>! Ya puedes contratarlo.</span>`).join('')}
 const GOB={skin:'#7cba4a',eyes:'#ff4040',hairStyle:'bald',top:'#6b4a2a',top2:'#4a3020',pants:'#5a4030',boots:'#3a2818',scale:.92};
@@ -1311,7 +1312,7 @@ function mystery(camp){
       {l:'Liberarlo',sub:'¿Quién sabe?',f:()=>{if(chance(.7)){h2.eva+=5;return `El cachorro lame la mano de ${h2.name} y os sigue un rato. ${grn('+5 esquiva permanente a '+h2.name)}.`}h2.hp=Math.max(1,h2.hp-Math.ceil(h2.mhp*.2));return `¡Su madre aparece furiosa! ${red(h2.name+' pierde un 20% de vida')} antes de huir.`}},
       {l:'Dejarlo',f:()=>'Seguís adelante con mal sabor de boca.'}]},
   ];
-  const E=pick(EV),box=$('#evO');
+  const E=(run.forceEv&&EV.find(e=>e.t===run.forceEv))||pick(EV),box=$('#evO');run.forceEv=null;
   $('#evIc').textContent=E.ic;$('#evTitle').textContent=E.t;$('#evD').innerHTML=E.d;$('#evG').textContent=`Oro: ${run.gold}`;box.innerHTML='';
   E.o.forEach(o=>{const b=document.createElement('button');const poor=o.c&&run.gold<o.c;b.className='btn'+(o.sub?'':' alt');b.disabled=!!poor;
     b.innerHTML=`${o.l}${o.sub?`<small>${o.sub}${poor?' · no tienes oro':''}</small>`:''}`;
@@ -2296,7 +2297,8 @@ function refreshTitle(){const d=readSave(),b=$('#bCont');b.hidden=!d;if(d)b.text
 function openMenu(){
   const ok=canSaveNow();$('#mSave').disabled=!ok;$('#mQuit').textContent=ok?'Guardar y salir al menú principal':'Salir al menú principal';
   $('#mNote').textContent=B&&!ok?'Solo puedes guardar al principio de una acción en tu turno (no durante el turno enemigo ni a mitad de un ataque).':'';
-  $('#mInfo').textContent=run?DF().n+' · Etapa '+run.stage+' · '+run.gold+' oro':'';
+  $('#mInfo').textContent=run?(run.test?'🛠 PRUEBA · ':'')+DF().n+' · Etapa '+run.stage+' · '+run.gold+' oro':'';
+  if(window.devMenuHook)devMenuHook();
   $('#mAbandon').dataset.armed='';$('#mAbandon').textContent='Salir sin guardar';
   $('#menu').hidden=false;
 }
@@ -2321,4 +2323,91 @@ $('#bAgain').onclick=()=>$('#bNew').onclick();
 document.fonts&&document.fonts.load('900 8px Nunito').catch(()=>{});
 refreshTitle();
 requestAnimationFrame(render);
+
+// =====================================================================
+// ============ MODO PRUEBAS (desarrollador) ===========================
+// Se activa/desactiva tocando 5 veces el título en la pantalla principal.
+// Para quitarlo del juego final: pon DEV_ENABLED=false o borra este bloque
+// entero (hasta "FIN MODO PRUEBAS") y el HTML/CSS marcados con "dev".
+// =====================================================================
+const DEV_ENABLED=true;
+(()=>{if(!DEV_ENABLED)return;
+  const css=document.createElement('style');css.textContent=`
+  .devb{background:linear-gradient(#5a3a1a,#3a2410)!important;border-color:#e3a341!important;color:#ffd890!important}
+  #devPanel{position:fixed;z-index:26}
+  #devPanel .sheet{max-width:520px;border-color:#e3a341!important}
+  #devPanel h3{margin:6px 0 2px;color:#ffd890}
+  #devPanel .dg{display:flex;flex-wrap:wrap;gap:6px}
+  #devPanel .dg .btn{padding:7px 9px;font-size:11px}
+  #devPanel select,#devPanel input{background:#0b0e1a;color:var(--cream,#f1ead8);border:1px solid var(--line,#3a4270);border-radius:8px;padding:6px;font:inherit;font-size:13px}
+  #devPanel input{width:70px}`;
+  document.head.appendChild(css);
+  const on=()=>{try{return localStorage.getItem('cda_dev')==='1'}catch(e){return false}};
+  const mk=()=>{const b=document.createElement('button');b.className='btn devb';b.textContent='🛠 Modo pruebas';return b};
+  const btn=mk(),btn2=mk();$('#bGuideT').after(btn);$('#mGuide').after(btn2);
+  const panel=document.createElement('div');panel.className='modal';panel.id='devPanel';panel.hidden=true;
+  panel.innerHTML='<div class="sheet box"><div class="row"><h2 class="grow">🛠 Modo pruebas</h2><button class="btn alt" id="devX">Cerrar</button></div><div id="devBody" style="display:grid;gap:6px"></div><p class="note">Las partidas tocadas aquí quedan marcadas como PRUEBA: sus desbloqueos y bajas no cuentan para tu progreso real. Para salir del modo pruebas, toca 5 veces el título.</p></div>';
+  document.body.appendChild(panel);
+  const refresh=()=>{btn.hidden=btn2.hidden=!on()};refresh();
+  // 5 toques en el título
+  let taps=[];const h1=document.querySelector('#s-title h1');
+  h1.addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);if(taps.length>=5){taps=[];
+    const v=!on();try{localStorage.setItem('cda_dev',v?'1':'0')}catch(e){}refresh();toast(v?'🛠 Modo pruebas activado':'Modo pruebas desactivado')}});
+  const mark=()=>{if(run&&!run.test){run.test=true;toast('Partida marcada como PRUEBA')}};
+  const scr=()=>[...document.querySelectorAll('.screen')].find(x=>!x.hidden)?.id;
+  const refreshScreen=()=>{const id=scr();if(id==='s-shop')renderShop(run.screen||'camp');else if(id==='s-map')renderMap(false);else if(id==='s-battle'&&B){updateHud();renderPanel()}};
+  const EVS=['Altar de sangre','Mercader ambulante','Cofre sospechoso','Viajero herido','Emboscada','Fuente encantada','El tahúr','Herrero errante','Viejo maestro','Santuario olvidado','Cachorro perdido'];
+  const act=(label,f,cls='alt')=>{const b=document.createElement('button');b.className='btn '+cls;b.textContent=label;b.onclick=async()=>{mark();await f();refreshScreen();render()};return b};
+  const sec=(title,...items)=>{const box=document.createElement('div');box.innerHTML=`<h3>${title}</h3>`;const g=document.createElement('div');g.className='dg';items.forEach(i=>g.appendChild(i));box.appendChild(g);return box};
+  const el=h=>{const d=document.createElement('span');d.innerHTML=h;return d.firstElementChild||d};
+  function render(){const body=$('#devBody');body.innerHTML='';
+    if(!run){body.appendChild(el('<p class="note">Empieza o continúa una campaña para usar las herramientas.</p>'));return}
+    const id=scr(),inBattle=id==='s-battle'&&B;
+    body.appendChild(el(`<p class="note">${run.test?'🛠 Partida de PRUEBA · ':''}${DF().n} · Etapa ${run.stage} · ${run.gold} oro · ${run.squad.length} héroes</p>`));
+    // recursos
+    body.appendChild(sec('Recursos',
+      act('+1000 oro',()=>{run.gold+=1000}),
+      act('+3 de cada poción',()=>{for(const k in ITEMS)inv()[k]=(inv()[k]||0)+3}),
+      act('Curar a todos',()=>{for(const u of run.squad){u.hp=u.mhp}})));
+    // héroes
+    const sel=document.createElement('select');for(const k in CLASSES){const o=document.createElement('option');o.value=k;o.textContent=CLASSES[k].name+(CLASSES[k].secret?' (secreto)':'');sel.appendChild(o)}
+    body.appendChild(sec('Héroes',
+      act('+1 nivel a todos',()=>{for(const u of run.squad)levelUp(u,true)}),
+      act('+5 niveles a todos',()=>{for(const u of run.squad)for(let i=0;i<5;i++)levelUp(u,true)}),
+      act('Evolucionar un paso (gratis)',()=>{for(const u of run.squad)if(u.tier<2){while(u.lvl<EVO_LVL[u.tier])levelUp(u,true);run.gold+=EVO_COST[u.tier];evolve(u)}}),
+      sel,
+      act('Añadir a la compañía',()=>{if(run.squad.length>=6){toast('Compañía llena (6)');return}const u=makeUnit(sel.value,'p',Math.max(1,Math.round(run.stage*.5)));run.squad.push(u);
+        if(inBattle){toast('Se unirá en el próximo combate')}}),
+      act('Ver todos los secretos',()=>{for(const k in CLASSES)if(CLASSES[k].secret)TUNL[k]=1})));
+    // viaje
+    if(!inBattle){
+      const inp=document.createElement('input');inp.type='number';inp.min=1;inp.value=Math.max(1,run.stage+1);
+      const types=Object.keys(NODE).map(t=>act(NODE[t].ic+' '+NODE[t].t.replace('Emboscada de élite','Élite').replace('Fortaleza del jefe','Jefe').replace('Lugar misterioso','Misterio'),()=>{
+        if(!run.map){openMap()}const M=run.map;const avail=M.pos===null?M.rows[0]:M.nodes[M.pos].next;
+        if(t==='boss'){M.sel=null;const bn=M.nodes.boss;if(M.pos!==null)M.nodes[M.pos].next=['boss'];else M.rows[0].forEach(id=>M.nodes[id].next=['boss']);travel(bn);panel.hidden=true;return}
+        for(const id of avail)if(id!=='boss')M.nodes[id].type=t;show('s-map');run.onMap=true;renderMap(true);panel.hidden=true;toast('Los siguientes lugares del mapa ahora son: '+NODE[t].t)}));
+      const evs=document.createElement('select');EVS.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;evs.appendChild(o)});
+      body.appendChild(sec('Viaje',
+        el('<span class="note">Ir a la etapa</span>'),inp,
+        act('Saltar',()=>{const n=Math.max(1,parseInt(inp.value)||1);run.stage=n-1;run.map=null;openMap();panel.hidden=true;toast('Región de la etapa '+n)}),
+        ...types));
+      body.appendChild(sec('Eventos ❓',evs,act('Lanzar este evento',()=>{if(!run.map)openMap();run.forceEv=evs.value;const M=run.map;const id=M.pos===null?M.rows[0][0]:M.nodes[M.pos].next.find(i=>i!=='boss')||M.nodes[M.pos].next[0];panel.hidden=true;travel({...M.nodes[id],type:'mystery'})})));
+    }
+    // combate
+    if(inBattle){
+      const ready=()=>B&&B.phase==='player';
+      body.appendChild(sec('Combate',
+        act('Ganar ya',async()=>{if(!ready()){toast('Espera a tu turno');return}panel.hidden=true;B.phase='busy';await Promise.all(enemies().map(e=>{e.hp=0;return kill(e,null)}));B.phase='player';await checkEnd()}),
+        act('Matar enemigo marcado',async()=>{if(!ready()){toast('Espera a tu turno');return}const e=(B.inspect&&B.inspect.team==='e'&&!B.inspect.dead)?B.inspect:enemies()[0];if(!e)return;panel.hidden=true;B.phase='busy';e.hp=0;await kill(e,null);B.phase='player';B.inspect=null;B.threat=null;await checkEnd()}),
+        act('Recargar habilidades',()=>{for(const u of players()){u.cd=0;u.cd2=0}}),
+        act('Volver a mover a todos',()=>{for(const u of players())if(!u.summon)u.acted=false}),
+        act('Curar en combate',()=>{for(const u of players())u.hp=u.mhp}),
+        act('Enemigos a 1 PV',()=>{for(const e of enemies())e.hp=1})));
+    }
+  }
+  btn.onclick=btn2.onclick=()=>{$('#menu').hidden=true;render();panel.hidden=false};
+  panel.querySelector('#devX').onclick=()=>panel.hidden=true;
+  window.devMenuHook=()=>{};
+})();
+// ============ FIN MODO PRUEBAS =======================================
 </script>

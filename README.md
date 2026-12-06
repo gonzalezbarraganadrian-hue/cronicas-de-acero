@@ -18,3 +18,5 @@ Roguelike táctico por turnos para móvil, con gráficos pixel art.
 
 Abre `index.html` en el navegador (también en el móvil). No necesita instalación.
 - Cuatro dificultades: **Fácil** (recupera un 20% de vida tras cada victoria, enemigos más débiles, más oro), **Normal** (solo te curas en tabernas, santuarios y con pociones), **Difícil** y **Pesadilla** (enemigos de más nivel y más numerosos, menos oro, curar y las pociones cuestan más, santuarios más débiles).
+
+- Modo pruebas oculto: toca 5 veces el título para activarlo (oro, pociones, niveles, saltar de etapa, forzar lugares del mapa o eventos, ganar combates). Las partidas tocadas quedan marcadas como PRUEBA y no cuentan para desbloqueos. Para el juego final basta con poner `DEV_ENABLED=false` o borrar el bloque «MODO PRUEBAS» al final de `index.html`.
