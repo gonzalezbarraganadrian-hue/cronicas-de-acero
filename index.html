@@ -110,7 +110,8 @@ canvas.px{image-rendering:auto}
 .rnode.sel{outline:3px solid #fff;outline-offset:3px;animation:none}
 .rnode.t-boss{width:56px;height:56px;margin:-28px 0 0 -28px;font-size:26px}
 @keyframes pulse{50%{box-shadow:0 3px 0 #000,0 0 0 6px rgba(200,212,255,.25)}}
-.t-normal{background:#5a6aa8}.t-tavern{background:#8a5a2a}.t-elite{background:#b8453a}.t-rest{background:#3f9a52}.t-treasure{background:#c89a2a;color:#2a1a00!important}.t-mystery{background:#7a4ab0}.t-boss{background:#2a1a1e;color:#ff6a5a!important;border-color:#e0524a!important}
+.itrow{display:flex;align-items:center;gap:10px}.itrow .ic{font-size:22px;width:30px;text-align:center}.ibtn{padding:6px 8px!important;font-size:11px!important}.potbar{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.t-normal{background:#5a6aa8}.t-tavern{background:#8a5a2a}.t-merchant{background:#2a7f86}.t-elite{background:#b8453a}.t-rest{background:#3f9a52}.t-treasure{background:#c89a2a;color:#2a1a00!important}.t-mystery{background:#7a4ab0}.t-boss{background:#2a1a1e;color:#ff6a5a!important;border-color:#e0524a!important}
 .rlegend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);margin-bottom:8px}
 .rlegend i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;margin-right:4px;font-style:normal;font-weight:900;font-size:11px;color:#fff;border:1px solid #000}
 .rinfo{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px}
@@ -188,7 +189,7 @@ canvas.px{image-rendering:auto}
       <p><b class="gold">1.</b> Empiezas con 1000 de oro. Contrata hasta 6 guerreros en la taberna.</p>
       <p><b class="gold">2.</b> En batalla toca un guerrero azul, elige casilla y luego atacar, habilidad o esperar.</p>
       <p><b class="gold">3.</b> El terreno importa: bosques y colinas dan defensa y evasión, los fortines curan.</p>
-      <p><b class="gold">4.</b> Los caídos no vuelven. Cura en el campamento y recluta en las tabernas 🍺 del mapa.</p>
+      <p><b class="gold">4.</b> Los caídos no vuelven. Cura, evoluciona y recluta en las tabernas 🍺 del mapa; compra pociones al mercader 🧳.</p>
     </div>
   </section>
 
@@ -351,7 +352,7 @@ const EVO={
   caballero:[{name:'Guardia real',d:{hp:4,atk:1,def:1},abil:'muro2',desc:'Muro de escudos protege también a los aliados que tenga al lado.',look:{helm:'#c8d0dc',plume:'#2a4aa8',shield:'#2a4aa8',emblem:GOLD,top2:GOLD}},
              {name:'Bastión',d:{hp:6,atk:1,def:2},pas:['zoc'],desc:'Los enemigos que llegan a su lado deben detenerse: no pueden pasar de largo.',look:{helm:'#5a6070',top:'#6a7080',plume:GOLD,shield:'#3a3f4a',cape:'#2a2f3a',scale:1.06}}],
   clerigo:[{name:'Sacerdote',d:{hp:4,atk:1,def:1},abil:'sanar2',desc:'Sanación cura 14 PV (+nivel) a 3 casillas.',look:{top:'#f4f0e4',top2:'#3a7ad0',cape:'#3a7ad0'}},
-           {name:'Sumo sacerdote',d:{hp:4,atk:1,def:1},pas:['resurreccion'],desc:'Una vez por campaña puede resucitar a un héroe caído (en el campamento).',look:{top:'#fff8e0',top2:GOLD,cape:'#c89a2a',hair:'#f0f0f0',orb:'#fff6b0',extras:['halo','beard']}}],
+           {name:'Sumo sacerdote',d:{hp:4,atk:1,def:1},pas:['resurreccion'],desc:'Una vez por campaña puede resucitar a un héroe caído (en una taberna).',look:{top:'#fff8e0',top2:GOLD,cape:'#c89a2a',hair:'#f0f0f0',orb:'#fff6b0',extras:['halo','beard']}}],
   picaro:[{name:'Asesino',d:{hp:3,atk:2,crit:10},abil:'punalada2',desc:'Puñalada hace x1.3 de daño y +10% de crítico.',look:{hood:'#5a1020',top:'#2a1018',mask:'#1a0a10',eyes:'#e02020'}},
           {name:'Ninja',d:{hp:4,atk:1,eva:5},mov:7,pas:['fuga'],desc:'MOV 7. Golpe y fuga: tras atacar puede moverse hasta 3 casillas.',look:{hood:'#14141c',top:'#14141c',top2:'#a01a1a',pants:'#14141c',boots:'#0e0e14',mask:'#14141c',weapon:'katana'}}],
   mago:[{name:'Piromante',d:{hp:3,atk:2},abil:'fuego2',desc:'Bola de fuego se recarga cada 2 turnos.',look:{top:'#b02a1a',hat:'#b02a1a',top2:'#ffb02a',orb:'#ff8a1a'}},
@@ -372,7 +373,7 @@ const EVO={
 const EVO_LVL=[5,10], EVO_COST=[150,300];
 const PAS={saqueo:'Saqueo: +15 oro por cada enemigo que derrota.',saqueo2:'Saqueo: +25 oro por cada enemigo que derrota.',rabia:'Rabia: +3 ATQ con menos de la mitad de vida.',
   aura:'Aura: los aliados que tenga al lado ganan +2 DEF.',filacteria:'Filacteria: revive una vez por batalla con el 50% de vida.',bosque:'Montaraz: el bosque solo le cuesta 1 de movimiento.',
-  zoc:'Bastión: los enemigos que llegan a su lado deben detenerse.',resurreccion:'Resurrección: una vez por campaña resucita a un caído (en el campamento).',
+  zoc:'Bastión: los enemigos que llegan a su lado deben detenerse.',resurreccion:'Resurrección: una vez por campaña resucita a un caído (en una taberna).',
   fuga:'Golpe y fuga: tras atacar puede moverse hasta 3 casillas.',contra2:'Contraataca dos veces.',falange:'Falange: +1 DEF por cada aliado a su lado (máx. +3).',
   resistencia:'Resistencia: +4 DEF con menos de la mitad de vida.',mando:'Mando: los aliados a 2 casillas o menos ganan +2 ATQ.'};
 const has=(u,p)=>!!(u&&u.pas&&u.pas.includes(p));
@@ -981,7 +982,19 @@ let paradeGround=null;
 // ================= estado de partida =================
 const NAMES=['Aldric','Brenna','Corvo','Dalia','Ebro','Fausto','Greta','Hugo','Isolda','Jorán','Kael','Lucía','Mirko','Nerea','Osric','Petra','Quirón','Rhea','Sancho','Talia','Ulrich','Vera','Wendel','Ximena','Yago','Zoe','Bruna','Tristán','Elvira','Rodrigo','Jimena','Gonzalo','Urraca','Bermudo','Leonor','Teodor','Iñigo','Malva','Ramiro','Sabela'];
 let run=null, uid=1;
-function newRun(){run={gold:1000,stage:0,squad:[],fallen:[],kills:0,earned:0,offers:[],first:true,battles:0}}
+function newRun(){run={gold:1000,stage:0,squad:[],fallen:[],kills:0,earned:0,offers:[],first:true,battles:0,items:{}}}
+// ================= objetos (mochila) =================
+// Pensado para crecer: cada objeto tiene un tipo (consumible ahora; equipo en el futuro).
+const ITEMS={
+  pocion:{ic:'🧪',name:'Poción',kind:'consumible',map:true,base:30,desc:'Cura el 50% de la vida (mín. 12 PV).',ok:u=>u.hp<u.mhp,use:u=>{const h=Math.min(u.mhp-u.hp,Math.max(12,Math.ceil(u.mhp*.5)));u.hp+=h;return{txt:'+'+h,col:'#6fd26f'}}},
+  granpocion:{ic:'⚗️',name:'Gran poción',kind:'consumible',map:true,base:65,desc:'Cura toda la vida.',ok:u=>u.hp<u.mhp,use:u=>{const h=u.mhp-u.hp;u.hp=u.mhp;return{txt:'+'+h,col:'#6fd26f'}}},
+  fuerza:{ic:'🔥',name:'Poción de fuerza',kind:'consumible',base:45,desc:'+4 ATQ durante el resto del combate.',ok:u=>!u.potA,use:u=>{u.potA=4;return{txt:'+4 ATQ',col:'#ff9a4a'}}},
+  piedra:{ic:'🛡️',name:'Poción de piedra',kind:'consumible',base:45,desc:'+4 DEF durante el resto del combate.',ok:u=>!u.potD,use:u=>{u.potD=4;return{txt:'+4 DEF',col:'#9fc8ff'}}},
+};
+const inv=()=>run.items||(run.items={});
+const itemPrice=k=>ITEMS[k].base+3*run.stage;
+const invCount=()=>Object.values(inv()).reduce((a,b)=>a+b,0);
+function useItem(k,u){const it=ITEMS[k];if(!inv()[k]||!it.ok(u))return null;inv()[k]--;if(!inv()[k])delete inv()[k];return it.use(u)}
 function makeUnit(kind,team,lvl=1){
   const d=team==='p'?CLASSES[kind]:FOES[kind];
   const u={id:uid++,kind,team,cls:d.name,name:team==='p'?pick(NAMES.filter(n=>!run.squad.some(s=>s.name===n))):d.name,lvl:1,xp:0,
@@ -1014,8 +1027,9 @@ function drawParade(t){
 
 // --- taberna y campamento ---
 function renderShop(mode){
-  const start=mode==='start',camp=!start,tav=mode!=='camp';run.screen=mode;run.onMap=false;note(mode==='camp'?'Cura y evoluciona a tus héroes, luego vuelve al mapa.':'Toca una carta para contratar.');
-  $('#shopTitle').textContent=start?'La Taberna':(mode==='tavern'?'Taberna':'Campamento')+' · Etapa '+run.stage;
+  const start=mode==='start',camp=!start,tav=mode==='tavern'||start,care=mode==='tavern',shop=mode==='merchant';run.screen=mode;run.onMap=false;
+  note(care?'Cura, evoluciona y contrata. Luego vuelve al mapa.':shop?'Compra pociones para la mochila.':start?'Toca una carta para contratar.':'Cura y evoluciona en las tabernas 🍺 del mapa.');
+  $('#shopTitle').textContent=start?'La Taberna':(care?'Taberna':shop?'Mercader':'Campamento')+' · Etapa '+run.stage;
   $('#offerTitle').hidden=$('#cards').hidden=!tav;
   $('#shopGold').textContent=run.gold+' oro';
   $('#sqCount').textContent='('+run.squad.length+'/6)';
@@ -1029,30 +1043,45 @@ function renderShop(mode){
       el.onclick=()=>{run.squad=run.squad.filter(s=>s!==u);run.gold+=recruitCost(u.kind,1);renderShop(mode)};el.title='Despedir y recuperar el oro'}
     sq.appendChild(el);
   });
-  // extra del campamento: curaciones y caminos
   const ex=$('#shopExtra');ex.innerHTML='';
   if(camp){
     const box=document.createElement('div');box.style.display='grid';box.style.gap='8px';
     if(run.report)box.insertAdjacentHTML('beforeend',`<div class="box log" style="padding:10px">${run.report}</div>`);
-    box.insertAdjacentHTML('beforeend','<h3>Enfermería · 2 oro por PV</h3>');
+    // tienda del mercader
+    if(shop){
+      box.insertAdjacentHTML('beforeend','<h3>Pociones a la venta</h3>');
+      for(const k in ITEMS){const it=ITEMS[k],c=itemPrice(k),row=document.createElement('div');row.className='slot itrow';
+        row.innerHTML=`<span class="ic">${it.ic}</span><div class="grow"><b>${it.name}</b> <span class="note">· tienes ${inv()[k]||0}</span><div class="note">${it.desc}${it.map?' Se puede usar también fuera de combate.':' Solo en combate.'}</div></div>`;
+        const b=document.createElement('button');b.className='btn ibtn';b.textContent='Comprar · '+c;b.disabled=run.gold<c;
+        b.onclick=()=>{run.gold-=c;inv()[k]=(inv()[k]||0)+1;renderShop(mode);note(`Compras ${it.name.toLowerCase()}. Mochila: ${invCount()} objetos.`)};
+        row.appendChild(b);box.appendChild(row)}
+    }
+    // estado de la compañía (+ enfermería y evolución solo en la taberna)
+    box.insertAdjacentHTML('beforeend',care?'<h3>Enfermería · 2 oro por PV</h3>':'<h3>Estado de la compañía</h3>');
+    const mapPots=Object.keys(inv()).filter(k=>ITEMS[k].map);
+    if(!care&&!shop&&!start)box.insertAdjacentHTML('beforeend','<span class="note">Aquí no hay curanderos: cura y evoluciona en las tabernas 🍺 del mapa, o usa pociones de la mochila.</span>');
     let missingAll=0;
     run.squad.forEach(u=>{
       const miss=u.mhp-u.hp;missingAll+=miss;
       const row=document.createElement('div');row.className='slot';
       const cv=document.createElement('canvas');cv.className='px';drawPortrait(cv,sprKey(u),'p');row.appendChild(cv);
+      const evoTxt=u.tier<2?(()=>{const e=EVO[u.kind][u.tier],need=EVO_LVL[u.tier];return u.lvl>=need?` · <span class="gold">lista para ser ${e.name}</span>`:''})():'';
       row.insertAdjacentHTML('beforeend',`<div class="grow"><div><b>${u.name}</b> <span class="note">${u.cls} · Nv ${u.lvl}</span></div>
-        <div class="hpbar"><i style="width:${u.hp/u.mhp*100}%;background:${hpCol(u)}"></i></div><div class="note">${u.hp}/${u.mhp} PV · ATQ ${u.atk} · DEF ${u.def} · XP ${u.xp}/100</div></div>`);
-      const b=document.createElement('button');b.className='btn alt';b.style.padding='8px';b.style.fontSize='11px';
-      const cost=miss*2;b.textContent=miss?('Curar '+cost):'Sano';b.disabled=!miss||run.gold<cost;
-      b.onclick=()=>{run.gold-=cost;u.hp=u.mhp;renderShop(mode)};row.appendChild(b);box.appendChild(row);
-      if(u.tier<2){const e=EVO[u.kind][u.tier],need=EVO_LVL[u.tier],ec=EVO_COST[u.tier];
+        <div class="hpbar"><i style="width:${u.hp/u.mhp*100}%;background:${hpCol(u)}"></i></div><div class="note">${u.hp}/${u.mhp} PV · ATQ ${u.atk} · DEF ${u.def} · XP ${u.xp}/100${care?'':evoTxt}</div>
+        ${miss&&mapPots.length?`<div class="potbar">${mapPots.map(k=>`<button class="btn alt ibtn" data-pot="${k}">${ITEMS[k].ic} ${ITEMS[k].name} ×${inv()[k]}</button>`).join('')}</div>`:''}</div>`);
+      row.querySelectorAll('[data-pot]').forEach(pb=>pb.onclick=()=>{const k=pb.dataset.pot,r=useItem(k,u);renderShop(mode);if(r)note(`${u.name} bebe ${ITEMS[k].name.toLowerCase()}: ${r.txt} PV.`)});
+      if(care){const b=document.createElement('button');b.className='btn alt';b.style.padding='8px';b.style.fontSize='11px';
+        const cost=miss*2;b.textContent=miss?('Curar '+cost):'Sano';b.disabled=!miss||run.gold<cost;
+        b.onclick=()=>{run.gold-=cost;u.hp=u.mhp;renderShop(mode)};row.appendChild(b)}
+      box.appendChild(row);
+      if(care&&u.tier<2){const e=EVO[u.kind][u.tier],need=EVO_LVL[u.tier],ec=EVO_COST[u.tier];
         const eb=document.createElement('button');eb.className='btn evob';
         eb.innerHTML=u.lvl>=need?`Evolucionar a <b>${e.name}</b> · ${ec} oro`:`Evolución: <b>${e.name}</b> al Nv ${need}`;
         eb.disabled=u.lvl<need||run.gold<ec;
         eb.onclick=()=>{const old=u.cls;evolve(u);renderShop(mode);note(`¡${u.name} pasa de ${old.toLowerCase()} a ${e.name.toLowerCase()}! ${e.desc}`)};
         box.appendChild(eb)}
     });
-    if(run.squad.some(u=>has(u,'resurreccion'))&&!run.resUsed&&run.fallen.length){
+    if(care&&run.squad.some(u=>has(u,'resurreccion'))&&!run.resUsed&&run.fallen.length){
       box.insertAdjacentHTML('beforeend','<h3>Resurrección · una vez por campaña</h3>');
       run.fallen.forEach(f=>{const row=document.createElement('div');row.className='slot';
         const cv=document.createElement('canvas');cv.className='px';drawPortrait(cv,sprKey(f),'p');row.appendChild(cv);
@@ -1061,13 +1090,14 @@ function renderShop(mode){
         b.onclick=()=>{run.resUsed=true;run.fallen=run.fallen.filter(x=>x!==f);Object.assign(f,{dead:false,alpha:1,hp:Math.ceil(f.mhp/2)});run.squad.push(f);renderShop(mode);note(`¡${f.name} vuelve de entre los muertos!`)};
         row.appendChild(b);box.appendChild(row)});
     }
-    if(missingAll){const all=document.createElement('button');all.className='btn alt';const c=missingAll*2;all.textContent='Curar a todos · '+c+' oro';all.disabled=run.gold<c;all.onclick=()=>{run.gold-=c;run.squad.forEach(u=>u.hp=u.mhp);renderShop(mode)};box.appendChild(all)}
+    if(care&&missingAll){const all=document.createElement('button');all.className='btn alt';const c=missingAll*2;all.textContent='Curar a todos · '+c+' oro';all.disabled=run.gold<c;all.onclick=()=>{run.gold-=c;run.squad.forEach(u=>u.hp=u.mhp);renderShop(mode)};box.appendChild(all)}
+    if(invCount()&&!shop)box.insertAdjacentHTML('beforeend',`<span class="note">Mochila: ${Object.entries(inv()).map(([k,n])=>ITEMS[k].ic+' '+ITEMS[k].name+' ×'+n).join(' · ')}</span>`);
     ex.appendChild(box);
   }
   // cartas
   const cards=$('#cards');cards.innerHTML='';
-  const offers=!tav?[]:camp?run.offers:Object.keys(CLASSES).map(k=>({kind:k,lvl:1,locked:!isOpen(k)}));
-  $('#offerTitle').textContent=camp?'Mercenarios en la taberna':'Mercenarios disponibles';
+  const offers=!tav?[]:care?run.offers:Object.keys(CLASSES).map(k=>({kind:k,lvl:1,locked:!isOpen(k)}));
+  $('#offerTitle').textContent=care?'Mercenarios en la taberna':'Mercenarios disponibles';
   offers.forEach((o,i)=>{
     const d=CLASSES[o.kind],a=ABIL[d.abil],cost=recruitCost(o.kind,o.lvl);
     const full=run.squad.length>=6,poor=run.gold<cost;
@@ -1084,7 +1114,7 @@ function renderShop(mode){
       if(o.taken)return;
       if(full){note('Tu compañía ya está completa (6).');return}
       if(poor){note('No tienes oro suficiente.');return}
-      run.gold-=cost;const u=makeUnit(o.kind,'p',o.lvl);run.squad.push(u);if(camp)o.taken=true;
+      run.gold-=cost;const u=makeUnit(o.kind,'p',o.lvl);run.squad.push(u);if(care)o.taken=true;
       note(u.name+' el '+d.name.toLowerCase()+' se une a la compañía.');renderShop(mode);
     };
     cards.appendChild(el);
@@ -1106,7 +1136,8 @@ function rollOffers(){const ks=Object.keys(CLASSES).filter(isOpen);run.offers=[]
 const NODE={
   normal:{ic:'⚔',t:'Escaramuza',d:'Combate normal. Recompensa estándar.'},
   elite:{ic:'✸',t:'Emboscada de élite',d:'Enemigos más fuertes y numerosos. +60% de oro.'},
-  tavern:{ic:'🍺',t:'Taberna',d:'Contrata mercenarios nuevos y cura a tu compañía.'},
+  tavern:{ic:'🍺',t:'Taberna',d:'El único lugar donde curarse del todo y evolucionar. También se contratan mercenarios.'},
+  merchant:{ic:'🧳',t:'Mercader',d:'Compra pociones para la mochila: úsalas en combate o en el camino.'},
   rest:{ic:'✚',t:'Santuario',d:'Sin combate. Todos recuperan el 60% de su vida.'},
   treasure:{ic:'◆',t:'Tesoro',d:'Un cofre sin vigilancia. Oro gratis.'},
   mystery:{ic:'?',t:'Lugar misterioso',d:'Algo ocurre aquí… puede ser bueno o malo.'},
@@ -1114,7 +1145,7 @@ const NODE={
 };
 const LANES=4;
 function pickType(r,NR){
-  const w=r===0?{normal:70,treasure:15,mystery:15}:r===NR-1?{normal:30,elite:20,rest:35,mystery:15}:{normal:40,elite:r<2?0:18,rest:9,treasure:9,mystery:16,tavern:r<2?0:6};
+  const w=r===0?{normal:70,treasure:15,mystery:15}:r===NR-1?{normal:30,elite:20,rest:35,mystery:15}:{normal:40,elite:r<2?0:18,rest:9,treasure:9,mystery:16,tavern:r<2?0:6,merchant:r<1?0:7};
   let n=Math.random()*Object.values(w).reduce((a,b)=>a+b);for(const k in w){n-=w[k];if(n<0)return k}return'normal'}
 function genRegion(){for(let i=0;i<40;i++){const m=genRegion1();if(m.rows.every(r=>r.length>=2))return m}return genRegion1()}
 function genRegion1(){
@@ -1132,15 +1163,17 @@ function genRegion1(){
     if(row.length>1&&row.every(id=>nodes[id].type===nodes[row[0]].type))nodes[row[0]].type=nodes[row[0]].type==='normal'?'mystery':'normal'});
   // tabernas fijas hacia un tercio y dos tercios de la región (en la mitad de los caminos)
   for(const r of[Math.round(NR*.33),Math.round(NR*.7)])if(r>0&&r<NR-1){const row=rows[r];row.filter((_,i)=>i%2===(r%2)).forEach(id=>nodes[id].type='tavern');if(!row.some(id=>nodes[id].type==='tavern'))nodes[row[0]].type='tavern'}
+  // un mercader garantizado hacia la mitad de la región
+  if(!Object.values(nodes).some(n=>n.type==='merchant')){const r=clamp(Math.round(NR*.5),1,NR-2),row=rows[r].filter(id=>nodes[id].type!=='tavern');if(row.length)nodes[pick(row)].type='merchant'}
   // nunca dos santuarios ni dos tabernas seguidos
-  for(const n of Object.values(nodes)){if(n.type==='rest'&&n.next.some(id=>nodes[id].type==='rest'))n.type='treasure';if(n.type==='tavern'&&n.next.some(id=>nodes[id].type==='tavern'))n.type='normal'}
+  for(const n of Object.values(nodes)){if(n.type==='rest'&&n.next.some(id=>nodes[id].type==='rest'))n.type='treasure';if(n.type==='tavern'&&n.next.some(id=>nodes[id].type==='tavern'))n.type='normal';if(n.type==='merchant'&&n.next.some(id=>nodes[id].type==='merchant'))n.type='normal'}
   return{start,R:NR,nodes,rows,pos:null,sel:null,trail:[]};
 }
 function openMap(){if(!run.map||run.map.pos==='boss')run.map=genRegion();run.onMap=true;show('s-map');renderMap(true);saveGame()}
 function renderMap(scroll){
   const M=run.map,box=$('#mapBox');
   const avail=M.pos===null?M.rows[0]:M.nodes[M.pos].next;
-  $('#mapTitle').textContent=biomeName(M.start);$('#mapBack').textContent=run.screen==='start'?'Volver a la taberna':run.screen==='tavern'?'Volver a la taberna':'Volver al campamento';$('#mapGold').textContent=run.gold+' oro';
+  $('#mapTitle').textContent=biomeName(M.start);$('#mapBack').textContent=run.screen==='start'||run.screen==='tavern'?'Volver a la taberna':run.screen==='merchant'?'Volver al mercader':'Volver al campamento';$('#mapGold').textContent=run.gold+' oro';
   box.innerHTML=`<h3>Etapas ${M.start}–${M.start+M.R} · el jefe espera arriba</h3>`;
   const rowH=74,H=(M.R+1)*rowH+16;
   const wrap=document.createElement('div');wrap.className='rmap';wrap.style.height=H+'px';
@@ -1161,7 +1194,7 @@ function renderMap(scroll){
   box.insertAdjacentHTML('beforeend',`<div class="rlegend">${Object.entries(NODE).map(([k,v])=>`<span><i class="t-${k}">${v.ic}</i>${v.t.replace('Emboscada de élite','Élite').replace('Fortaleza del jefe','Jefe').replace('Lugar misterioso','Misterio')}</span>`).join('')}</div>`);
   if(M.sel&&avail.includes(M.sel)){const n=M.nodes[M.sel],T0=NODE[n.type],st=M.start+n.r;
     mapInfo(`<div class="grow"><b class="gold">${T0.t}</b> <span class="note">· Etapa ${st} · ${biomeName(st)}</span><br><span class="note">${T0.d}</span></div>`,()=>travel(n))}
-  else mapInfo('<span class="note">Toca uno de los lugares iluminados. Las rutas se separan y se cruzan: busca las tabernas 🍺 para reclutar y llega fuerte al jefe.</span>');
+  else mapInfo('<span class="note">Toca uno de los lugares iluminados. Las rutas se separan y se cruzan: busca las tabernas 🍺 para curarte, evolucionar y reclutar, y los mercaderes 🧳 para comprar pociones.</span>');
   if(scroll){const t=wrap.querySelector('.rnode.here')||wrap.querySelector('.rnode.av');if(t)requestAnimationFrame(()=>t.scrollIntoView({block:'center'}))}
 }
 function mapInfo(html,go){const el=$('#mapInfo');el.innerHTML=html;if(go){const b=document.createElement('button');b.className='btn';b.textContent='Partir';b.onclick=go;el.appendChild(b)}}
@@ -1173,7 +1206,8 @@ function travel(n){
   if(run.stage>=21)unlock('ingeniero');
   switch(n.type){
     case'normal':case'elite':case'boss':startBattle(n.type);break;
-    case'tavern':rollOffers();camp('Taberna','Mercenarios de todas partes buscan trabajo. Puedes contratar y curar aquí.','tavern');break;
+    case'tavern':rollOffers();camp('Taberna','Un fuego cálido, camas limpias y mercenarios buscando trabajo. Aquí puedes curar, evolucionar y contratar.','tavern');break;
+    case'merchant':camp('Mercader','Un mercader ha montado su puesto junto al camino. «¡Pociones frescas, valientes!»','merchant');break;
     case'rest':run.squad.forEach(u=>u.hp=Math.min(u.mhp,u.hp+Math.ceil(u.mhp*.6)));camp('Santuario','La compañía descansa y recupera fuerzas.');break;
     case'treasure':{const g=60+15*run.stage;run.gold+=g;run.earned+=g;camp('Tesoro',`Encontráis un cofre olvidado: <b class="gold">+${g} oro</b>.`);break}
     case'mystery':mystery(camp);break;
@@ -1281,7 +1315,7 @@ function startBattle(kind){
   const reachSet=reachableFrom(m,Math.floor(COLS/2),ROWS-1);
   const pSpots=[];for(let y=ROWS-1;y>=ROWS-2;y--)for(let x=0;x<COLS;x++)if(reachSet.has(key(x,y)))pSpots.push([x,y]);
   pSpots.sort((a,b)=>Math.abs(a[0]-(COLS-1)/2)-Math.abs(b[0]-(COLS-1)/2));
-  run.squad.forEach((u,i)=>{const[x,y]=pSpots[i];Object.assign(u,{x,y,px:x*T,py:y*T,ox:0,oy:0,arm:0,wr:0,face:1,walk:false,step:0,alpha:1,flash:0,acted:false,shield:0,rooted:0,cd:0,cd2:0,bear:0,revived:false,dead:false});B.units.push(u)});
+  run.squad.forEach((u,i)=>{const[x,y]=pSpots[i];Object.assign(u,{x,y,px:x*T,py:y*T,ox:0,oy:0,arm:0,wr:0,face:1,walk:false,step:0,alpha:1,flash:0,acted:false,shield:0,rooted:0,cd:0,cd2:0,bear:0,potA:0,potD:0,revived:false,dead:false});B.units.push(u)});
   B.start=run.squad.length;B.post=false;
   if(s>=21)unlock('ingeniero');
   // enemigos
@@ -1318,10 +1352,10 @@ function reach(u,mo){
 }
 const canEnd=(u,k)=>{const o=unitAt(k%COLS,k/COLS|0);return !o||o===u};
 function tilesInRange(x,y,r){const out=[];for(let ty=0;ty<ROWS;ty++)for(let tx=0;tx<COLS;tx++){const d=Math.abs(tx-x)+Math.abs(ty-y);if(d>=r[0]&&d<=r[1])out.push([tx,ty])}return out}
-function atkOf(a){let v=a.atk;if(has(a,'rabia')&&a.hp<a.mhp/2)v+=3;if(a.bear)v+=4;
+function atkOf(a){let v=a.atk+(a.potA||0);if(has(a,'rabia')&&a.hp<a.mhp/2)v+=3;if(a.bear)v+=4;
   if(B&&B.units.some(o=>o!==a&&!o.dead&&o.team===a.team&&has(o,'mando')&&man(o,a)<=2))v+=2;return v}
 function defBonus(d,x,y){let v=0;if(!B)return 0;const near=B.units.filter(o=>o!==d&&!o.dead&&o.team===d.team&&Math.abs(o.x-x)+Math.abs(o.y-y)===1);
-  if(near.some(o=>has(o,'aura')))v+=2;if(has(d,'falange'))v+=Math.min(3,near.length);if(has(d,'resistencia')&&d.hp<d.mhp/2)v+=4;if(d.bear)v+=3;return v}
+  if(near.some(o=>has(o,'aura')))v+=2;if(has(d,'falange'))v+=Math.min(3,near.length);if(has(d,'resistencia')&&d.hp<d.mhp/2)v+=4;if(d.bear)v+=3;if(d.potD)v+=d.potD;return v}
 function forecast(a,d,o={},dx=d.x,dy=d.y){
   const tt=terrAt(dx,dy);
   let def=d.def+tt.def+(d.shield||0)+defBonus(d,dx,dy);
@@ -1542,6 +1576,7 @@ async function onTap(x,y){
     if(B.pending&&B.pending[0]===x&&B.pending[1]===y){await execute();return}
     B.pending=[x,y];renderPanel();return;
   }
+  if(B.mode==='item'){B.mode='action';renderPanel();return}
   if(B.mode==='action'){
     // atajo: tocar un enemigo en alcance
     if(u&&u.team==='e'&&canHit(B.sel,u)){startTarget(false);B.pending=[x,y];renderPanel()}
@@ -1600,7 +1635,7 @@ function unitBlock(u){
     <div class="row"><span class="nm grow">${u.name}</span><span class="line">${u.team==='p'?u.cls+' · ':''}Nv ${u.lvl}</span></div>
     <div class="hpbar"><i style="width:${u.hp/u.mhp*100}%;background:${hpCol(u)}"></i></div>
     <div class="line"><b>${u.hp}/${u.mhp}</b> PV · ATQ <b>${u.atk}</b> · DEF <b>${u.def}${u.shield?'+'+u.shield:''}</b> · MOV <b>${u.mov}${mvB?'+'+mvB:''}</b> · ALC <b>${rng}</b></div>
-    <div class="line"><b>${tName(B.m[u.y][u.x])}</b>${tt.def?` · DEF <b>${sg(tt.def)}</b>`:''}${tt.avo?` · EVA <b>${sg(tt.avo)}%</b>`:''}${tt.hit?` · Acierto <b>+${tt.hit}%</b>`:''}${tt.heal?' · cura 20%':''}${tt.dmg?` · <b style="color:#ff9a4a">pierde ${tt.dmg*100}% PV/turno</b>`:''}${u.rooted?' · <b style="color:#8ad04a">Atrapado</b>':''}${u.bear?' · <b style="color:#e0a060">Forma de oso</b>':''}${ab?` · ${ab}`:''}</div>
+    <div class="line"><b>${tName(B.m[u.y][u.x])}</b>${tt.def?` · DEF <b>${sg(tt.def)}</b>`:''}${tt.avo?` · EVA <b>${sg(tt.avo)}%</b>`:''}${tt.hit?` · Acierto <b>+${tt.hit}%</b>`:''}${tt.heal?' · cura 20%':''}${tt.dmg?` · <b style="color:#ff9a4a">pierde ${tt.dmg*100}% PV/turno</b>`:''}${u.rooted?' · <b style="color:#8ad04a">Atrapado</b>':''}${u.bear?' · <b style="color:#e0a060">Forma de oso</b>':''}${u.potA?' · <b style="color:#ff9a4a">+4 ATQ</b>':''}${u.potD?' · <b style="color:#9fc8ff">+4 DEF</b>':''}${ab?` · ${ab}`:''}</div>
     ${u.team==='p'&&!u.summon?`<div class="xpbar"><i style="width:${u.xp}%"></i></div>`:''}
   </div></div>`;
 }
@@ -1623,7 +1658,10 @@ function renderPanel(){
     const canAtk=enemies().some(e=>canHit(u,e));
     const abs=[u.abil,u.abil2].filter(Boolean).map(k=>{const c=cdOf(u,k);return `<button class="btn alt" data-ab="${k}" ${canUse(u,k)?'':'disabled'}>${ABIL[k].name}${c?' ('+c+')':''}</button>`}).join('');
     h+=`<div class="actions"><button class="btn red" id="aAtk" ${canAtk?'':'disabled'}>Atacar</button>${abs}
-      <button class="btn" id="aWait">Esperar</button><button class="btn alt" id="aBack">Volver</button></div>`;
+      ${invCount()?`<button class="btn alt" id="aItem">Objeto (${invCount()})</button>`:''}<button class="btn" id="aWait">Esperar</button><button class="btn alt" id="aBack">Volver</button></div>`;
+  }
+  if(B.sel&&B.mode==='item'){
+    h+=`<p class="hint">Elige un objeto de la mochila. Usarlo gasta la acción de ${u.name}.</p><div class="actions">${Object.entries(inv()).map(([k,n])=>{const it=ITEMS[k];return `<button class="btn alt ibtn" data-it="${k}" ${it.ok(u)?'':'disabled'} title="${it.desc}">${it.ic} ${it.name.replace('Poción de ','')} ×${n}</button>`}).join('')}<button class="btn alt ibtn" id="aCancel">Cancelar</button></div>`;
   }
   if(B.sel&&B.mode==='target'){
     const a=B.abilMode?ABIL[B.abilMode]:null;
@@ -1644,6 +1682,9 @@ function renderPanel(){
   const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
   on('#aAtk',()=>{startTarget(false);renderPanel()});
   p.querySelectorAll('[data-ab]').forEach(el=>el.onclick=async()=>{const k=el.dataset.ab,a=ABIL[k];if(a.tgt==='self'){B.phase='busy';B.mode='busy';renderPanel();setCd(u,k);await a.run(u);await finishUnit(u)}else{startTarget(k);renderPanel()}});
+  on('#aItem',()=>{B.mode='item';renderPanel()});
+  p.querySelectorAll('[data-it]').forEach(el=>el.onclick=async()=>{B.phase='busy';B.mode='busy';renderPanel();const r=useItem(el.dataset.it,u);
+    if(r){burst(u.x,u.y,r.col,14);float(u,r.txt,r.col,8);await wait(650)}await finishUnit(u)});
   on('#aStay',()=>finishUnit(u));
   on('#aWait',()=>finishUnit(u));
   on('#aBack',()=>{const o=B.origin;if(o){u.x=o.x;u.y=o.y;u.px=o.x*T;u.py=o.y*T}B.mode='move';B.reach=reach(u);renderPanel()});
@@ -2052,13 +2093,13 @@ function victory(){
   if(B.kind==='elite'&&B.start<=3)unlock('espartano');
   if(B.kind==='boss'&&B.stage>=20)unlock('samurai');
   const heals=[];
-  for(const u of run.squad){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*.2));u.hp+=h}
+  for(const u of run.squad){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*.2));u.hp+=h;u.potA=u.potD=0}
   const fallenNow=run.fallen.filter(f=>f._noted!==true);fallenNow.forEach(f=>f._noted=true);
   run.report=`<b class="gold">Victoria en la etapa ${B.stage}</b>
     <span>Botín: ${base} oro${B.loot?` + ${B.loot} de saqueo`:''} · Enemigos derrotados: ${B.kills} · Turnos: ${B.turn}</span>
-    <span class="note">La compañía recupera un 20% de vida al acampar.</span>
+    <span class="note">La compañía recupera un 20% de vida al acampar. Para curarse del todo o evolucionar, busca una taberna 🍺 en el mapa.</span>
     ${fallenNow.length?`<span style="color:var(--red)">Caídos: ${fallenNow.map(f=>f.name+' ('+f.cls+')').join(', ')}</span>`:''}
-    ${run.squad.some(u=>u.tier<2&&u.lvl>=EVO_LVL[u.tier])?'<span class="gold">¡Hay héroes listos para evolucionar!</span>':''}${unlockMsg()}`;
+    ${run.squad.some(u=>u.tier<2&&u.lvl>=EVO_LVL[u.tier])?'<span class="gold">¡Hay héroes listos para evolucionar en la próxima taberna!</span>':''}${unlockMsg()}`;
   B=null;show('s-shop');renderShop('camp');$('#s-shop').scrollTop=0;
 }
 function defeat(){
@@ -2116,7 +2157,7 @@ const FOE_INFO={
 const GNOTE={
   terrenos:'El terreno donde está el <b>defensor</b> le da DEF y EVA. El terreno donde está el <b>atacante</b> puede darle acierto o alcance. MOV es lo que cuesta entrar en la casilla.',
   enemigos:'Cada región tiene sus propios enemigos y su jefe. Estadísticas a nivel 1: los enemigos <b>se hacen más fuertes</b> a medida que avanzas de etapa.',
-  heroes:'Contrata héroes en la taberna con tu oro. Cada clase tiene una <b>habilidad</b> que se recarga tras usarla. Al <b>nivel 5 y 10</b> pueden <b>evolucionar</b> en el campamento pagando oro. Si un héroe cae, lo pierdes para siempre. Hay <b>3 héroes secretos</b> que se desbloquean con logros.',
+  heroes:'Contrata héroes en la taberna con tu oro. Cada clase tiene una <b>habilidad</b> que se recarga tras usarla. Al <b>nivel 5 y 10</b> pueden <b>evolucionar</b> en las <b>tabernas 🍺</b> del mapa pagando oro (allí también se curan). El <b>mercader 🧳</b> vende pociones: el botón <b>Objeto</b> las usa en combate y gasta la acción del héroe. Si un héroe cae, lo pierdes para siempre. Hay <b>3 héroes secretos</b> que se desbloquean con logros.',
 };
 const rngTxt=r=>r[0]===r[1]?`${r[0]}`:`${r[0]}-${r[1]}`;
 const statTags=c=>[['',`PV ${c.hp}`],['',`ATQ ${c.atk}`],['',`DEF ${c.def}`],['',`MOV ${c.mov}`],['',`ALC ${rngTxt(c.rng)}`],['',`EVA ${c.eva}%`],['',`CRÍT ${c.crit}%`]];
@@ -2179,7 +2220,7 @@ function saveGame(){
 }
 function loadGame(){
   const d=readSave();if(!d||!d.run)return;
-  run=d.run;run.newUnl=run.newUnl||[];
+  run=d.run;run.newUnl=run.newUnl||[];run.items=run.items||{};
   const all=[...run.squad,...run.fallen,...(d.battle?d.battle.units.filter(u=>!u.ref):[])];uid=Math.max(1,...all.map(u=>u.id||0))+1;
   if(d.battle){const b=d.battle;ROWS=b.m.length;COLS=b.m[0].length;
     B={...b,cam:null,map:null,mapK:0,phase:'busy',sel:null,mode:'idle',reach:null,targets:[],pending:null,abilMode:false,floats:[],fx:[],banner:null,origin:null,shake:0,inspect:null,threat:null,post:false,
