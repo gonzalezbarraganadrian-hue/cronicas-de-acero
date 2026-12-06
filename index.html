@@ -339,7 +339,7 @@ const CLASSES={
   samurai:{name:'Samurái',cost:300,hp:26,atk:10,def:3,mov:5,rng:[1,1],eva:15,crit:15,abil:'iaido',secret:true,unlock:'Derrota al jefe de las Ciénagas (etapa 20).',
     lore:'Maestro de la katana: golpes certeros y letales.',
     look:{skin:'#e8c098',hair:'#1a1a1a',top:'#a02020',top2:'#1a1a1a',armor:true,pants:'#2a2a3a',boots:'#1a1a1a',head:'kabuto',helm:'#2a2a30',weapon:'katana'}},
-  ingeniero:{name:'Ingeniero',cost:280,hp:22,atk:7,def:2,mov:4,rng:[1,1],eva:10,crit:5,abil:'torreta',secret:true,unlock:'Llega a la Tundra helada (etapa 21).',
+  ingeniero:{name:'Ingeniero',cost:280,hp:22,atk:7,def:2,mov:4,rng:[1,1],eva:10,crit:5,abil:'torreta',secret:true,unlock:'Derrota a 150 enemigos en total, sumando todas tus campañas.',goal:()=>`Llevas ${Math.min(150,STATS.kills||0)}/150.`,
     lore:'Construye torretas que disparan solas al final de tu turno.',
     look:{skin:'#e8b888',hair:'#6a4a2a',top:'#7a5a3a',top2:'#c8923e',pants:'#4a4a5a',boots:'#3a2a1a',head:'goggles',weapon:'hammer'}},
   bardo:{name:'Bardo',cost:220,hp:22,atk:6,def:2,mov:5,rng:[1,1],eva:15,crit:5,abil:'inspirar',secret:true,unlock:'Reúne una compañía de 6 héroes, todos de clases distintas.',
@@ -404,6 +404,9 @@ const has=(u,p)=>!!(u&&u.pas&&u.pas.includes(p));
 // desbloqueos (se guardan en el dispositivo)
 const UNL=(()=>{try{return JSON.parse(localStorage.getItem('cda_unlocks')||'{}')||{}}catch(e){return{}}})();
 const isOpen=k=>!CLASSES[k].secret||!!UNL[k];
+const STATS=(()=>{try{return JSON.parse(localStorage.getItem('cda_stats')||'{}')||{}}catch(e){return{}}})();
+function statAdd(k,n=1){STATS[k]=(STATS[k]||0)+n;try{localStorage.setItem('cda_stats',JSON.stringify(STATS))}catch(e){}if(k==='kills'&&STATS.kills>=150)unlock('ingeniero')}
+const unlockTxt=c=>c.unlock+(c.goal?' '+c.goal():'');
 function unlock(k){if(UNL[k])return;UNL[k]=1;try{localStorage.setItem('cda_unlocks',JSON.stringify(UNL))}catch(e){}if(run)(run.newUnl||(run.newUnl=[])).push(k)}
 function checkBard(){if(UNL.bardo||!run||run.squad.length<6)return false;if(new Set(run.squad.map(u=>u.kind)).size<6)return false;unlock('bardo');return true}
 function unlockMsg(){const l=(run&&run.newUnl)||[];if(run)run.newUnl=[];return l.map(k=>`<span style="color:#9fe0ff">🔓 ¡Héroe secreto desbloqueado: <b>${CLASSES[k].name}</b>! Ya puedes contratarlo.</span>`).join('')}
@@ -1152,8 +1155,8 @@ function renderShop(mode){
     const d=CLASSES[o.kind],a=ABIL[d.abil],cost=recruitCost(o.kind,o.lvl);
     const full=run.squad.length>=6,poor=run.gold<cost;
     if(o.locked){const el=document.createElement('button');el.className='card off locked';
-      el.innerHTML=`<div class="head"><canvas class="px"></canvas><div class="grow"><div class="nm">???</div><div class="cost">🔒 Héroe secreto</div></div></div><div class="note">Reto: ${d.unlock}</div>`;
-      {const c=el.querySelector('canvas');drawPortrait(c,o.kind,'p');silhouette(c)}el.onclick=()=>note('Reto para desbloquear este héroe: '+d.unlock);cards.appendChild(el);return}
+      el.innerHTML=`<div class="head"><canvas class="px"></canvas><div class="grow"><div class="nm">???</div><div class="cost">🔒 Héroe secreto</div></div></div><div class="note">Reto: ${unlockTxt(d)}</div>`;
+      {const c=el.querySelector('canvas');drawPortrait(c,o.kind,'p');silhouette(c)}el.onclick=()=>note('Reto para desbloquear este héroe: '+unlockTxt(d));cards.appendChild(el);return}
     const el=document.createElement('button');el.className='card'+(full||poor||o.taken?' off':'');
     el.innerHTML=`<div class="head"><canvas class="px"></canvas><div class="grow"><div class="nm">${d.name}</div><div class="cost">${o.taken?'Contratado':cost+' oro'}</div>${o.lvl>1?'<div class="note">Nivel '+o.lvl+'</div>':''}</div></div>
       <div class="note">${d.lore}</div>
@@ -1253,7 +1256,6 @@ $('#bMenuM').onclick=()=>openMenu();
 function travel(n){
   const M=run.map;M.pos=n.id;M.sel=null;M.trail.push(n.id);run.stage=M.start+n.r;
   const camp=(title,text,mode='camp')=>{run.report=`<b class="gold">${title}</b><span>${text}</span>${unlockMsg()}`;show('s-shop');renderShop(mode);$('#s-shop').scrollTop=0};
-  if(run.stage>=21)unlock('ingeniero');
   switch(n.type){
     case'normal':case'elite':case'boss':startBattle(n.type);break;
     case'tavern':rollOffers();camp('Taberna','Un fuego cálido, camas limpias y mercenarios buscando trabajo. Aquí puedes curar, evolucionar y contratar.','tavern');break;
@@ -1367,7 +1369,6 @@ function startBattle(kind){
   pSpots.sort((a,b)=>Math.abs(a[0]-(COLS-1)/2)-Math.abs(b[0]-(COLS-1)/2));
   run.squad.forEach((u,i)=>{const[x,y]=pSpots[i];Object.assign(u,{x,y,px:x*T,py:y*T,ox:0,oy:0,arm:0,wr:0,face:1,walk:false,step:0,alpha:1,flash:0,acted:false,shield:0,rooted:0,cd:0,cd2:0,bear:0,potA:0,potD:0,revived:false,dead:false});B.units.push(u)});
   B.start=run.squad.length;B.post=false;checkBard();
-  if(s>=21)unlock('ingeniero');
   // enemigos
   const reg=biomeOf(s),late=(s-1)%REGION_LEN>=REGION_LEN/2,wild=regionIdx(s)>=REGIONS.length;
   const pool=Object.keys(FOES).filter(k=>!FOES[k].boss&&(wild||FOES[k].reg===reg)&&(wild||late||!FOES[k].late));
@@ -1526,7 +1527,7 @@ async function kill(d,by){
   if(d.team==='p'&&has(d,'filacteria')&&!d.revived){d.revived=true;d.hp=Math.ceil(d.mhp/2);burst(d.x,d.y,'#40e0ff',18);float(d,'¡RENACE!','#9fe8ff',9);await wait(500);return}
   d.dead=true;burst(d.x,d.y,d.team==='p'?'#4aa3ff':'#e0524a',14);
   await tween(d,{alpha:0},380);
-  if(d.team==='e'){B.kills++;run.kills++;if(by&&by.team==='p'){gainXP(by,30+(d.boss?60:0));const lo=has(by,'saqueo2')?25:has(by,'saqueo')?15:0;if(lo){B.loot+=lo;float(by,'+'+lo+' oro','#e3b341')}}}
+  if(d.team==='e'){B.kills++;run.kills++;statAdd('kills');if(by&&by.team==='p'){gainXP(by,30+(d.boss?60:0));const lo=has(by,'saqueo2')?25:has(by,'saqueo')?15:0;if(lo){B.loot+=lo;float(by,'+'+lo+' oro','#e3b341')}}}
   else if(!d.summon){run.fallen.push(d);run.squad=run.squad.filter(s=>s!==d)}
 }
 
@@ -2240,7 +2241,7 @@ function renderGuide(tab){
     if(t.from){const bn=Object.values(BIOMES).find(b=>b.from===t.from).name;tags.push(['no',`${bn} · desde etapa ${t.from}`])}
     L.appendChild(guideRow(thumbCanvas(k),`<div class="tn">${t.name}</div>${tagHtml(tags)}<p>${t.desc}</p>`))}
   if(tab==='heroes')for(const k in CLASSES){const c=CLASSES[k],a=ABIL[c.abil],[role,tip]=HERO_INFO[k],locked=!isOpen(k);
-    if(locked){const row=guideRow(portraitCanvas(k,'p'),`<div class="tn">??? <span class="note" style="font-size:13px">· Héroe secreto</span></div>${tagHtml([['dn','🔒 Bloqueado']])}<p class="ab">Reto para desbloquearlo: ${c.unlock}</p><p class="note">Su nombre, habilidades y evoluciones se revelan al desbloquearlo.</p>`);
+    if(locked){const row=guideRow(portraitCanvas(k,'p'),`<div class="tn">??? <span class="note" style="font-size:13px">· Héroe secreto</span></div>${tagHtml([['dn','🔒 Bloqueado']])}<p class="ab">Reto para desbloquearlo: ${unlockTxt(c)}</p><p class="note">Su nombre, habilidades y evoluciones se revelan al desbloquearlo.</p>`);
       silhouette(row.querySelector('canvas.por'));L.appendChild(row);continue}
     const tags=statTags(c);if(c.magic)tags.push(['no','Mágico']);if(c.secret)tags.unshift(locked?['dn','🔒 Secreto']:['up','Secreto desbloqueado']);
     const cd=a.cd===1?'cada turno':`cada ${a.cd} turnos`;
