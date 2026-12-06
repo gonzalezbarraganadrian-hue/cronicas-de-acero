@@ -362,7 +362,7 @@ function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(see
 // ================= datos de clases =================
 const OL='#1e1a2b', GOLD='#e3b341', WOOD='#7a5230', STEEL='#dfe6ee';
 const CLASSES={
-  barbaro:{name:'Bárbaro',cost:200,hp:30,atk:9,def:2,mov:4,rng:[1,1],eva:5,crit:10,abil:'furia',
+  barbaro:{name:'Bárbaro',cost:200,hp:32,atk:9,def:3,mov:4,rng:[1,1],eva:5,crit:10,abil:'furia',
     lore:'Mucha vida y golpes salvajes.',
     look:{skin:'#d9a066',hair:'#c0392b',hairStyle:'wild',top:'#8a5a2b',top2:'#5a3a1a',bare:true,pants:'#6b4423',boots:'#3d2a1a',extras:['beard'],weapon:'axeBig'}},
   pirata:{name:'Pirata',cost:180,hp:24,atk:8,def:2,mov:5,rng:[1,1],eva:15,crit:10,abil:'pistolazo',pas:['saqueo'],
@@ -374,7 +374,7 @@ const CLASSES={
   brujo:{name:'Brujo',cost:260,hp:20,atk:9,def:1,mov:4,rng:[1,2],eva:5,crit:5,magic:true,abil:'drenar',
     lore:'Magia oscura a distancia 1-2.',
     look:{skin:'#d8c8b0',hair:'#1e1430',eyes:'#6dff8a',glow:true,top:'#5b2a86',top2:'#2e1446',robe:true,head:'hood',hood:'#4a2270',weapon:'staff',orb:'#4dff7a'}},
-  cazador:{name:'Cazador',cost:200,hp:22,atk:8,def:1,mov:5,rng:[2,3],eva:15,crit:15,abil:'certero',
+  cazador:{name:'Cazador',cost:200,hp:24,atk:9,def:1,mov:5,rng:[2,3],eva:15,crit:15,abil:'certero',
     lore:'Arquero: alcance 2-3, no puede atacar adyacente.',
     look:{skin:'#e8b888',top:'#6b8f3a',top2:'#4a3020',pants:'#5a4030',boots:'#3a2818',head:'hood',hood:'#3f7a3a',weapon:'bow',back:'quiver'}},
   caballero:{name:'Caballero',cost:260,hp:30,atk:8,def:7,mov:4,rng:[1,1],eva:0,crit:5,abil:'muro',
@@ -513,12 +513,12 @@ const FOES={
     look:{skin:'#b8c8dc',eyes:'#40a0ff',hair:'#f4f8ff',hairStyle:'wild',top:'#f4f8ff',top2:'#c8d8e8',pants:'#e8f0f8',boots:'#c8d8e8',extras:['tusks'],scale:1.16}},
   reina:{name:'Reina del Hielo',reg:'tundra',boss:true,hp:56,atk:13,def:4,mov:4,rng:[1,2],eva:10,crit:10,magic:true,freeze:true,look:{...ICEW,head:'crown',cape:'#bfe6ff',scale:1.14}},
   // --- Desierto ---
-  momia:{name:'Momia',reg:'desierto',hp:26,atk:9,def:3,mov:3,rng:[1,1],eva:0,crit:5,regen:true,look:MUM},
-  nomada:{name:'Nómada',reg:'desierto',hp:20,atk:9,def:2,mov:6,rng:[1,2],eva:15,crit:5,look:{...NOM,weapon:'spear'}},
-  tirador:{name:'Arquero del desierto',reg:'desierto',hp:16,atk:8,def:1,mov:4,rng:[2,3],eva:15,crit:10,look:{...NOM,hood:'#a86a3a',mask:'#a86a3a',weapon:'bow',back:'quiver'}},
-  cultista:{name:'Cultista del sol',reg:'desierto',late:true,hp:18,atk:9,def:1,mov:4,rng:[1,2],eva:5,crit:5,magic:true,
+  momia:{name:'Momia',reg:'desierto',hp:29,atk:10,def:3,mov:3,rng:[1,1],eva:0,crit:5,regen:true,look:MUM},
+  nomada:{name:'Nómada',reg:'desierto',hp:22,atk:10,def:2,mov:6,rng:[1,2],eva:15,crit:5,look:{...NOM,weapon:'spear'}},
+  tirador:{name:'Arquero del desierto',reg:'desierto',hp:18,atk:9,def:1,mov:4,rng:[2,3],eva:15,crit:10,look:{...NOM,hood:'#a86a3a',mask:'#a86a3a',weapon:'bow',back:'quiver'}},
+  cultista:{name:'Cultista del sol',reg:'desierto',late:true,hp:20,atk:10,def:1,mov:4,rng:[1,2],eva:5,crit:5,magic:true,
     look:{skin:'#c08a5a',eyes:'#ffb020',glow:true,top:'#c87a2a',top2:'#ffd040',robe:true,head:'hood',hood:'#a85a1a',weapon:'staff',orb:'#ffd040'}},
-  faraon:{name:'Faraón no muerto',reg:'desierto',boss:true,hp:64,atk:14,def:6,mov:4,rng:[1,1],eva:5,crit:10,regen:true,look:{...MUM,head:'nemes',cape:'#2a4aa8',scale:1.14,weapon:'staff',orb:'#40e0ff'}},
+  faraon:{name:'Faraón no muerto',reg:'desierto',boss:true,hp:70,atk:15,def:6,mov:4,rng:[1,1],eva:5,crit:10,regen:true,look:{...MUM,head:'nemes',cape:'#2a4aa8',scale:1.14,weapon:'staff',orb:'#40e0ff'}},
   // --- Volcán ---
   orco:{name:'Orco',reg:'volcan',hp:28,atk:10,def:3,mov:4,rng:[1,1],eva:0,crit:5,
     look:{skin:'#5f8a4a',eyes:'#ffdd33',hair:'#2a2a22',hairStyle:'wild',top:'#4a4a52',top2:'#7a3a2a',armor:true,pants:'#3a3a40',boots:'#2a2a2a',extras:['tusks'],weapon:'axe',scale:1.06}},
@@ -1096,10 +1096,10 @@ const NAMES=['Aldric','Brenna','Corvo','Dalia','Ebro','Fausto','Greta','Hugo','I
 let run=null, uid=1;
 // ================= dificultad =================
 const DIFF={
-  facil:{n:'Fácil',ic:'🌱',col:'#6fd26f',d:'Tras cada victoria la compañía recupera un 20% de vida. Enemigos algo más débiles y más oro.',gold:1100,lvl:-1,cnt:-1,atk:0,loot:1.2,heal:1,camp:.2,rest:.6,price:.85},
-  normal:{n:'Normal',ic:'⚔',col:'#8fb0ff',d:'Solo te curas en tabernas 🍺, santuarios y con pociones. La experiencia pensada.',gold:1000,lvl:0,cnt:0,atk:0,loot:1,heal:2,camp:0,rest:.6,price:1},
-  dificil:{n:'Difícil',ic:'🔥',col:'#e3a341',d:'Sin curación tras el combate. Enemigos de mayor nivel y uno más por batalla, menos oro y curar cuesta más.',gold:900,lvl:1,cnt:1,atk:0,loot:.9,heal:3,camp:0,rest:.5,price:1.2},
-  pesadilla:{n:'Pesadilla',ic:'☠',col:'#e0524a',d:'Para veteranos: enemigos mucho más fuertes (+2 niveles, +1 ATQ) y dos más por batalla, poco oro, santuarios débiles y todo más caro.',gold:800,lvl:2,cnt:2,atk:1,loot:.8,heal:4,camp:0,rest:.35,price:1.4},
+  facil:{n:'Fácil',ic:'🌱',col:'#6fd26f',d:'Tras cada victoria la compañía recupera un 20% de vida. Enemigos algo más débiles y más oro.',gold:1100,lvl:-1,cnt:-1,atk:0,loot:1.2,heal:1,camp:.2,rest:.6,price:.85,late:.8},
+  normal:{n:'Normal',ic:'⚔',col:'#8fb0ff',d:'Solo te curas en tabernas 🍺, santuarios y con pociones. La experiencia pensada.',gold:1000,lvl:0,cnt:0,atk:0,loot:1,heal:2,camp:0,rest:.6,price:1,late:1},
+  dificil:{n:'Difícil',ic:'🔥',col:'#e3a341',d:'Sin curación tras el combate. Enemigos de mayor nivel y uno más por batalla, que se endurecen más al final del viaje. Menos oro y curar cuesta más.',gold:900,lvl:1,cnt:1,atk:0,loot:.9,heal:3,camp:0,rest:.5,price:1.2,late:1.25},
+  pesadilla:{n:'Pesadilla',ic:'☠',col:'#e0524a',d:'Para veteranos: enemigos más fuertes (+1 nivel, +1 ATQ) y uno más por batalla, que se endurecen aún más al final del viaje. Menos oro, santuarios débiles y todo más caro.',gold:900,lvl:1,cnt:1,atk:1,loot:.8,heal:4,camp:0,rest:.35,price:1.4,late:1.5},
 };
 const DF=()=>DIFF[(run&&run.diff)||'normal'];
 // ================= la Crónica =================
@@ -1215,7 +1215,7 @@ function unequip(u,s){const k=gearOf(u)[s];if(!k)return null;applyGear(u,k,-1);u
 function equip(u,k){const i=arsenal().indexOf(k);if(i<0)return;const s=GEAR[k].s;unequip(u,s);arsenal().splice(arsenal().indexOf(k),1);gearOf(u)[s]=k;applyGear(u,k,1);sfx('build')}
 function rollGear(t){return pick(Object.keys(GEAR).filter(k=>GEAR[k].t===t))}
 function lootLegend(){const own=[...arsenal(),...run.squad.flatMap(u=>Object.values(u.gear||{}))];const free=Object.keys(GEAR).filter(k=>GEAR[k].t===4&&!own.includes(k));return free.length?pick(free):rollGear(3)}
-function stockMerchant(){const t=gearTier(run.stage),pool=Object.keys(GEAR).filter(k=>GEAR[k].t===t).sort(()=>Math.random()-.5);run.stock=pool.slice(0,3);if(t<3)run.stock.push(rollGear(t+1))}
+function stockMerchant(){const t=gearTier(run.stage),pool=Object.keys(GEAR).filter(k=>GEAR[k].t===t).sort(()=>Math.random()-.5);run.stock=pool.slice(0,3);run.stock.push(rollGear(t),rollGear(Math.min(3,t+1)))}
 const gearIcons=u=>Object.values(u.gear||{}).filter(Boolean).map(k=>`<span class="r${GEAR[k].t}" title="${GEAR[k].n}">${GEAR[k].ic}</span>`).join('');
 function openGear(u,s,mode){const B2=$('#gearBody');const cur=gearOf(u)[s];
   const opts=[...new Set(arsenal().filter(k=>GEAR[k].s===s))];
@@ -1241,7 +1241,7 @@ function makeUnit(kind,team,lvl=1){
   if(team==='p'){for(let i=1;i<lvl;i++)levelUp(u,true)}
   else{const L=lvl-1;u.lvl=lvl;u.mhp=u.hp=Math.round(d.hp*(1+.11*L));u.atk=d.atk+Math.floor(.7*L);u.def=d.def+Math.floor(.35*L)
     // a partir del nivel 18 (≈ región 4) crecen más deprisa: si no, los héroes con evoluciones y equipo los superan de largo (ver tools/simulador)
-    if(lvl>17){const X=lvl-17;u.mhp=u.hp=Math.round(u.mhp*(1+.08*X));u.atk+=Math.floor(1.2*X);u.def+=Math.floor(.5*X)}}
+    if(lvl>17){const X=lvl-17,f=DF().late||1;u.mhp=u.hp=Math.round(u.mhp*(1+.08*X*f));u.atk+=Math.floor(1.2*X*f);u.def+=Math.floor(.5*X*f)}}
   return u;
 }
 function levelUp(u,silent){if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;return}u.lvl++;if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;if(!silent)setTimeout(()=>float(u,'¡NIVEL MÁXIMO!','#ffd23a',9),500)}u.mhp+=3;u.hp+=3;u.atk+=1;if(u.lvl%2===0)u.def+=1;if(!silent){float(u,'¡NIVEL '+u.lvl+'!','#ffd23a',10);sfx('levelup',{d:.3})}}
@@ -2376,7 +2376,7 @@ $('#mAnim').onclick=()=>{ANIM_ON=!ANIM_ON;try{localStorage.setItem('cda_anim',AN
 // ---------- fin de combate ----------
 function victory(){
   const mult=B.kind==='elite'?1.6:B.kind==='boss'?2.2:1;
-  const base=Math.round((130+18*B.stage)*mult*(run.bonus||1)*DF().loot);run.bonus=0;
+  const base=Math.round((130+11*B.stage)*mult*(run.bonus||1)*DF().loot);run.bonus=0;
   const total=base+B.loot;
   run.gold+=total;run.earned+=total;run.battles++;
   if(B.kind==='elite'&&B.start<=3)unlock('espartano');
