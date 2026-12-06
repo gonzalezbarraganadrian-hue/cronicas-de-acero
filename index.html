@@ -2385,8 +2385,11 @@ function horn(bus,t,m,dur,vol=.1,wet=.45){const f=mf(m),o=AC.createOscillator();
 function drum(bus,t,k='dum',vol=.5,wet=.12){
   if(k==='tek'){noise(bus,t,.06,vol*.45,3400,'bandpass',2.5,wet);tone(bus,t,520,.06,vol*.18,'triangle',380,wet);return}
   if(k==='tak'){noise(bus,t,.04,vol*.3,5200,'highpass',1,wet);return}
-  const big=k==='boom';const o=AC.createOscillator();o.frequency.setValueAtTime(big?105:160,t);o.frequency.exponentialRampToValueAtTime(big?38:62,t+.2);
-  const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+(big?.8:.38));o.connect(g);g.connect(dst(bus,wet));o.start(t);o.stop(t+.9);noise(bus,t,.05,vol*.25,big?500:900,'lowpass',1,wet)}
+  // tambor de mano: más agudo y corto, sin retumbar (se corta el grave por debajo de 120 Hz)
+  const big=k==='boom';const o=AC.createOscillator();o.frequency.setValueAtTime(big?175:240,t);o.frequency.exponentialRampToValueAtTime(big?105:150,t+.12);
+  const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=120;hp.Q.value=.7;
+  const g=AC.createGain(),v=vol*.55;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+(big?.32:.2));o.connect(hp);hp.connect(g);g.connect(dst(bus,wet));o.start(t);o.stop(t+.4);
+  noise(bus,t,big?.09:.06,vol*.3,big?1100:1500,'bandpass',1.2,wet)}
 
 // ---------- el motivo de la Crónica (Re dórico: Re-La-Sol-Fa-Mi-Re) ----------
 const MOTIF=[[0,1],[7,1],[5,.5],[3,.5],[2,1],[0,2]];
@@ -2419,13 +2422,13 @@ function sfx(name,o={}){
     case'whoosh':noise(S,t,.3,.14,400,'bandpass',1.5,.1,3000,.14);break;
     case'miss':noise(S,t,.22,.08,1800,'bandpass',3,.08,600,.06);break;
     case'blade':noise(S,t,.14,.18,3200,'highpass',1,.12);bell(S,t,88+R()*4|0,.35,.05,.25);tone(S,t,220,.1,.18,'sine',70,.05);break;
-    case'heavy':tone(S,t,150,.28,.42,'sine',45,.08);noise(S,t,.18,.22,1400,'lowpass',1,.1);bell(S,t,82,.25,.03,.2);break;
-    case'blunt':tone(S,t,120,.2,.38,'sine',48,.05);noise(S,t,.1,.18,700,'lowpass',1,.05);break;
+    case'heavy':tone(S,t,170,.22,.3,'sine',75,.08);noise(S,t,.18,.22,1400,'lowpass',1,.1);bell(S,t,82,.25,.03,.2);break;
+    case'blunt':tone(S,t,150,.16,.28,'sine',70,.05);noise(S,t,.1,.18,700,'lowpass',1,.05);break;
     case'pierce':noise(S,t,.07,.16,2800,'bandpass',2,.08);tone(S,t,640,.08,.08,'triangle',200,.05);break;
     case'claw':noise(S,t,.1,.16,2200,'bandpass',3,.05,700);noise(S,t+.06,.1,.13,2400,'bandpass',3,.05,800);break;
     case'bow':pluck(S,t,45,.3,.35,.1,.985);tone(S,t,190,.12,.06,'triangle',110,.05);noise(S,t+.02,.2,.05,2000,'bandpass',2,.05,5000,.05);break;
-    case'bullet':noise(S,t,.3,.4,3200,'lowpass',.7,.2,400);tone(S,t,220,.2,.35,'sine',45,.1);break;
-    case'cannon':noise(S,t,.55,.45,1800,'lowpass',.7,.3,200);tone(S,t,110,.45,.5,'sine',30,.2);break;
+    case'bullet':noise(S,t,.3,.4,3200,'lowpass',.7,.2,400);tone(S,t,240,.15,.25,'sine',80,.1);break;
+    case'cannon':noise(S,t,.55,.45,1800,'lowpass',.7,.3,200);tone(S,t,130,.35,.35,'sine',55,.2);break;
     case'throw':noise(S,t,.2,.08,900,'bandpass',2,.05,2200,.05);break;
     case'magic':[0,4,7,11,14].forEach((s,i)=>tone(S,t+i*.035,mf(79+s),.5,.035,'sine',mf(79+s)*1.01,.6));noise(S,t,.4,.05,2000,'bandpass',1,.5,9000,.15);break;
     case'magic_dark':for(const d of[-8,8]){const o2=AC.createOscillator();o2.type='sawtooth';o2.frequency.setValueAtTime(mf(45),t);o2.detune.value=d;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(1800,t);lp.frequency.exponentialRampToValueAtTime(200,t+.5);const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.08,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.55);o2.connect(lp);lp.connect(g);g.connect(dst(S,.5));o2.start(t);o2.stop(t+.6)}break;
@@ -2440,8 +2443,8 @@ function sfx(name,o={}){
     case'build':for(let i=0;i<3;i++){bell(S,t+i*.14,79+i,.25,.06,.15);tone(S,t+i*.14,300,.06,.12,'triangle',150,.05)}break;
     case'shield':bell(S,t,74,.9,.12,.4);bell(S,t+.01,81,.8,.07,.4);noise(S,t,.12,.1,2500,'bandpass',1,.2);break;
     case'cast':[74,79,86].forEach((m,i)=>bell(S,t+i*.06,m,.8,.06,.6));break;
-    case'leap':noise(S,t,.25,.14,300,'bandpass',1.5,.1,2500,.12);tone(S,t+.3,140,.25,.3,'sine',50,.08);break;
-    case'shove':tone(S,t,130,.2,.3,'sine',55,.05);noise(S,t+.05,.25,.08,500,'bandpass',1,.05,250);break;
+    case'leap':noise(S,t,.25,.14,300,'bandpass',1.5,.1,2500,.12);tone(S,t+.3,170,.2,.22,'sine',80,.08);break;
+    case'shove':tone(S,t,160,.16,.22,'sine',80,.05);noise(S,t+.05,.25,.08,500,'bandpass',1,.05,250);break;
     case'inspire':motif(S,t,{root:74,beat:.11,vol:.24});flute(S,t+.35,86,.5,.06);break;
     case'levelup':motif(S,t,{root:74,beat:.1,maj:true,n:3,vol:.3});bell(S,t+.3,98,1.2,.08,.6);break;
     case'evolve':motif(S,t,{root:62,beat:.16,maj:true,inst:'horn',vol:.5});motif(S,t,{root:62,beat:.16,maj:true,vol:.3});drum(S,t,'boom',.4);drum(S,t+.64,'boom',.4);[86,90,93,98].forEach((m,i)=>bell(S,t+1+i*.1,m,1.6,.07,.6));break;
@@ -2501,7 +2504,7 @@ function compose(region,mode){
     else{[0,1,2,3,0,2,1,3].forEach((n,i)=>add(B0+i*.5,(bus,t,bt)=>pluck(bus,t,chord[n]+(enemy?-12:0),bt*.9,.14,.25)))}
     // percusión
     const pp=boss?PERC.boss:enemy?PERC.slow:(calm?(region==='tavern'?PERC.jig:null):PERC[base.perc]);
-    if(pp)for(const[k,b]of pp)add(B0+b,(bus,t)=>drum(bus,t,k,(k==='boom'?.38:k==='dum'?.3:.16)*(calm?.6:1),.12));
+    if(pp)for(const[k,b]of pp)add(B0+b,(bus,t)=>drum(bus,t,k,(k==='boom'?.24:k==='dum'?.2:.15)*(calm?.6:1),.12));
   }
   // melodía: motivo en los compases 1-2, variaciones después; en el mapa respira (silencio en 5-6)
   const leadNote=(b,m,d)=>add(b,(bus,t,bt)=>{const du=d*bt,mm=m+(enemy?-12:0);
