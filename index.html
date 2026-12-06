@@ -220,35 +220,115 @@ canvas.px{image-rendering:auto}
 .grow2{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:8px;border:1px solid #a08050;border-radius:6px;background:rgba(255,248,225,.45)}
 .grow2 .ic,.itrow .ic.g{font-size:24px}
 .flourish{display:block;width:190px;height:16px;margin:-8px auto 0;color:var(--gold-dk)}
+
+/* ===== Estética antigua: escritorio del cronista ===== */
+:root{--ink:#1a110b;--panel:#2c1e14;--panel2:#3a281a;--line:#6a4a2a;--muted:#bfae8c;--cream:#f2e6c9;--gold:#e8bf62;--gold-dk:#a8782a;--wood:#2a1a10}
+body{background-color:#24160d;background-image:radial-gradient(ellipse 70% 45% at 50% 18%,rgba(255,186,96,.16),transparent 70%),radial-gradient(ellipse 120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.6)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .16' numOctaves='5' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .12 0 0 0 0 .06 0 0 0 1.1 -.35'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23w)'/%3E%3C/svg%3E"),repeating-linear-gradient(180deg,transparent 0 196px,rgba(0,0,0,.45) 196px 198px,rgba(255,210,150,.06) 198px 199px,transparent 199px 200px),linear-gradient(90deg,#2b1a0f,#3a2414 50%,#2b1a0f);background-attachment:fixed}
+.shelf{background:linear-gradient(rgba(32,20,12,.9),#1c120b);border-top:1px solid #6a4a2a;box-shadow:0 -6px 10px -6px rgba(0,0,0,.7);margin-inline:-6px;padding-inline:6px}
+.screen{scrollbar-color:#6a4a2a transparent}
+h3{color:#d2bd92}
+/* botones: cuero burdeos con filete dorado; los secundarios, cuero pardo */
+.btn{border-radius:6px;color:#f6dc94;background:linear-gradient(#93281b,#62150d);border:1px solid #2a0804;text-shadow:0 1px 0 #2a0804;
+  box-shadow:inset 0 0 0 2px rgba(232,191,98,.55),inset 0 1px 0 rgba(255,220,160,.35),0 3px 0 #2a0a06,0 6px 12px rgba(0,0,0,.45)}
+.btn:active{box-shadow:inset 0 0 0 2px rgba(232,191,98,.55),0 1px 0 #2a0a06}
+.btn.alt{color:#efe0bc;background:linear-gradient(#5e432b,#3b2817);border-color:#1a0f06;text-shadow:0 1px 0 #1a0f06;
+  box-shadow:inset 0 0 0 1px rgba(214,180,120,.5),inset 0 1px 0 rgba(255,230,180,.2),0 3px 0 #1a0f06,0 6px 12px rgba(0,0,0,.4)}
+.btn.red{background:linear-gradient(#b8382c,#7a1a12)}
+.btn:disabled{color:#8f826c;background:linear-gradient(#4a3f34,#382f27);border-color:#1a140e;text-shadow:none;box-shadow:0 3px 0 #1a140e}
+.btn:focus-visible{outline:2px solid #f6dc94}
+/* paneles: cuero oscuro con filete dorado */
+.box,.card,.slot,.path,.trow{background:linear-gradient(180deg,rgba(52,36,24,.96),rgba(34,23,15,.96));border-color:#6a4a2a;box-shadow:inset 0 0 0 1px rgba(232,191,98,.12),0 3px 0 rgba(0,0,0,.6),0 8px 18px rgba(0,0,0,.35)}
+.chip{background:#3a281a;border-color:#6a4a2a}
+.card canvas,.uinfo canvas,.trow canvas.por,.trow .evo canvas{background:radial-gradient(circle at 50% 65%,#5a4030,#24180f 72%)!important;border-color:#1a0f06}
+.trow canvas.por.foe{background:radial-gradient(circle at 50% 65%,#6a2a22,#22100c 72%)!important}
+.abil,.trow p,.evo,.dfb small{color:#e2d3b0!important}.abil{border-top-color:#6a4a2a}
+.purse,.hud .tag,.fc div,.tg,.tabs,.evtbox .eres{background:#160e08}
+.purse{border-color:#a8782a}
+.tab.on{background:#4a3220;box-shadow:inset 0 0 0 1px #8a6a3a}
+.topline{background:linear-gradient(#20140c,rgba(32,20,12,.94));box-shadow:0 6px 10px -6px rgba(0,0,0,.7)}
+.modal{background:rgba(14,8,4,.74)}
+#toast{background:#2a1a10;border-color:#a8782a}
+#board{box-shadow:0 0 0 3px #5a3a1e,0 0 0 5px #1a0f06,0 0 0 6px #a8782a,0 12px 30px rgba(0,0,0,.6)}
+/* portada */
+#s-title{justify-content:flex-start;gap:14px;padding-top:18px;padding-bottom:40px}
+#s-title>*{flex:none}
+#parade{border-radius:6px;box-shadow:0 0 0 3px #5a3a1e,0 0 0 4px #1a0f06,0 0 0 5px #a8782a,0 10px 24px rgba(0,0,0,.6)}
+#emblem{width:200px;margin:4px 0 -10px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}
+#s-title h1{display:grid;gap:0;text-shadow:none;line-height:1}
+#s-title h1 .t1{font-family:var(--f-book);font-weight:400;font-style:italic;font-size:30px;color:#e8bf62;letter-spacing:.04em;text-shadow:0 2px 0 #1a0f06}
+#s-title h1 .t2{font-size:44px;font-weight:900;letter-spacing:.05em;background:linear-gradient(180deg,#ffffff 0%,#c9d1da 38%,#7d8896 52%,#dfe5ec 64%,#8a95a3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 #1a0f06) drop-shadow(0 0 1px #e8bf62)}
+.flourish{color:#c89a46;margin-top:-4px}
+.scroll{width:min(100%,400px);display:grid;gap:10px;justify-items:center;padding:26px 22px 28px!important;margin:14px 0 18px;border-radius:2px!important}
+.scroll::before,.scroll::after{content:"";position:absolute;left:-10px;right:-10px;height:16px;border-radius:8px;
+  background:linear-gradient(180deg,#8a5a30,#c08a52 35%,#6a4020 70%,#3a2210);box-shadow:0 3px 6px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,220,170,.4)}
+.scroll::before{top:-10px}.scroll::after{bottom:-10px}
+#s-title .scroll .sub{color:#4a3420;font-family:var(--f-book);font-size:17px;font-style:italic;line-height:1.35;max-width:30ch}
+.scroll .btn{width:min(100%,280px)}
+.scroll .howto{color:#3a2614;font-size:13px;border-top:1px solid rgba(106,74,34,.45);padding-top:10px;margin-top:4px;max-width:none}
+.scroll .howto b.gold{color:#8a1d12!important}
+.evtbox:not(.parch){border-color:#a8782a!important}.evtbox:not(.parch) h2{color:var(--gold)!important}
+.scroll .orn{width:60%;height:12px;color:#6a4a22}
 </style>
 
 <div id="app">
   <section class="screen" id="s-title">
     <canvas id="parade" class="px" width="192" height="56"></canvas>
-    <svg id="emblem" viewBox="0 0 100 110" aria-hidden="true">
-      <g stroke="#2a1a08" stroke-width="2.5" stroke-linecap="round"><path d="M18 22 L84 92" /><path d="M82 22 L16 92"/></g>
-      <g stroke="#d8dee8" stroke-width="1.6" stroke-linecap="round"><path d="M20 24 L82 90"/><path d="M80 24 L18 90"/></g>
-      <g fill="#c8962e" stroke="#2a1a08" stroke-width="1.5"><rect x="9" y="12" width="14" height="5" rx="2" transform="rotate(42 16 14)"/><rect x="77" y="12" width="14" height="5" rx="2" transform="rotate(-42 84 14)"/></g>
-      <path d="M50 14 L80 24 L80 54 Q80 82 50 98 Q20 82 20 54 L20 24 Z" fill="#7a1a12" stroke="#2a1a08" stroke-width="3"/>
-      <path d="M50 19 L75 27.5 L75 54 Q75 78 50 92 Q25 78 25 54 L25 27.5 Z" fill="none" stroke="#e3b341" stroke-width="2"/>
-      <path d="M31 48 Q41 43 50 48 Q59 43 69 48 L69 70 Q59 65 50 70 Q41 65 31 70 Z" fill="#f3e6c4" stroke="#2a1a08" stroke-width="1.6"/>
-      <path d="M50 48 L50 70" stroke="#2a1a08" stroke-width="1.4"/>
-      <g stroke="#8a6a3a" stroke-width="1"><path d="M35 53 Q41 51 46 53"/><path d="M35 58 Q41 56 46 58"/><path d="M35 63 Q41 61 46 63"/><path d="M54 53 Q59 51 65 53"/><path d="M54 58 Q59 56 65 58"/><path d="M54 63 Q59 61 65 63"/></g>
-      <path d="M50 30 l3 6 6 .5 -4.6 4 1.4 6 -5.8-3.2 -5.8 3.2 1.4-6 -4.6-4 6-.5z" fill="#e3b341" stroke="#2a1a08" stroke-width="1"/>
+    <svg id="emblem" viewBox="-4 -24 248 248" role="img" aria-label="Emblema de Crónicas de Acero: escudo de acero con un libro abierto, una espada y una pluma cruzadas">
+      <defs>
+        <linearGradient id="eSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2f6"/><stop offset=".45" stop-color="#9aa6b4"/><stop offset=".55" stop-color="#c9d1da"/><stop offset="1" stop-color="#5d6876"/></linearGradient>
+        <linearGradient id="eShield" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c8896"/><stop offset=".5" stop-color="#4c5664"/><stop offset="1" stop-color="#2c333d"/></linearGradient>
+        <linearGradient id="eGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe39a"/><stop offset=".5" stop-color="#d9a441"/><stop offset="1" stop-color="#8a5a14"/></linearGradient>
+        <linearGradient id="eRib" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a82a1c"/><stop offset="1" stop-color="#5e130c"/></linearGradient>
+        <path id="eArc" d="M28 180 Q120 212 212 180"/>
+      </defs>
+      <!-- pluma -->
+      <g transform="rotate(-38 120 100)">
+        <path d="M120 -22 C146 8 148 62 125 128 L117 128 C98 62 100 8 120 -22 Z" fill="#f4ead2" stroke="#3a2614" stroke-width="2"/>
+        <path d="M120 -14 L121 128" stroke="#8a6a3a" stroke-width="1.4"/>
+        <g stroke="#b8a37a" stroke-width="1"><path d="M121 40 l12 -10"/><path d="M121 56 l14 -9"/><path d="M121 72 l13 -8"/><path d="M120 40 l-10 -9"/><path d="M120 56 l-11 -8"/><path d="M120 72 l-10 -7"/></g>
+        <path d="M117 128 L118 176 L121 192 L124 176 L125 128 Z" fill="#c8a060" stroke="#3a2614" stroke-width="1.5"/>
+      </g>
+      <!-- espada -->
+      <g transform="rotate(38 120 100)">
+        <path d="M115 22 L125 22 L125 178 L120 196 L115 178 Z" fill="url(#eSteel)" stroke="#2a2f38" stroke-width="2"/>
+        <path d="M120 24 L120 180" stroke="#ffffff" stroke-width="1" opacity=".7"/>
+        <rect x="96" y="14" width="48" height="9" rx="3" fill="url(#eGold)" stroke="#3a2614" stroke-width="2"/>
+        <rect x="116.5" y="-6" width="7" height="21" rx="2" fill="#5a2e14" stroke="#2a1a08" stroke-width="1.5"/>
+        <circle cx="120" cy="-9" r="6" fill="url(#eGold)" stroke="#3a2614" stroke-width="1.5"/>
+      </g>
+      <!-- escudo -->
+      <path d="M120 38 L172 52 L172 98 Q172 140 120 166 Q68 140 68 98 L68 52 Z" fill="url(#eShield)" stroke="#1c2028" stroke-width="4"/>
+      <path d="M120 45 L165 57 L165 98 Q165 134 120 157 Q75 134 75 98 L75 57 Z" fill="none" stroke="url(#eGold)" stroke-width="3"/>
+      <g fill="url(#eGold)"><circle cx="82" cy="62" r="2.4"/><circle cx="158" cy="62" r="2.4"/><circle cx="84" cy="122" r="2.4"/><circle cx="156" cy="122" r="2.4"/></g>
+      <path d="M120 45 L165 57 L165 76 L75 76 L75 57 Z" fill="#6e1a10" opacity=".9"/>
+      <path d="M100 64 l20 -9 20 9" fill="none" stroke="url(#eGold)" stroke-width="3" stroke-linejoin="round"/>
+      <!-- libro -->
+      <path d="M90 92 Q105 86 120 92 Q135 86 150 92 L150 128 Q135 122 120 128 Q105 122 90 128 Z" fill="#f3e6c4" stroke="#2a1a08" stroke-width="2"/>
+      <path d="M120 92 L120 128" stroke="#2a1a08" stroke-width="1.6"/>
+      <g stroke="#8a6a3a" stroke-width="1.1" fill="none"><path d="M96 99 q10 -3 19 0"/><path d="M96 106 q10 -3 19 0"/><path d="M96 113 q10 -3 19 0"/><path d="M125 99 q10 -3 19 0"/><path d="M125 106 q10 -3 19 0"/><path d="M125 113 q10 -3 19 0"/></g>
+      <path d="M134 126 L134 140 L138 135 L142 140 L142 125" fill="#a82a1c" stroke="#3a0a06" stroke-width="1.2"/>
+      <!-- cinta con la divisa -->
+      <path d="M8 170 L26 164 L32 186 L14 192 L20 179 Z" fill="#5e130c" stroke="#2a0804" stroke-width="1.5"/>
+      <path d="M232 170 L214 164 L208 186 L226 192 L220 179 Z" fill="#5e130c" stroke="#2a0804" stroke-width="1.5"/>
+      <path d="M22 166 Q120 200 218 166 L218 188 Q120 222 22 188 Z" fill="url(#eRib)" stroke="#2a0804" stroke-width="2"/>
+      <text font-family="Cinzel, Georgia, serif" font-weight="700" font-size="13" letter-spacing="2" fill="#f6dc94"><textPath href="#eArc" startOffset="50%" text-anchor="middle">FERRO · ET · CALAMO</textPath></text>
     </svg>
-    <h1>Crónicas<br>de Acero</h1>
+    <h1><span class="t1">Crónicas</span><span class="t2">de Acero</span></h1>
     <svg class="flourish" viewBox="0 0 190 16" aria-hidden="true"><path d="M5 8 H70 M120 8 H185" stroke="currentColor" stroke-width="1.5"/><path d="M70 8 q10 -9 25 0 q15 9 25 0 M95 8 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    <div class="scroll parch">
     <p class="sub">Recluta una compañía de mercenarios, cruza tierras hostiles y no pierdas a nadie por el camino.</p>
     <button class="btn" id="bCont" hidden>Continuar</button>
     <button class="btn" id="bNew">Nueva campaña</button>
     <button class="btn alt" id="bGuideT">Guía</button>
     <button class="btn alt" id="bHall">🏛 Salón de la Fama</button>
     <button class="btn alt" id="bSnd">🔊 Sonido: Sí</button>
-    <div class="howto box" style="padding:10px">
+    <div class="howto">
       <p><b class="gold">1.</b> Elige dificultad (Fácil, Normal, Difícil o Pesadilla) y contrata hasta 6 guerreros en la taberna.</p>
       <p><b class="gold">2.</b> En batalla toca un guerrero azul, elige casilla y luego atacar, habilidad o esperar.</p>
       <p><b class="gold">3.</b> El terreno importa: bosques y colinas dan defensa y evasión, los fortines curan.</p>
       <p><b class="gold">4.</b> Los caídos no vuelven. Cura, evoluciona y recluta en las tabernas 🍺 del mapa; compra pociones y equipo al mercader 🧳. Las emboscadas de élite, los cofres y los jefes también dejan armas, armaduras y abalorios.</p>
+    </div>
     </div>
   </section>
 
@@ -261,7 +341,7 @@ canvas.px{image-rendering:auto}
     <div id="shopExtra"></div>
     <h3 id="offerTitle">Mercenarios disponibles</h3>
     <div class="cards" id="cards"></div>
-    <div style="position:sticky;bottom:-12px;background:var(--ink);padding-block:10px" class="row">
+    <div style="position:sticky;bottom:-12px;padding-block:10px" class="row shelf">
       <span class="note grow" id="shopNote">Toca una carta para contratar.</span>
       <button class="btn" id="bDepart">A la batalla</button>
     </div>
@@ -270,7 +350,7 @@ canvas.px{image-rendering:auto}
   <section class="screen" id="s-map" hidden>
     <div class="topline"><h2 id="mapTitle" class="grow">Mapa</h2><span class="purse" id="mapGold"></span><button class="btn alt mbtn" id="bMenuM" aria-label="Menú">☰</button></div>
     <div id="mapBox"></div>
-    <div style="position:sticky;bottom:-12px;background:var(--ink);padding-block:10px;display:grid;gap:8px">
+    <div class="shelf" style="position:sticky;bottom:-12px;padding-block:10px;display:grid;gap:8px">
       <div class="box rinfo" id="mapInfo"></div>
       <button class="btn alt" id="mapBack">Volver al campamento</button>
     </div>
