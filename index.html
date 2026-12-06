@@ -1239,7 +1239,9 @@ function makeUnit(kind,team,lvl=1){
     x:0,y:0,px:0,py:0,ox:0,oy:0,alpha:1,flash:0,acted:false,shield:0,rooted:0,dead:false};
   for(const f of FOE_FLAGS)u[f]=!!d[f];
   if(team==='p'){for(let i=1;i<lvl;i++)levelUp(u,true)}
-  else{const L=lvl-1;u.lvl=lvl;u.mhp=u.hp=Math.round(d.hp*(1+.11*L));u.atk=d.atk+Math.floor(.7*L);u.def=d.def+Math.floor(.35*L)}
+  else{const L=lvl-1;u.lvl=lvl;u.mhp=u.hp=Math.round(d.hp*(1+.11*L));u.atk=d.atk+Math.floor(.7*L);u.def=d.def+Math.floor(.35*L)
+    // a partir del nivel 18 (≈ región 4) crecen más deprisa: si no, los héroes con evoluciones y equipo los superan de largo (ver tools/simulador)
+    if(lvl>17){const X=lvl-17;u.mhp=u.hp=Math.round(u.mhp*(1+.08*X));u.atk+=Math.floor(1.2*X);u.def+=Math.floor(.5*X)}}
   return u;
 }
 function levelUp(u,silent){if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;return}u.lvl++;if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;if(!silent)setTimeout(()=>float(u,'¡NIVEL MÁXIMO!','#ffd23a',9),500)}u.mhp+=3;u.hp+=3;u.atk+=1;if(u.lvl%2===0)u.def+=1;if(!silent){float(u,'¡NIVEL '+u.lvl+'!','#ffd23a',10);sfx('levelup',{d:.3})}}

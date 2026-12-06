@@ -23,3 +23,14 @@ Abre `index.html` en el navegador (también en el móvil). No necesita instalaci
 - Sonido propio generado en el navegador, sin archivos: un grupo de juglares (laúd, flauta, zanfoña, campanas, cuerno y tambor) con el «motivo de la Crónica» como firma; música distinta por región, taberna, combate, turno enemigo y jefe; efectos por arma, terreno, pociones, monedas y menús. Música y efectos se ajustan por separado en el menú ☰.
 - Estética de crónica: cada partida tiene nombre de compañía (cámbialo con ↻ en la taberna inicial) y una crónica que se escribe sola, por libros (uno por región), con letras capitulares; léela en ☰ › La Crónica o al caer. Los héroes ganan apodos por sus hazañas (Rompefilas, Matagigantes, Siete Vidas, Manos Santas…), y las mejores compañías quedan en el 🏛 Salón de la Fama. El mapa de región está dibujado a tinta sobre pergamino, con rosa de los vientos.
 - Equipo: cada héroe tiene arma, armadura y abalorio. Hay 30 piezas en 4 rangos (común, raro, épico y legendario), algunas con efectos especiales: robar vida, regenerarse, más oro o más experiencia. Se compran al mercader 🧳 (que también las compra a mitad de precio) y se ganan en emboscadas de élite, cofres y fortalezas; cada jefe guarda un objeto legendario. Lo que no se lleva puesto queda en el arsenal de la compañía, y el equipo de un héroe caído vuelve al arsenal.
+
+## Simulador de equilibrio
+
+`tools/simulador/` juega partidas completas con una IA sencilla (combates, mapa, tabernas, mercader y equipo), sin animaciones ni sonido, y resume los resultados: hasta dónde llega cada dificultad, en qué región cae la compañía, cuánto oro sobra y qué clases rinden más.
+
+```
+node tools/simulador/simular.js 200 facil,normal,dificil,pesadilla 3
+```
+
+Argumentos: partidas por dificultad, dificultades y páginas en paralelo. Un cuarto argumento opcional carga un archivo JS de «variante» para probar cambios de equilibrio sin tocar el juego. Necesita Playwright con Chromium. El último informe queda en `tools/simulador/informe.md`. La IA juega peor que una persona, así que sirven más las comparaciones entre versiones que los números absolutos.
+
