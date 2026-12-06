@@ -342,6 +342,15 @@ const CLASSES={
   ingeniero:{name:'Ingeniero',cost:280,hp:22,atk:7,def:2,mov:4,rng:[1,1],eva:10,crit:5,abil:'torreta',secret:true,unlock:'Llega a la Tundra helada (etapa 21).',
     lore:'Construye torretas que disparan solas al final de tu turno.',
     look:{skin:'#e8b888',hair:'#6a4a2a',top:'#7a5a3a',top2:'#c8923e',pants:'#4a4a5a',boots:'#3a2a1a',head:'goggles',weapon:'hammer'}},
+  bardo:{name:'Bardo',cost:220,hp:22,atk:6,def:2,mov:5,rng:[1,1],eva:15,crit:5,abil:'inspirar',secret:true,unlock:'Reúne una compañía de 6 héroes, todos de clases distintas.',
+    lore:'Su música devuelve el aliento: un aliado que ya actuó puede volver a actuar.',
+    look:{skin:'#f0c090',hair:'#a0602a',hairStyle:'long',top:'#3a7a5a',top2:'#e3b341',pants:'#7a2a4a',boots:'#4a2a1a',head:'feather',plume:'#d04060',weapon:'lute'}},
+  valquiria:{name:'Valquiria',cost:300,hp:26,atk:9,def:4,mov:5,rng:[1,1],eva:10,crit:10,abil:'picado',pas:['vuelo'],secret:true,unlock:'Derrota a un jefe en dificultad Difícil o Pesadilla.',
+    lore:'Guerrera alada: vuela sobre cualquier terreno y cae en picado sobre el enemigo.',
+    look:{skin:'#f0c8a0',hair:'#f0d080',hairStyle:'long',top:'#c8d4e4',top2:GOLD,armor:true,pants:'#3a5a9a',boots:'#8d98ab',head:'helmet',helm:'#d8e0ea',cape:'#3a5a9a',back:'wings',extras:['helmwings'],weapon:'spear',off:'shield',shield:'#3a5a9a',emblem:GOLD}},
+  alquimista:{name:'Alquimista',cost:240,hp:20,atk:7,def:1,mov:4,rng:[1,2],eva:10,crit:5,abil:'acido',pas:['herbolario'],secret:true,unlock:'Compra 8 pociones al mercader 🧳 en una misma campaña.',
+    lore:'Lanza frascos de ácido que corroen armaduras y destila pociones tras cada victoria.',
+    look:{skin:'#e8c098',hair:'#3a2a1a',top:'#6a4a8a',top2:'#8ad04a',robe:true,pants:'#3a2a4a',boots:'#2a1a1a',head:'goggles',extras:['beard'],weapon:'flask',orb:'#7aff5a'}},
 };
 // ================= evoluciones =================
 // d = mejora de estadísticas, abil/abil2 = habilidad nueva o mejorada, pas = pasivas, look = cambios de aspecto
@@ -376,18 +385,27 @@ const EVO={
            {name:'Shōgun',d:{hp:6,atk:2,def:2},pas:['mando'],desc:'Mando: los aliados a 2 casillas o menos ganan +2 ATQ.',look:{head:'kabuto',helm:'#1a1a1a',top:'#1a1a1a',top2:GOLD,armor:true,cape:'#a02020',extras:[],scale:1.06}}],
   ingeniero:[{name:'Artificiero',d:{hp:4,atk:2},abil2:'bomba',desc:'Nueva habilidad: Bomba (daño en cruz a 2-3 casillas).',look:{top:'#3a3a4a',top2:'#e07a2a',off:'bomb'}},
              {name:'Maestro de asedio',d:{hp:5,atk:2,def:1},abil:'catapulta',desc:'Construye catapultas: alcance 2-5 y más daño.',look:{top:'#4a3a2a',top2:GOLD,cape:'#5a4a3a',hair:'#9a9a9a',extras:['beard']}}],
+  bardo:[{name:'Trovador',d:{hp:4,atk:1,eva:5},abil:'inspirar2',desc:'Inspirar alcanza 1-3 casillas y se recarga cada 2 turnos.',look:{top:'#7a2a4a',top2:GOLD,plume:'#f1ead8',cape:'#3a7a5a'}},
+         {name:'Maestro cantor',d:{hp:5,atk:2,def:1},pas:['balada'],desc:'Balada: al empezar tu turno, los aliados a 2 casillas o menos recuperan 4 PV.',look:{top:'#2a2a5a',top2:GOLD,cape:'#7a2a4a',plume:GOLD,scale:1.05}}],
+  valquiria:[{name:'Valquiria de plata',d:{hp:4,atk:2,def:1},abil:'picado2',desc:'Picado pasa a x1.6 y se recarga cada 2 turnos.',look:{helm:'#f1f4f8',top:'#e8ecf2',cape:'#5a3a9a',shield:'#5a3a9a'}},
+             {name:'Reina valquiria',d:{hp:6,atk:2,def:2},pas:['vuelo','filacteria'],desc:'Filacteria: revive una vez por batalla con el 50% de vida.',look:{helm:GOLD,top:GOLD,top2:'#f1ead8',cape:'#7a1a2a',shield:GOLD,emblem:'#7a1a2a',scale:1.06}}],
+  alquimista:[{name:'Boticario',d:{hp:4,atk:1,def:1},abil2:'elixir',desc:'Nueva habilidad: Elixir (cura 10 PV + nivel a un aliado a 2 casillas).',look:{top:'#2a6a5a',top2:'#e3b341',orb:'#ff6a8a'}},
+              {name:'Gran alquimista',d:{hp:5,atk:2,def:1},abil:'acido2',pas:['herbolario2'],desc:'Ácido cubre un área de 3×3. Destila 2 pociones tras cada victoria.',look:{top:'#1a1a3a',top2:GOLD,cape:'#6a4a8a',hair:'#d0d0d0',orb:'#ffd23a',scale:1.05}}],
 };
 const EVO_LVL=[5,10], EVO_COST=[150,300];
 const PAS={saqueo:'Saqueo: +15 oro por cada enemigo que derrota.',saqueo2:'Saqueo: +25 oro por cada enemigo que derrota.',rabia:'Rabia: +3 ATQ con menos de la mitad de vida.',
   aura:'Aura: los aliados que tenga al lado ganan +2 DEF.',filacteria:'Filacteria: revive una vez por batalla con el 50% de vida.',bosque:'Montaraz: el bosque solo le cuesta 1 de movimiento.',
   zoc:'Bastión: los enemigos que llegan a su lado deben detenerse.',resurreccion:'Resurrección: una vez por campaña resucita a un caído (en una taberna).',
   fuga:'Golpe y fuga: tras atacar puede moverse hasta 3 casillas.',contra2:'Contraataca dos veces.',falange:'Falange: +1 DEF por cada aliado a su lado (máx. +3).',
-  resistencia:'Resistencia: +4 DEF con menos de la mitad de vida.',mando:'Mando: los aliados a 2 casillas o menos ganan +2 ATQ.'};
+  resistencia:'Resistencia: +4 DEF con menos de la mitad de vida.',mando:'Mando: los aliados a 2 casillas o menos ganan +2 ATQ.',
+  vuelo:'Vuelo: todo terreno transitable le cuesta 1 de movimiento y no sufre daño del terreno.',balada:'Balada: al empezar tu turno, los aliados a 2 casillas o menos recuperan 4 PV.',
+  herbolario:'Herbolario: destila una poción 🧪 para la mochila tras cada victoria.',herbolario2:'Herbolario: destila dos pociones 🧪 para la mochila tras cada victoria.'};
 const has=(u,p)=>!!(u&&u.pas&&u.pas.includes(p));
 // desbloqueos (se guardan en el dispositivo)
 const UNL=(()=>{try{return JSON.parse(localStorage.getItem('cda_unlocks')||'{}')||{}}catch(e){return{}}})();
 const isOpen=k=>!CLASSES[k].secret||!!UNL[k];
 function unlock(k){if(UNL[k])return;UNL[k]=1;try{localStorage.setItem('cda_unlocks',JSON.stringify(UNL))}catch(e){}if(run)(run.newUnl||(run.newUnl=[])).push(k)}
+function checkBard(){if(UNL.bardo||!run||run.squad.length<6)return false;if(new Set(run.squad.map(u=>u.kind)).size<6)return false;unlock('bardo');return true}
 function unlockMsg(){const l=(run&&run.newUnl)||[];if(run)run.newUnl=[];return l.map(k=>`<span style="color:#9fe0ff">🔓 ¡Héroe secreto desbloqueado: <b>${CLASSES[k].name}</b>! Ya puedes contratarlo.</span>`).join('')}
 const GOB={skin:'#7cba4a',eyes:'#ff4040',hairStyle:'bald',top:'#6b4a2a',top2:'#4a3020',pants:'#5a4030',boots:'#3a2818',scale:.92};
 const LIZ={skin:'#4a9a6a',eyes:'#ffd23a',hairStyle:'bald',top:'#6a5030',top2:'#3a2a18',bare:true,pants:'#5a4028',boots:'#3a6a4a',extras:['crest'],weapon:'spear',off:'shield',shield:'#6a5030',emblem:'#c8a060'};
@@ -479,6 +497,13 @@ const ABIL={
   iaido2:{name:'Iaido',cd:2,rng:[1,1],tgt:'enemy',desc:'Golpe x1.6. Si no se ha movido este turno, el crítico es seguro.',o:u=>({mult:1.6,critBonus:moved(u)?0:100})},
   escudazo:{name:'Escudazo',cd:2,rng:[1,1],tgt:'enemy',desc:'Golpe x1.2 sin contraataque que empuja al enemigo una casilla.',o:{mult:1.2,noCounter:true},run:(u,t)=>shove(u,t,{mult:1.2,noCounter:true})},
   escudazo2:{name:'Escudazo',cd:2,rng:[1,1],tgt:'enemy',desc:'Golpe x1.5 sin contraataque que empuja al enemigo una casilla.',o:{mult:1.5,noCounter:true},run:(u,t)=>shove(u,t,{mult:1.5,noCounter:true})},
+  inspirar:{name:'Inspirar',cd:3,rng:[1,2],tgt:'ally',desc:'Un aliado a 1-2 casillas que ya actuó puede volver a actuar este turno.',ok:(u,t)=>t!==u&&t.acted&&!t.summon,run:(u,t)=>inspire(u,t)},
+  inspirar2:{name:'Inspirar',cd:2,rng:[1,3],tgt:'ally',desc:'Un aliado a 1-3 casillas que ya actuó puede volver a actuar este turno.',ok:(u,t)=>t!==u&&t.acted&&!t.summon,run:(u,t)=>inspire(u,t)},
+  picado:{name:'Picado',cd:3,rng:[2,4],tgt:'enemy',desc:'Vuela junto a un enemigo a 2-4 casillas y golpea x1.3 sin contraataque.',o:{mult:1.3,noCounter:true},ok:(u,t)=>!!landing(u,t),run:(u,t)=>leap(u,t,1.3)},
+  picado2:{name:'Picado',cd:2,rng:[2,4],tgt:'enemy',desc:'Vuela junto a un enemigo a 2-4 casillas y golpea x1.6 sin contraataque.',o:{mult:1.6,noCounter:true},ok:(u,t)=>!!landing(u,t),run:(u,t)=>leap(u,t,1.6)},
+  acido:{name:'Frasco de ácido',cd:3,rng:[1,3],tgt:'tile',area:'cross',desc:'Frasco en cruz a 1-3 casillas: daño leve y −2 DEF a los enemigos alcanzados el resto del combate.',run:(u,x,y)=>blast(u,x,y,{mult:.7,color:'#8aff4a',acid:2})},
+  acido2:{name:'Frasco de ácido',cd:3,rng:[1,3],tgt:'tile',area:'square',desc:'Frasco en un área de 3×3 a 1-3 casillas: daño leve y −2 DEF a los enemigos alcanzados el resto del combate.',run:(u,x,y)=>blast(u,x,y,{mult:.7,color:'#8aff4a',acid:2,area:'square'})},
+  elixir:{name:'Elixir',cd:2,rng:[0,2],tgt:'ally',desc:'Cura 10 PV (+nivel) a un aliado a 2 casillas o a sí mismo.',run:(u,t)=>heal(u,t,10+u.lvl)},
   torreta:{name:'Torreta',cd:3,rng:[1,1],tgt:'tile',empty:true,desc:'Construye una torreta a su lado. Dispara sola a 2-3 casillas al acabar tu turno.',run:(u,x,y)=>build(u,x,y,false)},
   catapulta:{name:'Catapulta',cd:3,rng:[1,1],tgt:'tile',empty:true,desc:'Construye una catapulta a su lado. Dispara sola a 2-5 casillas al acabar tu turno.',run:(u,x,y)=>build(u,x,y,true)},
   bomba:{name:'Bomba',cd:3,rng:[2,3],tgt:'tile',area:'cross',desc:'Lanza una bomba a 2-3 casillas que daña en cruz.',run:(u,x,y)=>blast(u,x,y,{mult:1,color:'#ff9a3a'})},
@@ -508,6 +533,9 @@ function drawChar(g,L){
   const s=L.scale||1;if(s!==1){g.translate(12,22.4);g.scale(s,s);g.translate(-12,-22.4)}
   // --- capa trasera ---
   if(L.cape){P();g.moveTo(8,13.4);g.lineTo(16,13.4);g.lineTo(18.4,21.8);g.quadraticCurveTo(12,23,5.6,21.8);g.closePath();paint(g,vgrad(g,L.cape,13,22))}
+  if(L.back==='wings')for(const d of[-1,1]){g.save();g.translate(12+d*2.6,13.2);g.scale(d,1);
+    P();g.moveTo(0,0);g.bezierCurveTo(3,-4.2,7.4,-7.6,9.6,-6.4);g.bezierCurveTo(9.2,-3.6,8.2,-.4,6.6,1.6);g.bezierCurveTo(5.2,2.6,3,3,0,2.4);g.closePath();paint(g,hgrad(g,'#f4f6fb',0,9.6),.4);
+    g.lineWidth=.3;g.strokeStyle='rgba(120,135,170,.7)';for(const[a,b]of[[2.8,-1.2],[4.8,-2.8],[6.8,-4.4]]){P();g.moveTo(a-1.8,b+3);g.lineTo(a+1.6,b);g.stroke()}g.restore()}
   if(L.back==='quiver'){g.save();g.translate(8.6,12.6);g.rotate(-.45);g.fillStyle='#e8e0c8';for(const i of[0,1,2]){P();g.moveTo(-.4+i*.9,-1.2);g.lineTo(-.1+i*.9,-3);g.lineTo(.2+i*.9,-1.2);g.fill()}P();g.roundRect(-1,-1.4,2.8,7.2,.9);paint(g,vgrad(g,'#7a4a24',-1,6));g.restore()}
   if(L.hairStyle==='long'){P();g.roundRect(6.3,6.4,11.4,10,4.6);paint(g,vgrad(g,L.hair,6,16))}
   if(L.head==='hood'){P();g.arc(12,9.2,6.2,0,2*PI);paint(g,shade(L.hood,-.3))}
@@ -639,6 +667,7 @@ function head(g,L){
   }
   if(L.extras.includes('halo')){g.save();g.shadowColor='#fff2a0';g.shadowBlur=3;P();g.ellipse(12,-2.2,4.2,1.1,0,0,2*PI);g.lineWidth=.8;g.strokeStyle='#ffe680';g.stroke();g.restore()}
   if(L.plume&&L.head!=='feather'&&L.head!=='crested'){P();g.moveTo(12,L.head==='fullhelm'?4.2:3.6);g.bezierCurveTo(11.6,.4,15.6,-1.2,18.6,.4);g.bezierCurveTo(16,1,14.2,2.4,13.4,4);g.closePath();paint(g,vgrad(g,L.plume,-1,4),.4)}
+  if(L.extras.includes('helmwings'))for(const d of[-1,1]){P();g.moveTo(12+d*5,7.4);g.bezierCurveTo(12+d*7.6,6.6,12+d*9.4,3.4,12+d*9,1.2);g.bezierCurveTo(12+d*8,3.2,12+d*6.6,4.6,12+d*4.8,5.6);g.closePath();paint(g,hgrad(g,'#ffffff',12+d*5,12+d*9),.4)}
   if(L.horns)for(const d of[-1,1]){P();g.moveTo(12+d*4.2,5.6);g.quadraticCurveTo(12+d*8.6,4.6,12+d*7.8,-.6);g.quadraticCurveTo(12+d*6.6,2.8,12+d*3.2,4);g.closePath();paint(g,hgrad(g,'#efe6cf',12+d*3,12+d*8),.45)}
 }
 function weapon(g,L){
@@ -669,6 +698,12 @@ function weapon(g,L){
       P();g.moveTo(16.4,2.4);g.lineTo(14.2,1.6);g.lineTo(16.4,3.8);g.closePath();paint(g,'#9aa4b4',.35);break;
     case 'hammer':P();g.roundRect(16.35,6,.95,15,.45);paint(g,vgrad(g,'#8a6038',6,21),.35);
       P();g.roundRect(14.4,3.4,5,3.2,.8);paint(g,hgrad(g,'#9aa4b4',14.4,19.4),.45);g.fillStyle='rgba(255,255,255,.4)';g.fillRect(14.9,3.9,4,.5);break;
+    case 'lute':P();g.roundRect(16.5,8,.9,9,.4);paint(g,vgrad(g,'#6a4424',8,17),.3);P();g.roundRect(15.9,6.6,2.1,2,.5);paint(g,'#4a2e18',.3);
+      P();g.ellipse(17,17.6,2.5,3,0,0,2*PI);paint(g,rgrad(g,'#d89a50',16.4,16.6,3),.4);P();g.arc(17,16.8,.8,0,2*PI);g.fillStyle='#3a2210';g.fill();
+      P();g.moveTo(16.75,8.4);g.lineTo(16.75,19.4);g.moveTo(17.2,8.4);g.lineTo(17.2,19.4);g.lineWidth=.12;g.strokeStyle='#f1ead8';g.stroke();P();g.roundRect(15.9,19.6,2.2,.5,.2);g.fillStyle='#3a2210';g.fill();break;
+    case 'flask':{const c=L.orb||'#7aff5a';P();g.roundRect(16.3,13.6,1.3,1.8,.3);paint(g,'#cfe8f0',.3);P();g.roundRect(16.15,12.9,1.6,.9,.3);paint(g,'#8a6038',.3);
+      g.save();g.shadowColor=c;g.shadowBlur=4;P();g.arc(16.95,17,2.1,0,2*PI);paint(g,rgrad(g,c,16.4,16.4,2.4),.4);g.restore();
+      g.fillStyle='rgba(255,255,255,.6)';P();g.ellipse(16.2,16.2,.6,.4,-.5,0,2*PI);g.fill();break}
     case 'club':P();g.moveTo(16.1,18.6);g.lineTo(15.4,10.4);g.quadraticCurveTo(17,6.8,18.8,10.2);g.lineTo(17.4,18.6);g.closePath();paint(g,hgrad(g,'#8a6038',15,19),.45);
       g.fillStyle='#5a3a1e';for(const[x,y]of[[16.4,10.2],[17.6,12],[16.6,13.8]]){P();g.arc(x,y,.4,0,2*PI);g.fill()}break;
   }
@@ -1068,7 +1103,7 @@ function renderShop(mode){
       for(const k in ITEMS){const it=ITEMS[k],c=itemPrice(k),row=document.createElement('div');row.className='slot itrow';
         row.innerHTML=`<span class="ic">${it.ic}</span><div class="grow"><b>${it.name}</b> <span class="note">· tienes ${inv()[k]||0}</span><div class="note">${it.desc}${it.map?' Se puede usar también fuera de combate.':' Solo en combate.'}</div></div>`;
         const b=document.createElement('button');b.className='btn ibtn';b.textContent='Comprar · '+c;b.disabled=run.gold<c;
-        b.onclick=()=>{run.gold-=c;inv()[k]=(inv()[k]||0)+1;renderShop(mode);note(`Compras ${it.name.toLowerCase()}. Mochila: ${invCount()} objetos.`)};
+        b.onclick=()=>{run.gold-=c;inv()[k]=(inv()[k]||0)+1;run.bought=(run.bought||0)+1;if(run.bought>=8&&!UNL.alquimista){unlock('alquimista');run.report+=unlockMsg()}renderShop(mode);note(`Compras ${it.name.toLowerCase()}. Mochila: ${invCount()} objetos.`)};
         row.appendChild(b);box.appendChild(row)}
     }
     // estado de la compañía (+ enfermería y evolución solo en la taberna)
@@ -1117,8 +1152,8 @@ function renderShop(mode){
     const d=CLASSES[o.kind],a=ABIL[d.abil],cost=recruitCost(o.kind,o.lvl);
     const full=run.squad.length>=6,poor=run.gold<cost;
     if(o.locked){const el=document.createElement('button');el.className='card off locked';
-      el.innerHTML=`<div class="head"><canvas class="px"></canvas><div class="grow"><div class="nm">${d.name}</div><div class="cost">🔒 Secreto</div></div></div><div class="note">${d.unlock}</div>`;
-      {const c=el.querySelector('canvas');drawPortrait(c,o.kind,'p');silhouette(c)}el.onclick=()=>note('Héroe secreto: '+d.unlock);cards.appendChild(el);return}
+      el.innerHTML=`<div class="head"><canvas class="px"></canvas><div class="grow"><div class="nm">???</div><div class="cost">🔒 Héroe secreto</div></div></div><div class="note">Reto: ${d.unlock}</div>`;
+      {const c=el.querySelector('canvas');drawPortrait(c,o.kind,'p');silhouette(c)}el.onclick=()=>note('Reto para desbloquear este héroe: '+d.unlock);cards.appendChild(el);return}
     const el=document.createElement('button');el.className='card'+(full||poor||o.taken?' off':'');
     el.innerHTML=`<div class="head"><canvas class="px"></canvas><div class="grow"><div class="nm">${d.name}</div><div class="cost">${o.taken?'Contratado':cost+' oro'}</div>${o.lvl>1?'<div class="note">Nivel '+o.lvl+'</div>':''}</div></div>
       <div class="note">${d.lore}</div>
@@ -1130,7 +1165,7 @@ function renderShop(mode){
       if(full){note('Tu compañía ya está completa (6).');return}
       if(poor){note('No tienes oro suficiente.');return}
       run.gold-=cost;const u=makeUnit(o.kind,'p',o.lvl);run.squad.push(u);if(care)o.taken=true;
-      note(u.name+' el '+d.name.toLowerCase()+' se une a la compañía.');renderShop(mode);
+      const bardNew=checkBard();renderShop(mode);note(u.name+' el '+d.name.toLowerCase()+' se une a la compañía.'+(bardNew?' 🔓 ¡Has desbloqueado un héroe secreto: el Bardo!':''));
     };
     cards.appendChild(el);
   });
@@ -1331,7 +1366,7 @@ function startBattle(kind){
   const pSpots=[];for(let y=ROWS-1;y>=ROWS-2;y--)for(let x=0;x<COLS;x++)if(reachSet.has(key(x,y)))pSpots.push([x,y]);
   pSpots.sort((a,b)=>Math.abs(a[0]-(COLS-1)/2)-Math.abs(b[0]-(COLS-1)/2));
   run.squad.forEach((u,i)=>{const[x,y]=pSpots[i];Object.assign(u,{x,y,px:x*T,py:y*T,ox:0,oy:0,arm:0,wr:0,face:1,walk:false,step:0,alpha:1,flash:0,acted:false,shield:0,rooted:0,cd:0,cd2:0,bear:0,potA:0,potD:0,revived:false,dead:false});B.units.push(u)});
-  B.start=run.squad.length;B.post=false;
+  B.start=run.squad.length;B.post=false;checkBard();
   if(s>=21)unlock('ingeniero');
   // enemigos
   const reg=biomeOf(s),late=(s-1)%REGION_LEN>=REGION_LEN/2,wild=regionIdx(s)>=REGIONS.length;
@@ -1362,7 +1397,7 @@ function reach(u,mo){
   const q=[s];
   while(q.length){q.sort((a,b)=>res.get(a).c-res.get(b).c);const k=q.shift();const c=res.get(k).c;const x=k%COLS,y=k/COLS|0;
     for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const t=terrAt(nx,ny);if(t.cost>=99)continue;const o=unitAt(nx,ny);if(o&&o.team!==u.team)continue;
-      const tk=B.m[ny][nx];let tc=t.cost;if(tc>1&&tk==='f'&&has(u,'bosque'))tc=1;if(u.amph&&(tk==='s'||tk==='h'))tc=1;if(u.ignis&&tk==='l')tc=1;
+      const tk=B.m[ny][nx];let tc=t.cost;if(tc>1&&tk==='f'&&has(u,'bosque'))tc=1;if(u.amph&&(tk==='s'||tk==='h'))tc=1;if(u.ignis&&tk==='l')tc=1;if(has(u,'vuelo'))tc=1;
       const nc=c+tc;if(nc>mv)continue;const nk=key(nx,ny);if(!res.has(nk)||res.get(nk).c>nc){res.set(nk,{c:nc,prev:k});if(!zocAt(u,nx,ny))q.push(nk)}}}
   return res;
 }
@@ -1454,7 +1489,7 @@ async function blast(u,x,y,o){
   const p={x:u.x*T+12,y:u.y*T+6,c:o.color};B.proj=p;await tween(p,{x:x*T+12,y:y*T+12},220);B.proj=null;
   B.shake=performance.now()+300;
   for(const[cx,cy]of cells)burst(cx,cy,o.color,10);
-  for(const[cx,cy]of cells){const t=unitAt(cx,cy);if(t&&t.team!==u.team){const f=forecast(u,t,{magic:!!o.magic,mult:o.mult});t.hp=Math.max(0,t.hp-f.dmg);t.flash=performance.now()+180;float(t,''+f.dmg,'#ffb070');gainXP(u,8);if(o.root&&t.hp>0)t.rooted=1}}
+  for(const[cx,cy]of cells){const t=unitAt(cx,cy);if(t&&t.team!==u.team){const f=forecast(u,t,{magic:!!o.magic,mult:o.mult});t.hp=Math.max(0,t.hp-f.dmg);t.flash=performance.now()+180;float(t,''+f.dmg,'#ffb070');gainXP(u,8);if(o.root&&t.hp>0)t.rooted=1;if(o.acid&&t.hp>0){t.def=Math.max(0,t.def-o.acid);setTimeout(()=>float(t,'−'+o.acid+' DEF','#8aff4a',7),280)}}}
   await wait(500);
   for(const[cx,cy]of cells){const t=unitAt(cx,cy);if(t&&t.hp<=0)await kill(t,u);else if(t&&o.root&&t.team!==u.team)float(t,'ATRAPADO','#8ad04a',7)}
 }
@@ -1467,11 +1502,12 @@ async function pierce(u,t,n=1){
 }
 async function flurry(u,t,n,m){const sc=await sceneOpen(u,t);for(let i=0;i<n;i++){if(t.dead||u.dead)break;await attack(u,t,{mult:m,noCounter:i<n-1})}if(sc)await sceneClose()}
 function landing(u,t){let best=null,bd=1e9;for(const[dx,dy]of DIRS){const x=t.x+dx,y=t.y+dy;if(!inb(x,y)||terrAt(x,y).cost>=99)continue;const o=unitAt(x,y);if(o&&o!==u)continue;const d=Math.abs(x-u.x)+Math.abs(y-u.y);if(d<bd){bd=d;best=[x,y]}}return best}
-async function leap(u,t){
+async function inspire(u,t){t.acted=false;burst(t.x,t.y,'#ffe680',16);float(t,'¡INSPIRADO!','#ffe680',8);float(u,'♪','#ffe680',10);gainXP(u,14);await wait(600)}
+async function leap(u,t,m=1.3){
   const[lx,ly]=landing(u,t);
   await tween(u,{px:(u.px+lx*T)/2,py:Math.min(u.py,ly*T)-16},180);await tween(u,{px:lx*T,py:ly*T},160);
   u.x=lx;u.y=ly;B.shake=performance.now()+200;burst(lx,ly,'#d8d0b0',10);
-  await attack(u,t,{mult:1.3,noCounter:true});
+  await attack(u,t,{mult:m,noCounter:true});
 }
 async function shove(u,t,o){
   await attack(u,t,o);
@@ -1501,6 +1537,7 @@ async function playerPhase(first){
   if(first){updateHud();await banner(BIOMES[B.biome].name.toUpperCase(),'#e3b341');if(!B)return;B.cam.ty=camMax()}
   else if(!players().some(u=>u.py+12>=B.cam.y&&u.py+12<=B.cam.y+VIEW_H)){const h=heroes()[0];if(h)camFollow(h.x,h.y,true)}
   await terrainTick('p');if(await checkEnd())return;
+  if(!first){let sang=false;for(const b of players().filter(q=>has(q,'balada')))for(const q of players())if(!q.summon&&q.hp<q.mhp&&man(b,q)<=2){const h=Math.min(4,q.mhp-q.hp);q.hp+=h;float(q,'+'+h+' ♪','#ffe680',7);sang=true}if(sang)await wait(500)}
   updateHud();await banner(first?'¡A LAS ARMAS!':'TU TURNO','#4aa3ff');if(!B)return;
   B.phase='player';renderPanel();
 }
@@ -1509,7 +1546,7 @@ async function terrainTick(team){
   for(const u of B.units.filter(u=>u.team===team&&!u.dead)){const t=terrAt(u.x,u.y);
     if(t.heal&&u.hp<u.mhp){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*.2));u.hp+=h;float(u,'+'+h,'#6fd26f');burst(u.x,u.y,'#6fd26f',6);any=true}
     if(u.regen&&u.hp<u.mhp){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*.1));u.hp+=h;float(u,'+'+h,'#c8e080');burst(u.x,u.y,'#c8e080',6);any=true}
-    if(t.dmg&&!(u.amph&&B.m[u.y][u.x]==='s')&&!(u.ignis&&B.m[u.y][u.x]==='l')){const d=Math.max(1,Math.ceil(u.mhp*t.dmg));u.hp=Math.max(0,u.hp-d);u.flash=performance.now()+180;const hot=t.dmg>.2;float(u,(hot?'Quemadura ':'Veneno ')+d,hot?'#ff9a4a':'#c6e07a',7);burst(u.x,u.y,hot?'#ff7a2a':'#9ab84a',10);any=true}}
+    if(t.dmg&&!has(u,'vuelo')&&!(u.amph&&B.m[u.y][u.x]==='s')&&!(u.ignis&&B.m[u.y][u.x]==='l')){const d=Math.max(1,Math.ceil(u.mhp*t.dmg));u.hp=Math.max(0,u.hp-d);u.flash=performance.now()+180;const hot=t.dmg>.2;float(u,(hot?'Quemadura ':'Veneno ')+d,hot?'#ff9a4a':'#c6e07a',7);burst(u.x,u.y,hot?'#ff7a2a':'#9ab84a',10);any=true}}
   if(any)await wait(650);
   for(const u of B.units.filter(u=>u.team===team&&!u.dead&&u.hp<=0))await kill(u,null);
 }
@@ -1616,14 +1653,14 @@ function startTarget(k){
   const u=B.sel;B.abilMode=k;B.pending=null;
   if(k){const a=ABIL[k];
     if(a.tgt==='enemy')B.targets=enemies().filter(e=>inR(u,e,a)&&(!a.ok||a.ok(u,e))).map(e=>[e.x,e.y]);
-    else if(a.tgt==='ally')B.targets=players().filter(p=>inR(u,p,a)).map(p=>[p.x,p.y]);
+    else if(a.tgt==='ally')B.targets=players().filter(p=>inR(u,p,a)&&(!a.ok||a.ok(u,p))).map(p=>[p.x,p.y]);
     else if(a.tgt==='tile')B.targets=tilesInRange(u.x,u.y,a.rng).filter(([x,y])=>!a.empty||(!unitAt(x,y)&&terrAt(x,y).cost<99));
   }else B.targets=enemies().filter(e=>canHit(u,e)).map(e=>[e.x,e.y]);
   B.mode='target';
 }
 function canUse(u,k){const a=ABIL[k];if(cdOf(u,k))return false;
   if(a.tgt==='enemy')return enemies().some(e=>inR(u,e,a)&&(!a.ok||a.ok(u,e)));
-  if(a.tgt==='ally')return players().some(q=>inR(u,q,a)&&q.hp<q.mhp);
+  if(a.tgt==='ally')return players().some(q=>inR(u,q,a)&&(a.ok?a.ok(u,q):q.hp<q.mhp));
   if(a.tgt==='tile'&&a.empty)return tilesInRange(u.x,u.y,a.rng).some(([x,y])=>!unitAt(x,y)&&terrAt(x,y).cost<99);
   return true}
 async function execute(){
@@ -2108,12 +2145,15 @@ function victory(){
   run.gold+=total;run.earned+=total;run.battles++;
   if(B.kind==='elite'&&B.start<=3)unlock('espartano');
   if(B.kind==='boss'&&B.stage>=20)unlock('samurai');
+  if(B.kind==='boss'&&['dificil','pesadilla'].includes(run.diff))unlock('valquiria');
   const heals=[];
   const cH=DF().camp;for(const u of run.squad){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*cH));u.hp+=h;u.potA=u.potD=0}
+  let brewed=0;for(const u of run.squad)brewed+=has(u,'herbolario2')?2:has(u,'herbolario')?1:0;if(brewed)inv().pocion=(inv().pocion||0)+brewed;
   const fallenNow=run.fallen.filter(f=>f._noted!==true);fallenNow.forEach(f=>f._noted=true);
   run.report=`<b class="gold">Victoria en la etapa ${B.stage}</b>
     <span>Botín: ${base} oro${B.loot?` + ${B.loot} de saqueo`:''} · Enemigos derrotados: ${B.kills} · Turnos: ${B.turn}</span>
     <span class="note">${cH?'La compañía recupera un 20% de vida al acampar (Fácil). ':'Las heridas no se curan solas. '}Para curarse del todo o evolucionar, busca una taberna 🍺 en el mapa.</span>
+    ${brewed?`<span style="color:#8fe08f">🧪 El alquimista destila ${brewed} ${brewed>1?'pociones':'poción'} para la mochila.</span>`:''}
     ${fallenNow.length?`<span style="color:var(--red)">Caídos: ${fallenNow.map(f=>f.name+' ('+f.cls+')').join(', ')}</span>`:''}
     ${run.squad.some(u=>u.tier<2&&u.lvl>=EVO_LVL[u.tier])?'<span class="gold">¡Hay héroes listos para evolucionar en la próxima taberna!</span>':''}${unlockMsg()}`;
   B=null;show('s-shop');renderShop('camp');$('#s-shop').scrollTop=0;
@@ -2140,6 +2180,9 @@ const HERO_INFO={
   monje:['Luchador ágil','Rápido y esquivo. La Ráfaga golpea dos veces y el primer golpe no recibe contraataque.'],
   druida:['Controlador','Atrapa con Raíces al enemigo más peligroso para que no llegue a tus unidades frágiles.'],
   espartano:['Defensor de formación','Rinde más pegado a sus aliados (Falange). Usa el Escudazo para echar enemigos a la lava o al pantano.'],
+  bardo:['Apoyo','Inspira al héroe que más daño hace para que ataque dos veces en el mismo turno.'],
+  valquiria:['Asalto aéreo','Cruza ríos, montañas y lava sin perder movimiento y cae en picado sobre los arqueros y magos enemigos.'],
+  alquimista:['Debilitador','Lanza el ácido sobre grupos de enemigos antes de que ataquen tus guerreros: −2 DEF se nota mucho.'],
   samurai:['Duelista','Si no se mueve, el Iaido es crítico seguro: deja que el enemigo se acerque y córtalo de un tajo.'],
   ingeniero:['Constructor','Coloca la torreta en un bosque o colina y protégela: dispara sola cada turno y distrae a los enemigos.'],
 };
@@ -2173,7 +2216,7 @@ const FOE_INFO={
 const GNOTE={
   terrenos:'El terreno donde está el <b>defensor</b> le da DEF y EVA. El terreno donde está el <b>atacante</b> puede darle acierto o alcance. MOV es lo que cuesta entrar en la casilla.',
   enemigos:'Cada región tiene sus propios enemigos y su jefe. Estadísticas a nivel 1: los enemigos <b>se hacen más fuertes</b> a medida que avanzas de etapa.',
-  heroes:'Contrata héroes en la taberna con tu oro. Cada clase tiene una <b>habilidad</b> que se recarga tras usarla. Al <b>nivel 5 y 10</b> pueden <b>evolucionar</b> en las <b>tabernas 🍺</b> del mapa pagando oro (allí también se curan). El <b>mercader 🧳</b> vende pociones: el botón <b>Objeto</b> las usa en combate y gasta la acción del héroe. Si un héroe cae, lo pierdes para siempre. Hay <b>3 héroes secretos</b> que se desbloquean con logros.',
+  heroes:'Contrata héroes en la taberna con tu oro. Cada clase tiene una <b>habilidad</b> que se recarga tras usarla. Al <b>nivel 5 y 10</b> pueden <b>evolucionar</b> en las <b>tabernas 🍺</b> del mapa pagando oro (allí también se curan). El <b>mercader 🧳</b> vende pociones: el botón <b>Objeto</b> las usa en combate y gasta la acción del héroe. Si un héroe cae, lo pierdes para siempre. Hay <b>6 héroes secretos</b>: solo verás su silueta y el reto para desbloquearlos.',
 };
 const rngTxt=r=>r[0]===r[1]?`${r[0]}`:`${r[0]}-${r[1]}`;
 const statTags=c=>[['',`PV ${c.hp}`],['',`ATQ ${c.atk}`],['',`DEF ${c.def}`],['',`MOV ${c.mov}`],['',`ALC ${rngTxt(c.rng)}`],['',`EVA ${c.eva}%`],['',`CRÍT ${c.crit}%`]];
@@ -2197,6 +2240,8 @@ function renderGuide(tab){
     if(t.from){const bn=Object.values(BIOMES).find(b=>b.from===t.from).name;tags.push(['no',`${bn} · desde etapa ${t.from}`])}
     L.appendChild(guideRow(thumbCanvas(k),`<div class="tn">${t.name}</div>${tagHtml(tags)}<p>${t.desc}</p>`))}
   if(tab==='heroes')for(const k in CLASSES){const c=CLASSES[k],a=ABIL[c.abil],[role,tip]=HERO_INFO[k],locked=!isOpen(k);
+    if(locked){const row=guideRow(portraitCanvas(k,'p'),`<div class="tn">??? <span class="note" style="font-size:13px">· Héroe secreto</span></div>${tagHtml([['dn','🔒 Bloqueado']])}<p class="ab">Reto para desbloquearlo: ${c.unlock}</p><p class="note">Su nombre, habilidades y evoluciones se revelan al desbloquearlo.</p>`);
+      silhouette(row.querySelector('canvas.por'));L.appendChild(row);continue}
     const tags=statTags(c);if(c.magic)tags.push(['no','Mágico']);if(c.secret)tags.unshift(locked?['dn','🔒 Secreto']:['up','Secreto desbloqueado']);
     const cd=a.cd===1?'cada turno':`cada ${a.cd} turnos`;
     const evo=EVO[k].map((e,i)=>`<div class="evo"><canvas data-por="${k}@${i+1}"></canvas><div><b>${e.name}</b> <span class="note">Nv ${EVO_LVL[i]} · ${EVO_COST[i]} oro</span><br>${e.desc}</div></div>`).join('');
