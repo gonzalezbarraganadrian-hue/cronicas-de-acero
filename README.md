@@ -17,3 +17,4 @@ Roguelike táctico por turnos para móvil, con gráficos pixel art.
 ## Cómo jugar
 
 Abre `index.html` en el navegador (también en el móvil). No necesita instalación.
+- Cuatro dificultades: **Fácil** (recupera un 20% de vida tras cada victoria, enemigos más débiles, más oro), **Normal** (solo te curas en tabernas, santuarios y con pociones), **Difícil** y **Pesadilla** (enemigos de más nivel y más numerosos, menos oro, curar y las pociones cuestan más, santuarios más débiles).
