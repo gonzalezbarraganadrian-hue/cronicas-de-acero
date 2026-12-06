@@ -1,7 +1,7 @@
 <title>Crónicas de Acero</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=IM+Fell+English:ital@0;1&family=Nunito:wght@400;600;700;800;900&display=swap">
 <style>
 /* Layout: one-screen app, portrait. Stacked screens (título, taberna, batalla, campamento, derrota) que se intercambian. Un único mundo oscuro deliberado. */
 :root{
@@ -96,24 +96,26 @@ canvas.px{image-rendering:auto}
 .slot{display:flex;gap:8px;align-items:center;padding:6px;background:var(--panel);border:2px solid var(--line)}
 .slot canvas{width:48px;height:48px;flex:none}
 .paths{display:grid;gap:8px}
-.rmap{position:relative;margin:6px 0 8px;background:radial-gradient(ellipse at 50% 100%,#25305a,#141a30 70%);border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.rmap{position:relative;margin:6px 0 8px;overflow:hidden}
 .rmap svg{position:absolute;inset:0;width:100%;height:100%}
-.rmap line{stroke:#4a5488;stroke-width:2.5;stroke-dasharray:5 5;stroke-linecap:round}
-.rmap line.av{stroke:#c8d4ff;stroke-dasharray:none}
-.rmap line.tk{stroke:var(--gold);stroke-width:3.5;stroke-dasharray:none}
-.rlab{position:absolute;left:6px;font-size:11px;font-weight:800;color:#5a6498}
-.rnode{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid #000;font:900 20px/1 var(--f-display),serif;color:#fff;
-  display:grid;place-items:center;cursor:pointer;opacity:.5;box-shadow:0 3px 0 #000;padding:0}
-.rnode.av{opacity:1;animation:pulse 1.2s ease-in-out infinite}
-.rnode.done{opacity:.85;filter:saturate(.4)}
-.rnode.here{outline:3px solid var(--gold);outline-offset:2px;filter:none}
-.rnode.sel{outline:3px solid #fff;outline-offset:3px;animation:none}
+.rmap path.ink{fill:none;stroke:#6a4a2a;stroke-width:1.6;stroke-dasharray:4 5;stroke-linecap:round;opacity:.85}
+.rmap path.ink.av{stroke:#2a1808;stroke-width:2.2;stroke-dasharray:none;opacity:1}
+.rmap path.ink.tk{stroke:#8a1d12;stroke-width:3;stroke-dasharray:none;opacity:1}
+.rlab{position:absolute;left:6px;font-size:12px;font-family:var(--f-book);font-style:italic;color:#7a5a32}
+.rnode{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;border:2px solid #3a2410;font:900 19px/1 var(--f-display),serif;
+  display:grid;place-items:center;cursor:pointer;opacity:.55;padding:0;background:#f3e6c4!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4),inset 0 -3px 6px rgba(120,80,30,.35),0 2px 0 rgba(58,36,16,.6)}
+.rnode.av{opacity:1;animation:pulse 1.3s ease-in-out infinite}
+.rnode.done{opacity:.8;filter:sepia(.5)}
+.rnode.here{outline:3px solid #8a1d12;outline-offset:2px;filter:none}
+.rnode.sel{outline:3px dashed #2a1808;outline-offset:4px;animation:none}
 .rnode.t-boss{width:56px;height:56px;margin:-28px 0 0 -28px;font-size:26px}
-@keyframes pulse{50%{box-shadow:0 3px 0 #000,0 0 0 6px rgba(200,212,255,.25)}}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 2px rgba(255,255,255,.4),0 2px 0 rgba(58,36,16,.6),0 0 0 6px rgba(138,29,18,.28)}}
 .itrow{display:flex;align-items:center;gap:10px}.itrow .ic{font-size:22px;width:30px;text-align:center}.ibtn{padding:6px 8px!important;font-size:11px!important}.potbar{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
-.t-normal{background:#5a6aa8}.t-tavern{background:#8a5a2a}.t-merchant{background:#2a7f86}.t-elite{background:#b8453a}.t-rest{background:#3f9a52}.t-treasure{background:#c89a2a;color:#2a1a00!important}.t-mystery{background:#7a4ab0}.t-boss{background:#2a1a1e;color:#ff6a5a!important;border-color:#e0524a!important}
+.t-normal,.t-tavern,.t-merchant,.t-elite,.t-rest,.t-treasure,.t-mystery,.t-boss{background:#f3e6c4}
+.t-normal{color:#2a1808!important}.t-elite{color:#9a1d12!important}.t-rest{color:#2a6a2a!important}.t-treasure{color:#9a6a08!important}.t-mystery{color:#5a2a80!important}.t-tavern,.t-merchant{color:#2a1808!important}
+.t-boss{color:#9a1d12!important;border:3px double #8a1d12!important;background:#efd9b0!important}
 .rlegend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);margin-bottom:8px}
-.rlegend i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;margin-right:4px;font-style:normal;font-weight:900;font-size:11px;color:#fff;border:1px solid #000}
+.rlegend i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;margin-right:4px;font-style:normal;font-weight:900;font-size:11px;border:1px solid #3a2410}
 .rinfo{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px}
 @media (prefers-reduced-motion:reduce){.rnode.av{animation:none}}
 .path{display:flex;gap:10px;align-items:center;padding:10px;text-align:left;font:inherit;color:inherit;background:var(--panel2);border:3px solid var(--line);cursor:pointer;box-shadow:0 3px 0 #000}
@@ -176,16 +178,63 @@ canvas.px{image-rendering:auto}
 .tab{min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:800 14px var(--f-body,inherit);cursor:pointer}
 .tab.on{background:#232c50;color:var(--cream);box-shadow:inset 0 0 0 1px #3a4780}
 @media (prefers-reduced-motion:reduce){.btn:active,.card:active,.path:active{transform:none}}
+/* ===== Estética «crónica»: pergamino y tinta ===== */
+:root{--parch:#ead9b0;--parch2:#d8bf8a;--inkb:#3a2614;--inkr:#8a1d12;--f-book:"IM Fell English",Georgia,serif}
+.parch{position:relative;color:var(--inkb);background-color:var(--parch);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 40%,#f3e6c4 0%,var(--parch) 55%,var(--parch2) 100%);
+  border:2px solid #6a4a22!important;box-shadow:inset 0 0 0 4px rgba(106,74,34,.18),inset 0 0 40px rgba(120,80,30,.35),0 6px 18px rgba(0,0,0,.5)!important;border-radius:6px!important}
+.parch h2,.parch h3{color:var(--inkr)!important;font-family:var(--f-display)}
+.parch .gold,.parch b.gold{color:var(--inkr)!important}
+.parch .note{color:#6a5232!important}
+.parch b{color:#2a1a0a}
+.parch [style*="8fe08f"]{color:#2a6a2a!important}.parch [style*="var(--red)"],.parch [style*="e0524a"]{color:#9a2010!important}.parch [style*="9fe0ff"]{color:#1a4a7a!important}
+.evtbox.parch .etx,.evtbox.parch h2{color:var(--inkb)!important}.evtbox.parch h2{color:var(--inkr)!important}
+.evtbox.parch .eres{background:rgba(255,248,225,.55);border:1px solid #a08050;color:var(--inkb)}
+.evtbox.parch .evtic{background:radial-gradient(circle,#fff3d0,#d8bf8a 70%);border-color:#6a4a22}
+.evtbox.parch #evG{color:#6a5232}
+.chron{font-family:var(--f-book);font-size:16.5px;line-height:1.5;display:grid;gap:10px;padding:18px 16px!important}
+.chron .ctitle{text-align:center;font-family:var(--f-display);font-weight:900;color:var(--inkr);font-size:20px;line-height:1.15}
+.chron .csub{text-align:center;font-style:italic;color:#6a5232;font-size:14px;margin-top:-4px}
+.chron .orn{display:block;margin:2px auto;width:70%;height:14px;color:#6a4a22}
+.chron .book h4{font-family:var(--f-display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--inkr);margin:6px 0 4px;text-align:center}
+.chron .book p{margin:0 0 6px;text-align:justify;hyphens:auto}
+.chron .book p:first-of-type::first-letter{float:left;font-family:var(--f-display);font-weight:900;font-size:2.7em;line-height:.85;margin:4px 6px 0 0;color:var(--inkr);text-shadow:1px 1px 0 #c8a050}
+.chron .st{font-size:11.5px;color:#8a6a3a;font-family:var(--f-body);font-weight:800;margin-right:4px}
+.chron .roll{display:grid;gap:3px;font-size:15px}
+.chron .roll .dead{color:#7a5a3a;font-style:italic}
+.epi{font-family:var(--f-book);font-style:italic;color:#e8c878;font-weight:400}
+.parch .epi{color:var(--inkr)}
+#chronModal,#hallModal{position:fixed;align-items:center}
+#chronModal .sheet,#hallModal .sheet{max-width:520px}
+.compname{display:flex;align-items:center;gap:8px;justify-content:center;font-family:var(--f-book);font-size:18px;color:#f1dca0;padding:6px 10px}
+.compname button{padding:4px 9px!important;font-size:14px!important}
+.hallrow{display:grid;gap:2px;text-align:left;padding:10px;font:inherit;color:inherit;cursor:pointer;background:rgba(255,248,225,.45);border:1px solid #a08050;border-radius:6px}
+.hallrow b{font-family:var(--f-display);color:var(--inkr)}
+#emblem{width:86px;height:auto;margin-bottom:-6px;filter:drop-shadow(0 4px 0 #000)}
+.flourish{display:block;width:190px;height:16px;margin:-8px auto 0;color:var(--gold-dk)}
 </style>
 
 <div id="app">
   <section class="screen" id="s-title">
     <canvas id="parade" class="px" width="192" height="56"></canvas>
+    <svg id="emblem" viewBox="0 0 100 110" aria-hidden="true">
+      <g stroke="#2a1a08" stroke-width="2.5" stroke-linecap="round"><path d="M18 22 L84 92" /><path d="M82 22 L16 92"/></g>
+      <g stroke="#d8dee8" stroke-width="1.6" stroke-linecap="round"><path d="M20 24 L82 90"/><path d="M80 24 L18 90"/></g>
+      <g fill="#c8962e" stroke="#2a1a08" stroke-width="1.5"><rect x="9" y="12" width="14" height="5" rx="2" transform="rotate(42 16 14)"/><rect x="77" y="12" width="14" height="5" rx="2" transform="rotate(-42 84 14)"/></g>
+      <path d="M50 14 L80 24 L80 54 Q80 82 50 98 Q20 82 20 54 L20 24 Z" fill="#7a1a12" stroke="#2a1a08" stroke-width="3"/>
+      <path d="M50 19 L75 27.5 L75 54 Q75 78 50 92 Q25 78 25 54 L25 27.5 Z" fill="none" stroke="#e3b341" stroke-width="2"/>
+      <path d="M31 48 Q41 43 50 48 Q59 43 69 48 L69 70 Q59 65 50 70 Q41 65 31 70 Z" fill="#f3e6c4" stroke="#2a1a08" stroke-width="1.6"/>
+      <path d="M50 48 L50 70" stroke="#2a1a08" stroke-width="1.4"/>
+      <g stroke="#8a6a3a" stroke-width="1"><path d="M35 53 Q41 51 46 53"/><path d="M35 58 Q41 56 46 58"/><path d="M35 63 Q41 61 46 63"/><path d="M54 53 Q59 51 65 53"/><path d="M54 58 Q59 56 65 58"/><path d="M54 63 Q59 61 65 63"/></g>
+      <path d="M50 30 l3 6 6 .5 -4.6 4 1.4 6 -5.8-3.2 -5.8 3.2 1.4-6 -4.6-4 6-.5z" fill="#e3b341" stroke="#2a1a08" stroke-width="1"/>
+    </svg>
     <h1>Crónicas<br>de Acero</h1>
+    <svg class="flourish" viewBox="0 0 190 16" aria-hidden="true"><path d="M5 8 H70 M120 8 H185" stroke="currentColor" stroke-width="1.5"/><path d="M70 8 q10 -9 25 0 q15 9 25 0 M95 8 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
     <p class="sub">Recluta una compañía de mercenarios, cruza tierras hostiles y no pierdas a nadie por el camino.</p>
     <button class="btn" id="bCont" hidden>Continuar</button>
     <button class="btn" id="bNew">Nueva campaña</button>
     <button class="btn alt" id="bGuideT">Guía</button>
+    <button class="btn alt" id="bHall">🏛 Salón de la Fama</button>
     <button class="btn alt" id="bSnd">🔊 Sonido: Sí</button>
     <div class="howto box" style="padding:10px">
       <p><b class="gold">1.</b> Elige dificultad (Fácil, Normal, Difícil o Pesadilla) y contrata hasta 6 guerreros en la taberna.</p>
@@ -247,6 +296,7 @@ canvas.px{image-rendering:auto}
       <div class="row"><h2 class="grow">Menú</h2><span class="note" id="mInfo"></span></div>
       <button class="btn" id="mResume">Continuar jugando</button>
       <button class="btn alt" id="mSave">Guardar partida</button>
+      <button class="btn alt" id="mChron">📜 La Crónica</button>
       <button class="btn alt" id="mGuide">Guía</button>
       <button class="btn alt" id="mAnim">Escenas de combate: Sí</button>
       <div class="sndrow"><button class="btn alt" id="mMus">Música: Sí</button><input type="range" id="mMusV" min="0" max="100" aria-label="Volumen de la música"></div>
@@ -257,7 +307,7 @@ canvas.px{image-rendering:auto}
     </div>
   </div>
   <div class="modal" id="evModal" hidden>
-    <div class="sheet box evtbox">
+    <div class="sheet box evtbox parch">
       <div class="evtic" id="evIc">?</div>
       <h2 id="evTitle"></h2>
       <p class="etx" id="evD"></p>
@@ -272,11 +322,14 @@ canvas.px{image-rendering:auto}
       <button class="btn alt" id="dfX">Volver</button>
     </div>
   </div>
+  <div class="modal" id="chronModal" hidden><div class="sheet parch chron" id="chronBody"></div></div>
+  <div class="modal" id="hallModal" hidden><div class="sheet parch" style="display:grid;gap:10px"><h2 style="text-align:center">🏛 Salón de la Fama</h2><div id="hallList" style="display:grid;gap:8px"></div><button class="btn alt" id="hallX">Cerrar</button></div></div>
   <div id="toast" hidden></div>
 
   <section class="screen" id="s-over" hidden>
     <h2 id="overTitle" style="font-size:26px;color:var(--red);text-align:center;margin-top:20px">Derrota</h2>
     <div class="box log" id="overLog" style="padding:12px"></div>
+    <div class="parch chron" id="overChron"></div>
     <button class="btn" id="bAgain">Nueva campaña</button>
   </section>
 </div>
@@ -1040,7 +1093,56 @@ const DIFF={
   pesadilla:{n:'Pesadilla',ic:'☠',col:'#e0524a',d:'Para veteranos: enemigos mucho más fuertes (+2 niveles, +1 ATQ) y dos más por batalla, poco oro, santuarios débiles y todo más caro.',gold:800,lvl:2,cnt:2,atk:1,loot:.8,heal:4,camp:0,rest:.35,price:1.4},
 };
 const DF=()=>DIFF[(run&&run.diff)||'normal'];
-function newRun(diff='normal'){run={diff,gold:DIFF[diff].gold,stage:0,squad:[],fallen:[],kills:0,earned:0,offers:[],first:true,battles:0,items:{}}}
+// ================= la Crónica =================
+const COMPANIES=['Compañía del Cuervo Negro','Compañía del Lobo Gris','Compañía del Estandarte Roto','Compañía del Yunque','Compañía del Halcón Rojo','Compañía del Sauce Viejo','Compañía del Último Faro','Compañía del Jabalí Dorado','Compañía de la Rosa Negra','Compañía de la Ceniza','Compañía de la Luna Rota','Compañía de la Espina','Compañía de la Torre Caída','Compañía del Cáliz de Hierro','Compañía de los Siete Fuegos','Compañía de la Niebla'];
+const ROMAN=n=>['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][n]||String(n+1);
+function chron(t,st){if(!run)return;(run.log||(run.log=[])).push({s:st??run.stage,t});if(run.log.length>160)run.log.splice(1,1)}
+const strip=h=>String(h).replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+const heroTxt=u=>`${u.name}${u.epi?' «'+u.epi+'»':''}`;
+const epiTag=u=>u.epi?` <span class="epi">«${u.epi}»</span>`:'';
+// apodos: se ganan con hazañas; un héroe lleva el de más prestigio
+const EPITHETS=[
+  {n:'Ruina de Reyes',r:9,ok:s=>s.bk>=3,why:'por derribar a tres jefes'},
+  {n:'Mano de Hierro',r:8,ok:s=>s.k>=50,why:'por sus cincuenta enemigos abatidos'},
+  {n:'Matagigantes',r:7,ok:s=>s.bk>=1,why:'por asestar el golpe final a un jefe'},
+  {n:'Luz del Camino',r:7,ok:s=>s.hl>=400,why:'por las muchas heridas que cerró'},
+  {n:'Siete Vidas',r:6,ok:s=>s.cl>=2,why:'por salir con vida de lo imposible, una y otra vez'},
+  {n:'Azote',r:5,ok:s=>s.k>=25,why:'por su larga cuenta de enemigos'},
+  {n:'Corazón de Roble',r:5,ok:s=>s.bt>=20,why:'por veinte batallas sin flaquear'},
+  {n:'Manos Santas',r:4,ok:s=>s.hl>=150,why:'por sus curaciones'},
+  {n:'Filo Certero',r:4,ok:s=>s.cr>=8,why:'por sus golpes críticos'},
+  {n:'Pies de Viento',r:4,ok:s=>s.ev>=8,why:'por esquivar golpe tras golpe'},
+  {n:'Rompefilas',r:3,ok:s=>s.k>=10,why:'por sus primeros diez enemigos abatidos'},
+];
+const stOf=u=>u.st||(u.st={k:0,bk:0,cr:0,ev:0,hl:0,bt:0,cl:0});
+function stat(u,k,n=1){if(!u||u.team!=='p'||u.summon)return;stOf(u)[k]+=n}
+function awardEpithets(){const out=[];for(const u of run.squad){const st=stOf(u),cur=EPITHETS.find(e=>e.n===u.epi),best=EPITHETS.filter(e=>e.ok(st)).sort((a,b)=>b.r-a.r)[0];
+  if(best&&(!cur||best.r>cur.r)){u.epi=best.n;chron(`Desde aquel día llamaron a ${u.name} el ${u.cls.toLowerCase()} «${best.n}», ${best.why}.`);out.push(`${u.name} gana el apodo <span class="epi">«${best.n}»</span>`)}}return out}
+const ORN='<svg class="orn" viewBox="0 0 200 14" aria-hidden="true"><path d="M4 7 H80 M120 7 H196" stroke="currentColor" stroke-width="1.2"/><path d="M80 7 q10 -8 20 0 q10 8 20 0" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="100" cy="7" r="2.4" fill="currentColor"/></svg>';
+function chronHTML(c,live){
+  const books=[];let cur=null;
+  for(const e of c.log||[]){const ri=regionIdx(Math.max(1,e.s||1));if(!cur||cur.ri!==ri){cur={ri,items:[]};books.push(cur)}cur.items.push(e)}
+  const roll=(c.squad||[]).map(u=>`<div>⚔ ${u.name}${u.epi?` <span class="epi">«${u.epi}»</span>`:''} — ${u.cls}, Nv ${u.lvl}</div>`).join('')+
+    (c.fallen||[]).map(u=>`<div class="dead">✝ ${u.name}${u.epi?` <span class="epi">«${u.epi}»</span>`:''} — ${u.cls}, Nv ${u.lvl}</div>`).join('');
+  return `<div class="ctitle">Crónica de la ${c.company.replace(/^Compañía /,'Compañía ')}</div>
+    <div class="csub">${DIFF[c.diff||'normal'].n} · ${live?'hasta la etapa '+c.stage+', y la historia continúa':'llegó hasta la etapa '+c.stage}</div>${ORN}
+    ${books.map(b=>`<div class="book"><h4>Libro ${ROMAN(b.ri)} · ${biomeName(b.ri*REGION_LEN+1)}</h4>${b.items.map(e=>`<p>${e.s?`<span class="st">Etapa ${e.s}</span>`:''}${e.t}</p>`).join('')}</div>`).join('')||'<p><i>Aún no hay nada escrito. La compañía no ha salido de la taberna.</i></p>'}
+    ${ORN}<h4 style="text-align:center;font-family:var(--f-display);color:var(--inkr);margin:0;font-size:13px;letter-spacing:.1em">LA COMPAÑÍA</h4><div class="roll">${roll||'<i>Nadie.</i>'}</div>
+    <p class="note" style="text-align:center;font-family:var(--f-body)">Batallas ganadas: ${c.battles||0} · Enemigos abatidos: ${c.kills||0}</p>`;
+}
+function openChron(c,live){$('#chronBody').innerHTML=chronHTML(c,live)+'<button class="btn alt" id="chronX">Cerrar</button>';$('#chronX').onclick=()=>$('#chronModal').hidden=true;$('#chronModal').hidden=false;$('#chronBody').scrollTop=0;if(typeof sfx==='function')sfx('page')}
+const HALL_KEY='cda_hall';
+const readHall=()=>{try{return JSON.parse(localStorage.getItem(HALL_KEY)||'[]')||[]}catch(e){return[]}};
+function saveHall(){if(!run||run.test)return;const slim=u=>({name:u.name,cls:u.cls,epi:u.epi||'',lvl:u.lvl});
+  const h=readHall();h.push({company:run.company||'Compañía sin nombre',diff:run.diff,stage:run.stage,battles:run.battles,kills:run.kills,date:Date.now(),log:(run.log||[]).slice(-120),squad:run.squad.map(slim),fallen:run.fallen.map(slim)});
+  h.sort((a,b)=>b.stage-a.stage||b.date-a.date);try{localStorage.setItem(HALL_KEY,JSON.stringify(h.slice(0,15)))}catch(e){}}
+function openHall(){const h=readHall(),L=$('#hallList');L.innerHTML='';
+  if(!h.length)L.innerHTML='<p style="text-align:center;font-family:var(--f-book);font-size:16px"><i>Todavía no hay leyendas. Cuando una compañía caiga, su crónica quedará aquí para siempre.</i></p>';
+  h.forEach((c,i)=>{const b=document.createElement('button');b.className='hallrow';const all=[...c.squad,...c.fallen],best=all.filter(u=>u.epi);
+    b.innerHTML=`<b>${i+1}. ${c.company}</b><span style="font-size:13px">${DIFF[c.diff||'normal'].n} · Etapa ${c.stage} · ${c.battles} batallas · ${c.kills} enemigos</span>${best.length?`<span style="font-family:var(--f-book);font-size:14px">${best.slice(0,3).map(u=>u.name+' <span class="epi">«'+u.epi+'»</span>').join(', ')}</span>`:''}<span class="note">${new Date(c.date).toLocaleDateString('es-ES')} · toca para leer su crónica</span>`;
+    b.onclick=()=>openChron(c,false);L.appendChild(b)});
+  $('#hallModal').hidden=false;if(typeof sfx==='function')sfx('page')}
+function newRun(diff='normal'){run={company:pick(COMPANIES),log:[],diff,gold:DIFF[diff].gold,stage:0,squad:[],fallen:[],kills:0,earned:0,offers:[],first:true,battles:0,items:{}}}
 // ================= objetos (mochila) =================
 // Pensado para crecer: cada objeto tiene un tipo (consumible ahora; equipo en el futuro).
 const ITEMS={
@@ -1066,7 +1168,7 @@ function makeUnit(kind,team,lvl=1){
 function levelUp(u,silent){if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;return}u.lvl++;if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;if(!silent)setTimeout(()=>float(u,'¡NIVEL MÁXIMO!','#ffd23a',9),500)}u.mhp+=3;u.hp+=3;u.atk+=1;if(u.lvl%2===0)u.def+=1;if(!silent){float(u,'¡NIVEL '+u.lvl+'!','#ffd23a',10);sfx('levelup',{d:.3})}}
 function gainXP(u,n){if(u.team!=='p'||u.dead||u.summon||u.lvl>=MAX_LVL)return;u.xp+=Math.max(1,n|0);while(u.xp>=100){u.xp-=100;levelUp(u)}}
 const recruitCost=(kind,lvl)=>CLASSES[kind].cost+45*(lvl-1);
-function evolve(u){sfx('evolve');const e=EVO[u.kind][u.tier],d=e.d||{};run.gold-=EVO_COST[u.tier];u.tier++;u.cls=e.name;
+function evolve(u){sfx('evolve');const e=EVO[u.kind][u.tier],d=e.d||{};chron(`${heroTxt(u)} dejó atrás su vida de ${u.cls.toLowerCase()} y se convirtió en ${e.name}.`);run.gold-=EVO_COST[u.tier];u.tier++;u.cls=e.name;
   u.mhp+=d.hp||0;u.hp+=d.hp||0;u.atk+=d.atk||0;u.def+=d.def||0;u.mov+=d.mov||0;u.eva+=d.eva||0;u.crit+=d.crit||0;
   if(e.mov)u.mov=e.mov;if(e.rng)u.rng=e.rng;if(e.abil)u.abil=e.abil;if(e.abil2)u.abil2=e.abil2;if(e.pas)u.pas=[...e.pas];return e}
 
@@ -1102,6 +1204,7 @@ function renderShop(mode){
     sq.appendChild(el);
   });
   const ex=$('#shopExtra');ex.innerHTML='';
+  if(start){if(!run.company)run.company=pick(COMPANIES);const cn=document.createElement('div');cn.className='compname';cn.innerHTML=`<span>⚑ ${run.company}</span>`;const rb=document.createElement('button');rb.className='btn alt';rb.textContent='↻';rb.title='Otro nombre';rb.onclick=()=>{run.company=pick(COMPANIES.filter(c=>c!==run.company));renderShop(mode)};cn.appendChild(rb);ex.appendChild(cn)}
   if(camp){
     const box=document.createElement('div');box.style.display='grid';box.style.gap='8px';
     if(run.report)box.insertAdjacentHTML('beforeend',`<div class="box log" style="padding:10px">${run.report}</div>`);
@@ -1124,7 +1227,7 @@ function renderShop(mode){
       const row=document.createElement('div');row.className='slot';
       const cv=document.createElement('canvas');cv.className='px';drawPortrait(cv,sprKey(u),'p');row.appendChild(cv);
       const evoTxt=u.tier<2?(()=>{const e=EVO[u.kind][u.tier],need=EVO_LVL[u.tier];return u.lvl>=need?` · <span class="gold">lista para ser ${e.name}</span>`:''})():'';
-      row.insertAdjacentHTML('beforeend',`<div class="grow"><div><b>${u.name}</b> <span class="note">${u.cls} · Nv ${u.lvl}</span></div>
+      row.insertAdjacentHTML('beforeend',`<div class="grow"><div><b>${u.name}</b>${epiTag(u)} <span class="note">${u.cls} · Nv ${u.lvl}</span></div>
         <div class="hpbar"><i style="width:${u.hp/u.mhp*100}%;background:${hpCol(u)}"></i></div><div class="note">${u.hp}/${u.mhp} PV · ATQ ${u.atk} · DEF ${u.def} · ${u.lvl>=MAX_LVL?'<span class="gold">Nivel máximo</span>':'XP '+u.xp+'/100'}${care?'':evoTxt}</div>
         ${miss&&mapPots.length?`<div class="potbar">${mapPots.map(k=>`<button class="btn alt ibtn" data-pot="${k}">${ITEMS[k].ic} ${ITEMS[k].name} ×${inv()[k]}</button>`).join('')}</div>`:''}</div>`);
       row.querySelectorAll('[data-pot]').forEach(pb=>pb.onclick=()=>{const k=pb.dataset.pot,r=useItem(k,u);renderShop(mode);if(r)note(`${u.name} bebe ${ITEMS[k].name.toLowerCase()}: ${r.txt} PV.`)});
@@ -1172,7 +1275,7 @@ function renderShop(mode){
       if(o.taken)return;
       if(full){note('Tu compañía ya está completa (6).');return}
       if(poor){note('No tienes oro suficiente.');return}
-      sfx('coins');run.gold-=cost;const u=makeUnit(o.kind,'p',o.lvl);run.squad.push(u);if(care)o.taken=true;
+      sfx('coins');run.gold-=cost;const u=makeUnit(o.kind,'p',o.lvl);run.squad.push(u);if(care){o.taken=true;chron(`${u.name} el ${u.cls.toLowerCase()} se unió a la compañía en una taberna.`)}
       const bardNew=checkBard();renderShop(mode);note(u.name+' el '+d.name.toLowerCase()+' se une a la compañía.'+(bardNew?' 🔓 ¡Has desbloqueado un héroe secreto: el Bardo!':''));
     };
     cards.appendChild(el);
@@ -1184,7 +1287,7 @@ function renderShop(mode){
   }
   // botón de partida
   const dep=$('#bDepart');
-  dep.textContent=start?'Al mapa':'Ver mapa';dep.disabled=!run.squad.length;dep.onclick=()=>{run.first=false;openMap()};
+  dep.textContent=start?'Al mapa':'Ver mapa';dep.disabled=!run.squad.length;dep.onclick=()=>{if(run.first&&!(run.log||[]).length)chron(`La ${run.company} partió de la taberna con ${run.squad.length} mercenarios: ${run.squad.map(u=>u.name+' el '+u.cls.toLowerCase()).join(', ')}.`,1);run.first=false;openMap()};
   if(camp)saveGame();
   musShop(mode);
 }
@@ -1228,21 +1331,24 @@ function genRegion1(){
   for(const n of Object.values(nodes)){if(n.type==='rest'&&n.next.some(id=>nodes[id].type==='rest'))n.type='treasure';if(n.type==='tavern'&&n.next.some(id=>nodes[id].type==='tavern'))n.type='normal';if(n.type==='merchant'&&n.next.some(id=>nodes[id].type==='merchant'))n.type='normal'}
   return{start,R:NR,nodes,rows,pos:null,sel:null,trail:[]};
 }
-function openMap(){if(!run.map||run.map.pos==='boss')run.map=genRegion();run.onMap=true;show('s-map');renderMap(true);saveGame()}
+function openMap(){if(!run.map||run.map.pos==='boss'){run.map=genRegion();chron(`La compañía se adentró en ${regionIdx(run.map.start)>=REGIONS.length?'las Tierras salvajes':{pradera:'las Praderas',cienaga:'las Ciénagas',tundra:'la Tundra helada',desierto:'el Desierto',volcan:'el Volcán'}[biomeOf(run.map.start)]}.`,run.map.start)}run.onMap=true;show('s-map');renderMap(true);saveGame()}
 function renderMap(scroll){
   const M=run.map,box=$('#mapBox');
   const avail=M.pos===null?M.rows[0]:M.nodes[M.pos].next;
   $('#mapTitle').textContent=biomeName(M.start);$('#mapBack').textContent=run.screen==='start'||run.screen==='tavern'?'Volver a la taberna':run.screen==='merchant'?'Volver al mercader':'Volver al campamento';$('#mapGold').textContent=run.gold+' oro';
   box.innerHTML=`<h3>Etapas ${M.start}–${M.start+M.R} · el jefe espera arriba</h3>`;
   const rowH=74,H=(M.R+1)*rowH+16;
-  const wrap=document.createElement('div');wrap.className='rmap';wrap.style.height=H+'px';
+  const wrap=document.createElement('div');wrap.className='rmap parch';wrap.style.height=H+'px';
   const px=n=>((n.lane+.5)/LANES+n.jx/LANES)*100, py=n=>H-8-(n.r+.5)*rowH+n.jy*rowH*.5;
   const taken=new Set();for(let i=1;i<M.trail.length;i++)taken.add(M.trail[i-1]+'>'+M.trail[i]);
-  let svg=`<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none">`;
+  // mapa dibujado a tinta: caminos a pulso, dibujos del paisaje y rosa de los vientos
+  const W=Math.max(260,box.clientWidth||340),X=n=>px(n)/100*W,rr=rng((M.start*7919+13)|0);
+  let svg=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">`+inkDoodles(biomeOf(M.start),W,H,M,X,py,rng(M.start*104729|0));
   for(const n of Object.values(M.nodes))for(const id of n.next){const m=M.nodes[id];
     const cls=taken.has(n.id+'>'+id)?'tk':n.id===M.pos?'av':'';
-    svg+=`<line class="${cls}" x1="${px(n)}" y1="${py(n)}" x2="${px(m)}" y2="${py(m)}" vector-effect="non-scaling-stroke"/>`}
-  svg+='</svg>';wrap.innerHTML=svg;
+    const x1=X(n),y1=py(n),x2=X(m),y2=py(m),mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,bend=(rr()-.5)*14;
+    svg+=`<path class="ink ${cls}" d="M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(mx-dy/L*bend).toFixed(1)} ${(my+dx/L*bend).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"/>`}
+  svg+=inkCompass(W-34,34)+'</svg>';wrap.innerHTML=svg;
   for(let r=0;r<=M.R;r++)wrap.insertAdjacentHTML('beforeend',`<span class="rlab" style="top:${H-8-(r+.5)*rowH-8}px">${M.start+r}</span>`);
   for(const n of Object.values(M.nodes)){const T0=NODE[n.type];
     const b=document.createElement('button');b.className='rnode t-'+n.type+(avail.includes(n.id)?' av':'')+(M.trail.includes(n.id)?' done':'')+(M.sel===n.id?' sel':'')+(n.id===M.pos?' here':'');
@@ -1256,6 +1362,28 @@ function renderMap(scroll){
   else mapInfo('<span class="note">Toca uno de los lugares iluminados. Las rutas se separan y se cruzan: busca las tabernas 🍺 para curarte, evolucionar y reclutar, y los mercaderes 🧳 para comprar pociones.</span>');
   if(scroll){const t=wrap.querySelector('.rnode.here')||wrap.querySelector('.rnode.av');if(t)requestAnimationFrame(()=>t.scrollIntoView({block:'center'}))}
 }
+// ---- dibujos a tinta del mapa ----
+function inkCompass(cx,cy){return `<g class="compass" transform="translate(${cx} ${cy})"><circle r="17" fill="none" stroke="#5a3a1a" stroke-width="1"/><circle r="12" fill="none" stroke="#5a3a1a" stroke-width=".6" stroke-dasharray="2 2"/>
+  <path d="M0 -22 L4 0 L0 22 L-4 0Z" fill="#5a3a1a"/><path d="M-22 0 L0 -3.5 L22 0 L0 3.5Z" fill="#8a6a3a"/><path d="M0 -22 L4 0 L-4 0Z" fill="#8a1d12"/><text y="-25" text-anchor="middle" font-size="9" font-family="Cinzel,serif" font-weight="900" fill="#8a1d12">N</text></g>`}
+function inkDoodles(bio,W,H,M,X,py,r){
+  const nodes=Object.values(M.nodes).map(n=>[X(n),py(n)]),free=(x,y,d)=>nodes.every(([a,b])=>Math.hypot(a-x,b-y)>d)&&x>14&&x<W-14&&y>16&&y<H-16&&!(x>W-62&&y<64);
+  const S='stroke="#4a3018" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  const D={
+    tree:(x,y)=>`<g ${S}><path d="M${x} ${y+9} V${y+2}"/><path d="M${x-7} ${y+3} Q${x-9} ${y-6} ${x-3} ${y-8} Q${x} ${y-14} ${x+4} ${y-8} Q${x+10} ${y-6} ${x+7} ${y+3} Z" fill="rgba(90,110,40,.18)"/></g>`,
+    pine:(x,y)=>`<g ${S}><path d="M${x} ${y-12} L${x-7} ${y+4} H${x+7} Z M${x} ${y-4} L${x-8} ${y+9} H${x+8} Z" fill="rgba(60,90,60,.16)"/><path d="M${x} ${y+9} V${y+12}"/></g>`,
+    hill:(x,y)=>`<g ${S}><path d="M${x-16} ${y+6} Q${x-6} ${y-10} ${x} ${y-8} Q${x+8} ${y-10} ${x+16} ${y+6}"/><path d="M${x-6} ${y-2} q3 3 6 1" stroke-width=".8"/></g>`,
+    mount:(x,y,snow)=>`<g ${S}><path d="M${x-18} ${y+8} L${x-4} ${y-14} L${x+3} ${y-4} L${x+8} ${y-10} L${x+20} ${y+8}" fill="rgba(120,90,50,.12)"/>${snow?`<path d="M${x-9} ${y-6} L${x-4} ${y-14} L${x+1} ${y-7} L${x-2} ${y-5} L${x-5} ${y-8} Z" fill="#fffaf0" stroke-width=".9"/>`:''}<path d="M${x-4} ${y-14} L${x-1} ${y+8}" stroke-width=".7"/></g>`,
+    reed:(x,y)=>`<g ${S}><path d="M${x-4} ${y+8} Q${x-5} ${y-2} ${x-7} ${y-8} M${x} ${y+8} V${y-10} M${x+4} ${y+8} Q${x+5} ${y-1} ${x+8} ${y-6}"/><ellipse cx="${x}" cy="${y-11}" rx="1.6" ry="3.4" fill="#4a3018"/></g>`,
+    wave:(x,y)=>`<g ${S} stroke="#3a5a7a"><path d="M${x-14} ${y} q3.5 -4 7 0 t7 0 t7 0 t7 0"/><path d="M${x-9} ${y+6} q3.5 -4 7 0 t7 0" stroke-width=".9"/></g>`,
+    dune:(x,y)=>`<g ${S}><path d="M${x-20} ${y+6} Q${x-6} ${y-8} ${x+4} ${y+2} Q${x+12} ${y-4} ${x+20} ${y+6}"/><path d="M${x-12} ${y+4} q6 -5 12 -2" stroke-width=".7"/></g>`,
+    cactus:(x,y)=>`<g ${S}><path d="M${x} ${y+10} V${y-10} M${x} ${y+1} H${x-6} V${y-5} M${x} ${y-2} H${x+6} V${y-8}" stroke-width="2.4"/></g>`,
+    volcano:(x,y)=>`<g ${S}><path d="M${x-20} ${y+9} L${x-6} ${y-9} H${x+6} L${x+20} ${y+9}" fill="rgba(90,40,20,.14)"/><path d="M${x-6} ${y-9} q3 4 6 0 q3 4 6 0" stroke="#8a1d12"/><path d="M${x-2} ${y-13} q-4 -6 2 -9 q6 -3 2 -9" stroke-width=".9" stroke-dasharray="2 2"/></g>`,
+    skull:(x,y)=>`<g ${S} stroke-width="1"><circle cx="${x}" cy="${y}" r="4.5"/><path d="M${x-3} ${y+4} V${y+7} H${x+3} V${y+4}"/><circle cx="${x-1.7}" cy="${y-.5}" r="1" fill="#4a3018"/><circle cx="${x+1.7}" cy="${y-.5}" r="1" fill="#4a3018"/></g>`,
+  };
+  const set={pradera:['tree','tree','hill','tree','pine'],cienaga:['reed','reed','wave','tree','skull'],tundra:['pine','pine','mount','mount'],desierto:['dune','dune','cactus','skull'],volcan:['volcano','mount','skull','dune']}[bio]||['tree','hill'];
+  let out='<g class="doodles">';let placed=0;
+  for(let i=0;i<180&&placed<Math.round(W*H/5200);i++){const x=r()*W,y=r()*H;if(!free(x,y,34))continue;const k=set[Math.floor(r()*set.length)];out+=D[k](x,y,bio==='tundra');nodes.push([x,y]);placed++}
+  return out+'</g>'}
 function mapInfo(html,go){const el=$('#mapInfo');el.innerHTML=html;if(go){const b=document.createElement('button');b.className='btn';b.textContent='Partir';b.onclick=go;el.appendChild(b)}}
 $('#mapBack').onclick=()=>{show('s-shop');renderShop(run.screen||'camp')};
 $('#bMenuM').onclick=()=>openMenu();
@@ -1321,10 +1449,10 @@ function mystery(camp){
   $('#evIc').textContent=E.ic;$('#evTitle').textContent=E.t;$('#evD').innerHTML=E.d;$('#evG').textContent=`Oro: ${run.gold}`;box.innerHTML='';
   E.o.forEach(o=>{const b=document.createElement('button');const poor=o.c&&run.gold<o.c;b.className='btn'+(o.sub?'':' alt');b.disabled=!!poor;
     b.innerHTML=`${o.l}${o.sub?`<small>${o.sub}${poor?' · no tienes oro':''}</small>`:''}`;
-    b.onclick=()=>{const r=o.f();if(r&&r.battle){$('#evModal').hidden=true;run.report='';run.bonus=1.5;startBattle('normal');setTimeout(()=>B&&float(players()[0]||{x:3,y:9},'¡EMBOSCADA!','#e0524a',9),400);return}
+    b.onclick=()=>{const r=o.f();if(r&&r.battle){$('#evModal').hidden=true;chron('En el camino, figuras armadas salieron de la maleza: ¡emboscada!');run.report='';run.bonus=1.5;startBattle('normal');setTimeout(()=>B&&float(players()[0]||{x:3,y:9},'¡EMBOSCADA!','#e0524a',9),400);return}
       $('#evD').innerHTML=`<div class="eres">${r}</div>`;$('#evG').textContent=`Oro: ${run.gold}`;box.innerHTML='';
       const c=document.createElement('button');c.className='btn';c.textContent='Continuar';
-      c.onclick=()=>{$('#evModal').hidden=true;camp(E.t,r)};box.appendChild(c)};
+      c.onclick=()=>{$('#evModal').hidden=true;chron(`${E.t}. ${strip(r)}`);camp(E.t,r)};box.appendChild(c)};
     box.appendChild(b)});
   $('#evModal').hidden=false;sfx('event');
 }
@@ -1457,6 +1585,7 @@ async function strike(a,d,o={}){
     if(ranged)await projectile(a,d,magic?'#c58bff':'#f1e6c8');
   }
   let froze=false,drained=0;
+  if(crit)stat(a,'cr');if(!hit)stat(d,'ev');
   if(hit){
     d.hp=Math.max(0,d.hp-dmg);
     if(a.freeze&&d.hp>0&&!d.rooted){d.rooted=1;froze=true}
@@ -1490,7 +1619,7 @@ async function attack(a,d,o={}){
   if(sc)await sceneClose();
 }
 async function heal(u,t,n){
-  const amt=Math.min(n,t.mhp-t.hp);t.hp+=amt;sfx('heal');burst(t.x,t.y,'#6fd26f',12);float(t,'+'+amt,'#6fd26f');gainXP(u,12);await wait(550);
+  const amt=Math.min(n,t.mhp-t.hp);t.hp+=amt;stat(u,'hl',amt);sfx('heal');burst(t.x,t.y,'#6fd26f',12);float(t,'+'+amt,'#6fd26f');gainXP(u,12);await wait(550);
 }
 async function blast(u,x,y,o){
   const cells=areaCells(o.area||'cross',x,y);
@@ -1532,9 +1661,10 @@ async function build(u,x,y,cat){sfx('build');
 }
 async function kill(d,by){
   if(d.team==='p'&&has(d,'filacteria')&&!d.revived){d.revived=true;d.hp=Math.ceil(d.mhp/2);burst(d.x,d.y,'#40e0ff',18);float(d,'¡RENACE!','#9fe8ff',9);sfx('heal');await wait(500);return}
+  if(d.team==='p'&&!d.summon)chron(by?`${heroTxt(d)} el ${d.cls.toLowerCase()} (Nv ${d.lvl}) cayó en combate. Su verdugo: ${by.name}.`:`${heroTxt(d)} el ${d.cls.toLowerCase()} (Nv ${d.lvl}) sucumbió al terreno.`);
   d.dead=true;sfx(d.team==='e'||d.summon?'die_e':'die_p');burst(d.x,d.y,d.team==='p'?'#4aa3ff':'#e0524a',14);
   await tween(d,{alpha:0},380);
-  if(d.team==='e'){B.kills++;run.kills++;statAdd('kills');if(by&&by.team==='p'){gainXP(by,30+(d.boss?60:0));const lo=has(by,'saqueo2')?25:has(by,'saqueo')?15:0;if(lo){B.loot+=lo;float(by,'+'+lo+' oro','#e3b341')}}}
+  if(d.team==='e'){if(by){stat(by,'k');if(d.boss){stat(by,'bk');B.bossBy=by}}B.kills++;run.kills++;statAdd('kills');if(by&&by.team==='p'){gainXP(by,30+(d.boss?60:0));const lo=has(by,'saqueo2')?25:has(by,'saqueo')?15:0;if(lo){B.loot+=lo;float(by,'+'+lo+' oro','#e3b341')}}}
   else if(!d.summon){run.fallen.push(d);run.squad=run.squad.filter(s=>s!==d)}
 }
 
@@ -1693,7 +1823,7 @@ function unitBlock(u){
   const tt=terrAt(u.x,u.y);const ab=[u.abil,u.abil2].filter(Boolean).map(k=>ABIL[k].name+(cdOf(u,k)?' ('+cdOf(u,k)+')':'')).join(', ');
   const er=rngOf(u),rng=er[0]===er[1]?er[0]:er[0]+'-'+er[1];const mvB=tt.movB||0;const sg=n=>(n>0?'+':'')+n;
   return `<div class="uinfo team-${u.team}"><canvas class="px" id="pPort"></canvas><div class="grow">
-    <div class="row"><span class="nm grow">${u.name}</span><span class="line">${u.team==='p'?u.cls+' · ':''}Nv ${u.lvl}</span></div>
+    <div class="row"><span class="nm grow">${u.name}${u.team==='p'?epiTag(u):''}</span><span class="line">${u.team==='p'?u.cls+' · ':''}Nv ${u.lvl}</span></div>
     <div class="hpbar"><i style="width:${u.hp/u.mhp*100}%;background:${hpCol(u)}"></i></div>
     <div class="line"><b>${u.hp}/${u.mhp}</b> PV · ATQ <b>${u.atk}</b> · DEF <b>${u.def}${u.shield?'+'+u.shield:''}</b> · MOV <b>${u.mov}${mvB?'+'+mvB:''}</b> · ALC <b>${rng}</b></div>
     <div class="line"><b>${tName(B.m[u.y][u.x])}</b>${tt.def?` · DEF <b>${sg(tt.def)}</b>`:''}${tt.avo?` · EVA <b>${sg(tt.avo)}%</b>`:''}${tt.hit?` · Acierto <b>+${tt.hit}%</b>`:''}${tt.heal?' · cura 20%':''}${tt.dmg?` · <b style="color:#ff9a4a">pierde ${tt.dmg*100}% PV/turno</b>`:''}${u.rooted?' · <b style="color:#8ad04a">Atrapado</b>':''}${u.bear?' · <b style="color:#e0a060">Forma de oso</b>':''}${u.potA?' · <b style="color:#ff9a4a">+4 ATQ</b>':''}${u.potD?' · <b style="color:#9fc8ff">+4 DEF</b>':''}${ab?` · ${ab}`:''}</div>
@@ -2158,16 +2288,23 @@ function victory(){
   const heals=[];
   const cH=DF().camp;for(const u of run.squad){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*cH));u.hp+=h;u.potA=u.potD=0}
   let brewed=0;for(const u of run.squad)brewed+=has(u,'herbolario2')?2:has(u,'herbolario')?1:0;if(brewed)inv().pocion=(inv().pocion||0)+brewed;
+  for(const u of run.squad){stat(u,'bt');if(u.hp<=Math.ceil(u.mhp*.15))stat(u,'cl')}
+  if(B.kind==='boss'){const bn=(B.units.find(u=>u.boss)||{}).name||'el jefe';chron(`La compañía asaltó la fortaleza y derrotó a ${bn}${B.bossBy&&B.bossBy.team==='p'?`. ${heroTxt(B.bossBy)} asestó el golpe final`:''}.`)}
+  else if(B.kind==='elite')chron(`Una emboscada de élite cayó sobre la compañía; ${B.kills} enemigos no volvieron a levantarse.`);
+  const epis=awardEpithets();
   const fallenNow=run.fallen.filter(f=>f._noted!==true);fallenNow.forEach(f=>f._noted=true);
   run.report=`<b class="gold">Victoria en la etapa ${B.stage}</b>
     <span>Botín: ${base} oro${B.loot?` + ${B.loot} de saqueo`:''} · Enemigos derrotados: ${B.kills} · Turnos: ${B.turn}</span>
     <span class="note">${cH?'La compañía recupera un 20% de vida al acampar (Fácil). ':'Las heridas no se curan solas. '}Para curarse del todo o evolucionar, busca una taberna 🍺 en el mapa.</span>
+    ${epis.map(t=>`<span class="gold">📜 ${t}</span>`).join('')}
     ${brewed?`<span style="color:#8fe08f">🧪 El alquimista destila ${brewed} ${brewed>1?'pociones':'poción'} para la mochila.</span>`:''}
     ${fallenNow.length?`<span style="color:var(--red)">Caídos: ${fallenNow.map(f=>f.name+' ('+f.cls+')').join(', ')}</span>`:''}
     ${run.squad.some(u=>u.tier<2&&u.lvl>=EVO_LVL[u.tier])?'<span class="gold">¡Hay héroes listos para evolucionar en la próxima taberna!</span>':''}${unlockMsg()}`;
   B=null;show('s-shop');renderShop('camp');$('#s-shop').scrollTop=0;
 }
 function defeat(){
+  chron(`Aquí cayó el último de la ${run.company}. Que su nombre no se olvide.`);saveHall();
+  $('#overChron').innerHTML=chronHTML(run,false);
   $('#overLog').innerHTML=`<p>Tu compañía cayó en la <b class="gold">etapa ${run.stage}</b> (${DF().n}).</p>
     <p>Batallas ganadas: <b>${run.battles}</b> · Enemigos derrotados: <b>${run.kills}</b> · Oro ganado: <b>${run.earned}</b></p>
     <p class="note">Caídos en combate: ${run.fallen.map(f=>f.name+' el '+f.cls.toLowerCase()+' (Nv '+f.lvl+')').join(', ')||'ninguno'}</p><p>${unlockMsg()}</p>`;
@@ -2274,6 +2411,8 @@ function thumbCanvas(k){const src=terrainThumb(k);const c=mk(src.width,src.heigh
 $('#gClose').onclick=()=>$('#guide').hidden=true;
 $('#guide').onclick=e=>{if(e.target.id==='guide')$('#guide').hidden=true};
 $('#bGuideT').onclick=()=>openGuide();
+$('#bHall').onclick=()=>openHall();$('#hallX').onclick=()=>$('#hallModal').hidden=true;
+$('#mChron').onclick=()=>{$('#menu').hidden=true;openChron(run,true)};
 
 // ---------- menú y guardado ----------
 const SAVE_KEY='cda_save';
@@ -2290,7 +2429,7 @@ function saveGame(){
 }
 function loadGame(){
   const d=readSave();if(!d||!d.run)return;
-  run=d.run;run.newUnl=run.newUnl||[];run.items=run.items||{};
+  run=d.run;run.newUnl=run.newUnl||[];run.company=run.company||pick(COMPANIES);run.log=run.log||[];run.items=run.items||{};
   const all=[...run.squad,...run.fallen,...(d.battle?d.battle.units.filter(u=>!u.ref):[])];uid=Math.max(1,...all.map(u=>u.id||0))+1;
   if(d.battle){const b=d.battle;ROWS=b.m.length;COLS=b.m[0].length;
     B={...b,cam:null,map:null,mapK:0,phase:'busy',sel:null,mode:'idle',reach:null,targets:[],pending:null,abilMode:false,floats:[],fx:[],banner:null,origin:null,shake:0,inspect:null,threat:null,post:false,
@@ -2304,7 +2443,7 @@ function refreshTitle(){const d=readSave(),b=$('#bCont');b.hidden=!d;if(d)b.text
 function openMenu(){sfx('page');sndLabel();
   const ok=canSaveNow();$('#mSave').disabled=!ok;$('#mQuit').textContent=ok?'Guardar y salir al menú principal':'Salir al menú principal';
   $('#mNote').textContent=B&&!ok?'Solo puedes guardar al principio de una acción en tu turno (no durante el turno enemigo ni a mitad de un ataque).':'';
-  $('#mInfo').textContent=run?(run.test?'🛠 PRUEBA · ':'')+DF().n+' · Etapa '+run.stage+' · '+run.gold+' oro':'';
+  $('#mChron').hidden=!run;$('#mInfo').textContent=run?(run.test?'🛠 PRUEBA · ':'')+DF().n+' · Etapa '+run.stage+' · '+run.gold+' oro':'';
   if(window.devMenuHook)devMenuHook();
   $('#mAbandon').dataset.armed='';$('#mAbandon').textContent='Salir sin guardar';
   $('#menu').hidden=false;
