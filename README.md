@@ -47,12 +47,15 @@ La Corona de Acero se rompió en cinco esquirlas, y cada una convirtió en tiran
 - **Una escena al entrar en cada región**, distinta la primera vez y las siguientes.
 - **Páginas perdidas:** cada jefe vencido por primera vez y cada final desvelan una página del misterio (8 en total). Se leen en el Salón de la Fama.
 - **El final cambia** las tres primeras veces que una compañía llega a la Forja, hasta desvelar quién es en realidad el Cronista. Después hay un epílogo que nombra a los héroes de la compañía y a los caídos. Al terminar se elige entre cerrar la crónica (queda en el Salón con 👑) o seguir en las Tierras salvajes.
+- **En el modo sin fin** (y en el diario) no hay historia, pero los jefes que vuelven en las Tierras salvajes te saludan con una frase propia: saben que ya han caído antes.
 - Todas las escenas usan ilustraciones en pixel art y se pueden saltar con «Saltar».
 
 ## Modos y partidas guardadas
 
 - **📜 Campaña:** la historia de la Corona de Acero, con escenas, jefes que hablan y un final en la etapa 50 (después se puede seguir en las Tierras salvajes).
 - **♾ Sin fin:** sin historia ni final. Las regiones no se acaban nunca y, pasada la etapa 50, en cada región nueva los enemigos ganan ataque, defensa y vida. Se guarda el récord de etapa de cada dificultad, y las partidas aparecen en el Salón de la Fama con ♾.
+- **📅 Diario:** un desafío por día con la misma semilla para todos: la misma compañía, los mismos reclutas, mapas y enemigos (en Normal y sin final). Guarda la mejor etapa del día y los intentos.
+- **↺ Reiniciar la historia** (pantalla de título, hay que tocar dos veces): olvida las crónicas pasadas y la historia vuelve a empezar desde el principio.
 - **Tres ranuras de guardado.** «Nueva partida» usa la primera ranura libre; si las tres están ocupadas, pregunta cuál sobrescribir. «Partidas guardadas» muestra cada ranura (compañía, modo, dificultad, etapa y fecha) para jugarla o borrarla. «Continuar» abre la partida más reciente. Una partida guardada con una versión anterior pasa sola a la ranura 1.
 
 ## Interiores
@@ -65,8 +68,20 @@ No todo se libra a campo abierto:
   - Reina del Hielo: palacio de hielo con estatuas.
   - Faraón: cámara con tabiques y sarcófagos.
   - Demonio: forja con canales de lava.
-- **🏰 Ruinas**: lugar nuevo del mapa. Es una mazmorra de salas y pasillos con puertas, con el aspecto de la región. Tiene un enemigo más, da +40% de oro y siempre suelta una pieza de equipo.
-- **Asedios**: algunas emboscadas de élite (~38%) consisten en asaltar un fuerte. La muralla tiene portones o una brecha, un adarve para los arqueros y torres en el patio.
+- **🏰 Ruinas**: lugar nuevo del mapa. Es una mazmorra de salas y pasillos con puertas, con el aspecto de la región. Tiene un enemigo más, da +40% de oro y siempre suelta una pieza de equipo (y a veces una reliquia). Esconde **cofres** (oro, pociones, equipo o una reliquia: termina el movimiento encima) y **trampas** ocultas que hieren e inmovilizan al héroe que las pisa.
+- **Asedios**: algunas emboscadas de élite (~38%) consisten en asaltar un fuerte. La muralla tiene **portones** que hay que derribar a golpes (o una brecha), un adarve para los arqueros y torres en el patio. Los portones no cuentan para la victoria.
+
+**Línea de visión:** en interiores y asedios, muros y columnas tapan los ataques a distancia y la magia. Desde un estrado o adarve (o hacia él) se dispara por encima. El Salto del dragontino la ignora.
+
+**Furia de los jefes:** al bajar de la mitad de vida, al empezar el turno enemigo, cada jefe monta en cólera:
+
+| Jefe | Furia |
+|---|---|
+| Señor de la Guerra | +3 ATQ y llama a su guardia (dos bandidos y un arquero) |
+| Rey Lagarto | La sala se inunda (agua poco profunda) y aparecen dos hombres lagarto |
+| Reina del Hielo | El suelo junto a tus héroes se hiela, congela a los cercanos y se cura un 15% |
+| Faraón | De los sarcófagos salen momias |
+| Demonio | +2 ATQ y la lava crece por la forja cada turno |
 
 Casillas nuevas:
 
@@ -76,11 +91,36 @@ Casillas nuevas:
 | Alfombra | +1 MOV al empezar sobre ella |
 | Estrado / adarve | Coste 2, DEF +1, EVA +10, acierto +10, +1 alcance a distancia |
 | Puerta | DEF +1, EVA +10 |
-| Columna / mesa / sarcófago… | Infranqueable; quien está pegado a ella gana +10 EVA (cobertura) |
+| Columna / mesa / sarcófago… | Infranqueable; tapa la línea de visión y quien está pegado a ella gana +10 EVA (cobertura) |
 | Brasero | Infranqueable |
-| Muro | Infranqueable; las flechas y la magia pasan por encima |
+| Cofre | Se abre al terminar el movimiento encima (solo en ruinas) |
+| Muro | Infranqueable; tapa la línea de visión |
 
-Las antorchas y braseros parpadean y las escenas de ataque muestran el salón, la mazmorra o la muralla.
+Las antorchas y braseros parpadean, la sala devuelve más eco, las ruinas y los asedios tienen su propia música, y las escenas de ataque muestran el salón, la mazmorra o la muralla.
+
+**Noche y niebla:** algunos combates al aire libre son de noche (solo ves a los enemigos a 3 casillas de tus héroes o a los que acaban de atacar) o con niebla (los ataques a distancia pierden 1 de alcance).
+
+## Reliquias y logros
+
+Las **reliquias** duran toda la partida (máximo una de cada). Salen siempre de los jefes, a veces de ruinas, élites, tesoros y cofres, y de sucesos como el ermitaño del relicario, el pacto en la encrucijada o la caravana de prisioneros.
+
+| Reliquia | Efecto | Se desbloquea con |
+|---|---|---|
+| 🪨 Piedra de afilar del abuelo | +1 DEF a los héroes | — |
+| 🪶 Pluma de grifo | +5% de evasión | — |
+| 🩹 Vendas de lino bendito | +12% de vida tras cada victoria | — |
+| 🏆 Cáliz de los peregrinos | Fortines y santuarios curan el doble | — |
+| 📯 Cuerno de carga | +1 MOV en el primer turno | — |
+| 🚩 Estandarte capturado | +1 ATQ a los héroes | Matarreyes |
+| 👁 Ojo del cazador | El primer golpe de cada combate es crítico | Centenar |
+| 🧭 Brújula del saqueador | Ves las trampas y no te dañan | Explorador |
+| 💰 Bolsa sin fondo | +20% de oro por victoria | Cazatesoros |
+| 🦎 Escama de salamandra | Sin daño de lava ni pantano | Más allá de la furia |
+| 🦷 Diente de dragón | +10% de crítico | Sin bajas |
+| 🗿 Tótem del último aliento | El primer héroe que caería en cada combate aguanta con 1 PV | Los cinco señores |
+| ⏳ Reloj de arena roto | Los enemigos empiezan con un 10% menos de vida | Tierras salvajes |
+
+Los **logros** (14, en la pestaña «Logros» de la guía) se guardan en el dispositivo y dan premios permanentes: desbloquear reliquias, oro extra al empezar cada partida o, al completar la campaña, empezar cada partida con una reliquia al azar.
 
 ## Equipo
 

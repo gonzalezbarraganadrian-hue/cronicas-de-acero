@@ -103,7 +103,7 @@ function campAI(mode){
 }
 function chooseNode(av){
   const hp=mean(run.squad.map(u=>u.hp/u.mhp)),evo=run.squad.some(u=>u.tier<2&&u.lvl>=EVO_LVL[u.tier]&&run.gold>=EVO_COST[u.tier]);
-  const sc=n=>({normal:10,elite:hp>.8&&run.squad.length>=4?14:1,tavern:(1-hp)*45+(evo?16:0)+(run.squad.length<4?10:0),rest:(1-hp)*32,treasure:12,mystery:9,merchant:run.gold>450?13:3,boss:100}[n.type]||5)+Math.random()*4;
+  const sc=n=>({normal:10,elite:hp>.8&&run.squad.length>=4?14:1,tavern:(1-hp)*45+(evo?16:0)+(run.squad.length<4?10:0),rest:(1-hp)*32,treasure:12,ruins:hp>.6?12:2,mystery:9,merchant:run.gold>450?13:3,boss:100}[n.type]||5)+Math.random()*4;
   return av.slice().sort((a,b)=>sc(b)-sc(a))[0];
 }
 async function settle(){
