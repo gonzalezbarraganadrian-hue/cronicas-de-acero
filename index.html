@@ -75,6 +75,10 @@ canvas.px,canvas.por{image-rendering:pixelated;image-rendering:crisp-edges}
 #board{display:block;border:3px solid #000;box-shadow:0 0 0 3px var(--line)}
 #scene{position:absolute;inset:0;width:100%;height:100%;z-index:6;touch-action:none}
 #board{touch-action:none;image-rendering:pixelated}
+#boardBox{position:relative;line-height:0}
+#zoomBtns{position:absolute;left:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
+#zoomBtns button{width:34px;height:34px;padding:0;border-radius:9px;border:2px solid rgba(255,255,255,.28);background:rgba(8,10,22,.62);color:#fff;font:900 20px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#zoomBtns button:disabled{opacity:.3}
 #panel{min-height:158px;padding:8px;display:flex;flex-direction:column;gap:8px}
 .uinfo{display:flex;gap:8px;align-items:center}
 .uinfo canvas{width:56px;height:56px;flex:none;background:radial-gradient(circle at 50% 70%,#2f3760,#151a2c 70%);border:2px solid var(--line)}
@@ -365,7 +369,7 @@ h3{color:#d2bd92}
       <button class="btn alt mbtn" id="bMenu" aria-label="Menú">☰</button>
       <button class="btn alt" id="bEnd" style="padding:8px 10px;font-size:11px">Fin turno</button>
     </div>
-    <div id="stageWrap"><canvas id="board" class="px"></canvas></div>
+    <div id="stageWrap"><div id="boardBox"><canvas id="board" class="px"></canvas><div id="zoomBtns"><button id="zIn" aria-label="Acercar">+</button><button id="zOut" aria-label="Alejar">−</button></div></div></div>
     <div id="panel" class="box"></div>
     <canvas id="scene" hidden></canvas>
   </section>
@@ -1302,14 +1306,14 @@ function LK(u){const k=sprKey(u);if(!lookCache.has(k))lookCache.set(k,isMach(u)?
 const faceOf=u=>u.face||(u.team==='e'?-1:1);
 // ================= caché de sprites =================
 const sprCache=new Map();
-function sprite(kind,variant=''){
-  const k=kind+'|'+variant;if(sprCache.has(k))return sprCache.get(k);
+function sprite(kind,variant='',R=2){
+  const k=kind+'|'+variant+'|'+R;if(sprCache.has(k))return sprCache.get(k);
   let c;
-  if(variant){const base=sprite(kind);c=mk(base.width,base.height);const g=c.getContext('2d');g.drawImage(base,0,0);
+  if(variant){const base=sprite(kind,'',R);c=mk(base.width,base.height);const g=c.getContext('2d');g.drawImage(base,0,0);
     const id=g.getImageData(0,0,c.width,c.height),p=id.data;
     for(let i=0;i<p.length;i+=4){if(!p[i+3])continue;if(variant==='white'){p[i]=p[i+1]=p[i+2]=255}else{const v=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)*.72;p[i]=v;p[i+1]=v;p[i+2]=v+12}}
     g.putImageData(id,0,0);}
-  else c=pxSprite(kind);
+  else c=pxSprite(kind,R);
   sprCache.set(k,c);return c;
 }
 // clave de sprite: clase + nivel de evolución (p.ej. 'picaro@2')
@@ -2275,7 +2279,7 @@ async function playerPhase(first){
   B.phase='busy';B.mode='idle';B.sel=null;
   for(const u of players()){u.acted=!!u.summon;u.shield=0;if(!first){u.cd=Math.max(0,u.cd-1);u.cd2=Math.max(0,(u.cd2||0)-1);if(u.bear)u.bear--}}
   if(first){updateHud();await banner(BIOMES[B.biome].name.toUpperCase(),'#e3b341');if(!B)return;B.cam.ty=camMax()}
-  else if(!players().some(u=>u.py+12>=B.cam.y&&u.py+12<=B.cam.y+VIEW_H)){const h=heroes()[0];if(h)camFollow(h.x,h.y,true)}
+  else if(!players().some(u=>u.py+12>=B.cam.y&&u.py+12<=B.cam.y+VHZ()&&u.px+12>=B.cam.x&&u.px+12<=B.cam.x+VWZ())){const h=heroes()[0];if(h)camFollow(h.x,h.y,true)}
   await terrainTick('p');if(await checkEnd())return;
   if(!first){let sang=false;for(const b of players().filter(q=>has(q,'balada')))for(const q of players())if(!q.summon&&q.hp<q.mhp&&man(b,q)<=2){const h=Math.min(4,q.mhp-q.hp);q.hp+=h;float(q,'+'+h+' ♪','#ffe680',7);sang=true}if(sang)await wait(500)}
   updateHud();await banner(first?'¡A LAS ARMAS!':'TU TURNO','#4aa3ff');if(!B)return;
@@ -2350,17 +2354,50 @@ async function enemyAct(e){
 
 // ---------- input del jugador ----------
 board.style.touchAction='none';
-let drag=null;
-board.addEventListener('pointerdown',ev=>{if(!B)return;drag={x0:ev.clientX,y0:ev.clientY,cam:B.cam.y,moved:false};try{board.setPointerCapture(ev.pointerId)}catch(e){}});
-board.addEventListener('pointermove',ev=>{if(!drag||!B)return;const dy=ev.clientY-drag.y0;
-  if(!drag.moved&&Math.hypot(ev.clientX-drag.x0,dy)>9)drag.moved=true;
-  if(drag.moved){const r=board.getBoundingClientRect();B.cam.y=B.cam.ty=clamp(drag.cam-dy/r.height*VIEW_H,0,camMax());B.drag=true}});
-board.addEventListener('pointerup',ev=>{const d=drag;drag=null;if(!B||!d)return;B.drag=false;if(d.moved||B.phase!=='player')return;
+let drag=null,pin=null;const ptrs=new Map();
+// ---------- zoom del tablero (pellizcar con dos dedos, rueda del ratón o botones) ----------
+let ZOOM=(()=>{try{return +localStorage.getItem('cda_zoom')||1}catch(e){return 1}})();
+const zoomMax=()=>Math.max(1,COLS/4);
+const VWZ=()=>COLS*T/ZOOM,VHZ=()=>VIEW_H/ZOOM;
+// niveles en los que cada píxel del dibujo ocupa un número entero de píxeles de la pantalla
+function zoomLevels(){const L=[1],zm=zoomMax();for(let n=1;n<64;n++){const z=n*2/K;if(z>zm+.001)break;if(z>1.05)L.push(z)}if(L[L.length-1]<zm-.25)L.push(zm);return L}
+const snapZoom=z=>zoomLevels().reduce((a,b)=>Math.abs(b-z)<Math.abs(a-z)?b:a);
+function zoomSave(){try{localStorage.setItem('cda_zoom',String(ZOOM))}catch(e){}zoomUI()}
+function zoomUI(){const L=zoomLevels();$('#zIn').disabled=ZOOM>=L[L.length-1]-.001;$('#zOut').disabled=ZOOM<=1.001}
+// cambia el zoom manteniendo fijo el punto del mapa que está en (fx,fy) de la vista
+function setZoom(z,fx=.5,fy=.5,wx,wy){if(!B||!B.cam)return;const c=B.cam;
+  if(wx===undefined){wx=c.x+fx*VWZ();wy=c.y+fy*VHZ()}
+  ZOOM=clamp(z,1,zoomMax());c.x=c.tx=clamp(wx-fx*VWZ(),0,camMaxX());c.y=c.ty=clamp(wy-fy*VHZ(),0,camMax())}
+function zoomStep(d,fx=.5,fy=.5){const L=zoomLevels();let i=L.findIndex(v=>v>=ZOOM-.001);if(i<0)i=L.length-1;if(Math.abs(L[i]-ZOOM)>.001&&d<0)i++;
+  setZoom(L[clamp(i+d,0,L.length-1)],fx,fy);zoomSave()}
+// con los botones, el zoom se centra en la unidad seleccionada si está a la vista
+function zoomBtn(d){if(!B||!B.cam)return;const u=B.sel||B.inspect,c=B.cam;let fx=.5,fy=.5;
+  if(u&&!u.dead){const ax=(u.px+12-c.x)/VWZ(),ay=(u.py+12-c.y)/VHZ();if(ax>=0&&ax<=1&&ay>=0&&ay<=1){fx=ax;fy=ay}}zoomStep(d,fx,fy)}
+$('#zIn').onclick=()=>zoomBtn(1);$('#zOut').onclick=()=>zoomBtn(-1);
+const pfrac=(r,x,y)=>[(x-r.left)/r.width,(y-r.top)/r.height];
+board.addEventListener('pointerdown',ev=>{if(!B)return;ptrs.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});try{board.setPointerCapture(ev.pointerId)}catch(e){}
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()],r=board.getBoundingClientRect(),[fx,fy]=pfrac(r,(a.x+b.x)/2,(a.y+b.y)/2);
+    pin={d0:Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)),z0:ZOOM,wx:B.cam.x+fx*VWZ(),wy:B.cam.y+fy*VHZ(),fx,fy};drag=null;B.drag=true;return}
+  if(ptrs.size>2||pin)return;
+  drag={x0:ev.clientX,y0:ev.clientY,cx:B.cam.x,cy:B.cam.y,moved:false}});
+board.addEventListener('pointermove',ev=>{if(!B||!ptrs.has(ev.pointerId))return;ptrs.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
   const r=board.getBoundingClientRect();
-  const x=Math.floor((ev.clientX-r.left)/r.width*COLS),y=Math.floor(((ev.clientY-r.top)/r.height*VIEW_H+B.cam.y)/T);
-  if(!inb(x,y))return;onTap(x,y)});
-board.addEventListener('pointercancel',()=>{drag=null;if(B)B.drag=false});
-board.addEventListener('wheel',ev=>{if(!B)return;ev.preventDefault();B.cam.ty=clamp(B.cam.ty+ev.deltaY*.35,0,camMax())},{passive:false});
+  if(pin){if(ptrs.size<2)return;const[a,b]=[...ptrs.values()],[fx,fy]=pfrac(r,(a.x+b.x)/2,(a.y+b.y)/2);
+    pin.fx=fx;pin.fy=fy;setZoom(pin.z0*Math.hypot(a.x-b.x,a.y-b.y)/pin.d0,fx,fy,pin.wx,pin.wy);return}
+  if(!drag)return;const dx=ev.clientX-drag.x0,dy=ev.clientY-drag.y0;
+  if(!drag.moved&&Math.hypot(dx,dy)>9)drag.moved=true;
+  if(drag.moved){const c=B.cam;c.x=c.tx=clamp(drag.cx-dx/r.width*VWZ(),0,camMaxX());c.y=c.ty=clamp(drag.cy-dy/r.height*VHZ(),0,camMax());B.drag=true}});
+function ptrEnd(ev,cancel){ptrs.delete(ev.pointerId);if(!B){drag=pin=null;return}
+  if(pin){if(ptrs.size<2){const p=pin;pin=null;setZoom(snapZoom(ZOOM),p.fx,p.fy);zoomSave()}if(!ptrs.size)B.drag=false;return}
+  const d=drag;drag=null;B.drag=false;if(cancel||!d||d.moved||B.phase!=='player')return;
+  const r=board.getBoundingClientRect(),[fx,fy]=pfrac(r,ev.clientX,ev.clientY);
+  const x=Math.floor((B.cam.x+fx*VWZ())/T),y=Math.floor((B.cam.y+fy*VHZ())/T);
+  if(!inb(x,y))return;onTap(x,y)}
+board.addEventListener('pointerup',ev=>ptrEnd(ev,false));
+board.addEventListener('pointercancel',ev=>ptrEnd(ev,true));
+let wheelAcc=0;
+board.addEventListener('wheel',ev=>{if(!B)return;ev.preventDefault();wheelAcc+=ev.deltaY*(ev.deltaMode===1?30:1);if(Math.abs(wheelAcc)<(ev.ctrlKey?12:50))return;
+  const r=board.getBoundingClientRect(),[fx,fy]=pfrac(r,ev.clientX,ev.clientY);zoomStep(wheelAcc<0?1:-1,fx,fy);wheelAcc=0},{passive:false});
 async function onTap(x,y){
   const u=unitAt(x,y),k=key(x,y);
   if(B.post){if(B.reach&&B.reach.has(k)&&canEnd(B.sel,k)){const s=B.sel;B.phase='busy';renderPanel();await moveAlong(s,B.reach,k);await finishUnit(s)}return}
@@ -2493,9 +2530,10 @@ function updateHud(){
 $('#bEnd').onclick=()=>endTurn();
 
 // ---------- render ----------
-const camMax=()=>Math.max(0,ROWS*T-VIEW_H);
-function camFollow(x,y,force){if(!B||!B.cam)return;const wy=y*T+12,c=B.cam,m=T*2.4;if(force||wy<c.ty+m||wy>c.ty+VIEW_H-m)c.ty=clamp(wy-VIEW_H/2,0,camMax())}
-async function camTo(x,y){if(!B||!B.cam)return;camFollow(x,y);const t0=performance.now();while(B&&Math.abs(B.cam.y-B.cam.ty)>3&&performance.now()-t0<700)await wait(16)}
+const camMax=()=>Math.max(0,ROWS*T-VIEW_H/ZOOM),camMaxX=()=>Math.max(0,COLS*T-COLS*T/ZOOM);
+function camFollow(x,y,force){if(!B||!B.cam)return;const wx=x*T+12,wy=y*T+12,c=B.cam,vw=VWZ(),vh=VHZ(),m=Math.min(T*2.4,vh/3),mx=Math.min(T*1.6,vw/3);
+  if(force||wy<c.ty+m||wy>c.ty+vh-m)c.ty=clamp(wy-vh/2,0,camMax());if(force||wx<c.tx+mx||wx>c.tx+vw-mx)c.tx=clamp(wx-vw/2,0,camMaxX())}
+async function camTo(x,y){if(!B||!B.cam)return;camFollow(x,y);const t0=performance.now();while(B&&(Math.abs(B.cam.y-B.cam.ty)>3||Math.abs(B.cam.x-B.cam.tx)>3)&&performance.now()-t0<700)await wait(16)}
 function fitBoard(){
   const sc=$('#s-battle'),cs=getComputedStyle(sc);
   const aw=sc.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-8;
@@ -2506,7 +2544,8 @@ function fitBoard(){
   VIEW_H=Math.min(ROWS*T,Math.max(T*6,Math.floor(ah/css)));
   board.style.width=(COLS*T*css)+'px';board.style.height=(Math.round(VIEW_H*nk)/dpr)+'px';
   if(nk!==K||board.width!==COLS*T*nk||board.height!==Math.round(VIEW_H*nk)){K=nk;board.width=COLS*T*K;board.height=Math.round(VIEW_H*K)}
-  if(B&&B.cam){B.cam.y=clamp(B.cam.y,0,camMax());B.cam.ty=clamp(B.cam.ty,0,camMax())}
+  ZOOM=snapZoom(ZOOM);zoomUI();
+  if(B&&B.cam){const c=B.cam;c.y=clamp(c.y,0,camMax());c.ty=clamp(c.ty,0,camMax());c.x=clamp(c.x||0,0,camMaxX());c.tx=clamp(c.tx||0,0,camMaxX())}
 }
 addEventListener('resize',()=>{if(!$('#s-battle').hidden)fitBoard()});
 
@@ -2532,22 +2571,22 @@ function render(now){
   drawParade(now);
   if(B&&!$('#s-battle').hidden){
     const g=bg,W=COLS*T,VH=VIEW_H;
-    if(!B.cam)B.cam={y:camMax(),ty:camMax()};
-    const cam=B.cam;if(!B.drag)cam.y+=(cam.ty-cam.y)*Math.min(1,dt/130);cam.y=clamp(cam.y,0,camMax());
+    if(!B.cam)B.cam={y:camMax(),ty:camMax(),x:camMaxX()/2,tx:camMaxX()/2};
+    const cam=B.cam,Z=ZOOM,KZ=K*Z,VWz=W/Z,VHz=VH/Z;if(!B.drag){const e=Math.min(1,dt/130);cam.y+=(cam.ty-cam.y)*e;cam.x+=(cam.tx-cam.x)*e}cam.y=clamp(cam.y,0,camMax());cam.x=clamp(cam.x,0,camMaxX());
     g.setTransform(K,0,0,K,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     g.fillStyle='#0b0e1a';g.fillRect(0,0,W,VH);
     let shx=0,shy=0;if(B.shake>now){shx=(Math.random()-.5)*2.4;shy=(Math.random()-.5)*2.4}
-    g.setTransform(K,0,0,K,shx*K,(shy-cam.y)*K);
+    g.setTransform(KZ,0,0,KZ,Math.round((shx-cam.x)*KZ),Math.round((shy-cam.y)*KZ));
     if(!B.map){B.props=[];B.map=pxMap(B.m,B.v,B.seed,B.biome,B.props)}
     g.imageSmoothingEnabled=false;g.drawImage(B.map,0,0,W,ROWS*T);g.imageSmoothingEnabled=true;
-    const y0=Math.max(0,Math.floor(cam.y/T)-1),y1=Math.min(ROWS-1,Math.ceil((cam.y+VH)/T)+1);
+    const y0=Math.max(0,Math.floor(cam.y/T)-1),y1=Math.min(ROWS-1,Math.ceil((cam.y+VHz)/T)+1);
     for(let y=y0;y<=y1;y++)for(let x=0;x<COLS;x++){const t=B.m[y][x];if(t==='w'||t==='h')pxWaterFx(g,x,y,now,B.v[y][x]);else if(t==='l')pxLavaFx(g,x,y,now)}
     // árboles mecidos por el viento
     const gust=.5+.5*Math.sin(now/2600)*Math.sin(now/1700);
-    for(const p of B.props){if(p.y<cam.y-4||p.y-28>cam.y+VH)continue;const sk=Math.round((Math.sin(now/950+p.ph)*.022+gust*.03)*(B.biome==='volcan'?.4:1)*54)/54;
+    for(const p of B.props){if(p.y<cam.y-4||p.y-28>cam.y+VHz||p.x<cam.x-16||p.x-16>cam.x+VWz)continue;const sk=Math.round((Math.sin(now/950+p.ph)*.022+gust*.03)*(B.biome==='volcan'?.4:1)*54)/54;
       g.save();g.translate(p.x,p.y);g.transform(1,0,-sk,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(p.c,-16,-27,32,32);g.restore()}g.imageSmoothingEnabled=true;
     // luz de la región
-    const LC=LIGHT[B.biome]||LIGHT.pradera,lg=g.createLinearGradient(0,cam.y,W,cam.y+VH);lg.addColorStop(0,LC[0]);lg.addColorStop(1,LC[1]);g.fillStyle=lg;g.fillRect(0,cam.y,W,VH);
+    const LC=LIGHT[B.biome]||LIGHT.pradera,lg=g.createLinearGradient(cam.x,cam.y,cam.x+VWz,cam.y+VHz);lg.addColorStop(0,LC[0]);lg.addColorStop(1,LC[1]);g.fillStyle=lg;g.fillRect(cam.x,cam.y,VWz,VHz);
     // rejilla suave
     g.fillStyle='rgba(0,0,0,.09)';for(let x=1;x<COLS;x++)g.fillRect(x*T-.5,0,.5,ROWS*T);for(let y=1;y<ROWS;y++)g.fillRect(0,y*T-.5,W,.5);
     const pulse=.6+.25*Math.sin(now/220);
@@ -2565,7 +2604,7 @@ function render(now){
       if(B.pending&&a&&a.area){const[x,y]=B.pending;for(const[cx,cy]of areaCells(a.area,x,y))hl(cx,cy,'rgba(255,122,42,.5)','#ffd8b0')}
     }
     // unidades: respiran, saltan al andar y giran el arma al atacar
-    const us=B.units.filter(u=>!u.dead||u.alpha>0).sort((a,b)=>a.py-b.py);
+    const us=B.units.filter(u=>!u.dead||u.alpha>0).sort((a,b)=>a.py-b.py),SR=KZ>=5?4:2;
     for(const u of us){
       const x=u.px+u.ox,y=u.py+u.oy,f=faceOf(u),still=u.team==='p'&&u.acted&&B.phase==='player',t=now/1000+u.id*1.7;
       const hop=u.walk?Math.abs(Math.sin(u.step*PI))*1.9:0,bounce=(B.sel===u&&!u.walk&&B.phase==='player')?Math.abs(Math.sin(t*5.5))*1.1:0,lift=hop+bounce;
@@ -2579,8 +2618,8 @@ function render(now){
       if(u.dead)g.scale(1,.3+.7*u.alpha);
       g.scale(f*(1-br*.6),1+br);
       g.imageSmoothingEnabled=false;
-      if((u.arm||u.wr)&&!L.beast&&!L.mach&&variant!=='white')g.drawImage(pxPose(L,u.arm,u.wr),-12-PXPAD,-22.4-OFF-PXPAD,24+2*PXPAD,24+OFF+2*PXPAD);
-      else g.drawImage(sprite(sprKey(u),variant),-12,-22.4-OFF,24,24+OFF);
+      if((u.arm||u.wr)&&!L.beast&&!L.mach&&variant!=='white')g.drawImage(pxPose(L,u.arm,u.wr,SR),-12-PXPAD,-22.4-OFF-PXPAD,24+2*PXPAD,24+OFF+2*PXPAD);
+      else g.drawImage(sprite(sprKey(u),variant,SR),-12,-22.4-OFF,24,24+OFF);
       g.imageSmoothingEnabled=true;
       g.restore();
       if(u.boss){const cy=y-lift;g.beginPath();g.moveTo(x+9.6,cy-1.4);g.lineTo(x+9.6,cy-4);g.lineTo(x+10.8,cy-2.6);g.lineTo(x+12,cy-4.6);g.lineTo(x+13.2,cy-2.6);g.lineTo(x+14.4,cy-4);g.lineTo(x+14.4,cy-1.4);g.closePath();paint(g,GOLD,.4)}
@@ -2604,11 +2643,17 @@ function render(now){
     ambDraw(g,B.amb,B.biome,dt,W,VH,1.5,now);
     const vg=g.createRadialGradient(W/2,VH/2,Math.min(W,VH)*.42,W/2,VH/2,Math.max(W,VH)*.72);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,20,.34)');g.fillStyle=vg;g.fillRect(0,0,W,VH);
     // barra de desplazamiento con las tropas y avisos de enemigos fuera de vista
+    if(camMaxX()>0){const tot=COLS*T,by=VH-2.6,tw=W-8;
+      g.fillStyle='rgba(8,10,22,.5)';g.beginPath();g.roundRect(4,by-1.3,tw,2.6,1.3);g.fill();
+      g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.roundRect(4+tw*cam.x/tot,by-1.3,tw*VWz/tot,2.6,1.3);g.fill();
+      const lf=enemies().filter(e=>e.px+12<cam.x).length,rt=enemies().filter(e=>e.px+12>cam.x+VWz).length,pu=.6+.4*Math.sin(now/260);
+      const side=(cx,d)=>{g.fillStyle=`rgba(255,122,106,${pu})`;g.beginPath();g.moveTo(cx+d*3,VH/2);g.lineTo(cx-d*1.5,VH/2-4.5);g.lineTo(cx-d*1.5,VH/2+4.5);g.closePath();g.fill()};
+      if(lf)side(4,-1);if(rt)side(W-7,1)}
     if(camMax()>0){const tot=ROWS*T,bx=W-2.6,th=VH-8;
       g.fillStyle='rgba(8,10,22,.5)';g.beginPath();g.roundRect(bx-1.3,4,2.6,th,1.3);g.fill();
-      g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.roundRect(bx-1.3,4+th*cam.y/tot,2.6,th*VH/tot,1.3);g.fill();
+      g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.roundRect(bx-1.3,4+th*cam.y/tot,2.6,th*VHz/tot,1.3);g.fill();
       for(const u of B.units)if(!u.dead&&!u.summon){g.fillStyle=u.team==='p'?'#6ab8ff':'#ff6a5a';g.beginPath();g.arc(bx,4+th*(u.py+12)/tot,.95,0,2*PI);g.fill()}
-      const up=enemies().filter(e=>e.py+12<cam.y).length,dn=enemies().filter(e=>e.py+12>cam.y+VH).length,pu=.6+.4*Math.sin(now/260);
+      const up=enemies().filter(e=>e.py+12<cam.y).length,dn=enemies().filter(e=>e.py+12>cam.y+VHz).length,pu=.6+.4*Math.sin(now/260);
       const chev=(cy,d,n)=>{g.save();g.translate(W/2,cy);g.fillStyle='rgba(12,8,16,.78)';g.beginPath();g.roundRect(-22,-5.5,44,11,5.5);g.fill();g.lineWidth=.6;g.strokeStyle=`rgba(255,110,90,${pu})`;g.stroke();
         g.fillStyle='#ff7a6a';g.beginPath();g.moveTo(-17,d*2);g.lineTo(-13.5,-d*2);g.lineTo(-10,d*2);g.closePath();g.fill();g.font='800 6px Nunito, system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffe2dc';g.fillText(n+' enemigo'+(n>1?'s':''),3.5,.4);g.restore()};
       if(up)chev(9,1,up);if(dn)chev(VH-9,-1,dn)}
