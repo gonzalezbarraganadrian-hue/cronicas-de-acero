@@ -121,6 +121,8 @@ canvas.px,canvas.por{image-rendering:pixelated;image-rendering:crisp-edges}
 .rlegend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);margin-bottom:8px}
 .rlegend i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;margin-right:4px;font-style:normal;font-weight:900;font-size:11px;border:1px solid #3a2410}
 .rinfo{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px}
+.relbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.relbar:empty{display:none}.relbar button{font-size:18px;line-height:1;padding:5px 7px;border-radius:9px;background:#1a1422;border:1px solid var(--gold-dk);color:inherit;cursor:pointer}.relbar .lbl{font-size:12px;color:var(--gold);font-family:var(--f-display)}
+.ach{opacity:.55}.ach.ok{opacity:1}
 @media (prefers-reduced-motion:reduce){.rnode.av{animation:none}}
 .path{display:flex;gap:10px;align-items:center;padding:10px;text-align:left;font:inherit;color:inherit;background:var(--panel2);border:3px solid var(--line);cursor:pointer;box-shadow:0 3px 0 #000}
 .path:active{transform:translateY(2px)}
@@ -362,6 +364,7 @@ h3{color:#d2bd92}
 
   <section class="screen" id="s-shop" hidden>
     <div class="topline"><h2 id="shopTitle" class="grow">La Taberna</h2><span class="purse" id="shopGold"></span><button class="btn alt mbtn" id="bMenuS" aria-label="Menú">☰</button></div>
+    <div class="relbar" id="relBarS"></div>
     <div>
       <h3>Tu compañía <span id="sqCount"></span></h3>
       <div class="squad box" id="squad"></div>
@@ -377,6 +380,7 @@ h3{color:#d2bd92}
 
   <section class="screen" id="s-map" hidden>
     <div class="topline"><h2 id="mapTitle" class="grow">Mapa</h2><span class="purse" id="mapGold"></span><button class="btn alt mbtn" id="bMenuM" aria-label="Menú">☰</button></div>
+    <div class="relbar" id="relBarM"></div>
     <div id="mapBox"></div>
     <div class="shelf" style="position:sticky;bottom:-12px;padding-block:10px;display:grid;gap:8px">
       <div class="box rinfo" id="mapInfo"></div>
@@ -401,7 +405,7 @@ h3{color:#d2bd92}
   <div class="modal" id="guide" hidden>
     <div class="sheet box">
       <div class="row"><h2 class="grow">Guía</h2><button class="btn alt" id="gClose">Cerrar</button></div>
-      <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="terrenos">Terrenos</button><button class="tab" role="tab" data-tab="enemigos">Enemigos</button><button class="tab" role="tab" data-tab="heroes">Héroes</button><button class="tab" role="tab" data-tab="equipo">Equipo</button></div>
+      <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="terrenos">Terrenos</button><button class="tab" role="tab" data-tab="enemigos">Enemigos</button><button class="tab" role="tab" data-tab="heroes">Héroes</button><button class="tab" role="tab" data-tab="equipo">Equipo</button><button class="tab" role="tab" data-tab="reliquias">Reliquias</button><button class="tab" role="tab" data-tab="logros">Logros</button></div>
       <p class="note" id="gNote"></p>
       <div id="gList" class="glist"></div>
     </div>
@@ -589,6 +593,49 @@ const isOpen=k=>!CLASSES[k].secret||!!UNL[k]||!!TUNL[k];
 const STATS=(()=>{try{return JSON.parse(localStorage.getItem('cda_stats')||'{}')||{}}catch(e){return{}}})();
 function statAdd(k,n=1){if(run&&run.test)return;STATS[k]=(STATS[k]||0)+n;try{localStorage.setItem('cda_stats',JSON.stringify(STATS))}catch(e){}if(k==='kills'&&STATS.kills>=150)unlock('ingeniero')}
 const unlockTxt=c=>c.unlock+(c.goal?' '+c.goal():'');
+// ================= reliquias (duran toda la partida) =================
+const RELICS={
+  piedra:{ic:'🪨',n:'Piedra de afilar del abuelo',d:'+1 DEF a todos tus héroes.'},
+  pluma:{ic:'🪶',n:'Pluma de grifo',d:'+5% de evasión para tus héroes.'},
+  vendas:{ic:'🩹',n:'Vendas de lino bendito',d:'Tras cada victoria, tus héroes recuperan un 12% de vida.'},
+  caliz:{ic:'🏆',n:'Cáliz de los peregrinos',d:'Los fortines y santuarios curan el doble.'},
+  cuerno:{ic:'📯',n:'Cuerno de carga',d:'+1 MOV a tus héroes en el primer turno de cada combate.'},
+  estandarte:{ic:'🚩',n:'Estandarte capturado',d:'+1 ATQ a todos tus héroes.',lock:'jefe1'},
+  ojo:{ic:'👁',n:'Ojo del cazador',d:'El primer golpe de tu compañía en cada combate es siempre crítico.',lock:'cien'},
+  brujula:{ic:'🧭',n:'Brújula del saqueador',d:'Ves las trampas de las ruinas y nunca te hacen daño.',lock:'ruinas5'},
+  bolsa:{ic:'💰',n:'Bolsa sin fondo',d:'+20% de oro en cada victoria.',lock:'cofres10'},
+  salamandra:{ic:'🦎',n:'Escama de salamandra',d:'Tus héroes no sufren daño de lava ni de pantano.',lock:'furia'},
+  diente:{ic:'🦷',n:'Diente de dragón',d:'+10% de crítico para tus héroes.',lock:'impecable'},
+  totem:{ic:'🗿',n:'Tótem del último aliento',d:'El primer héroe que caería en cada combate aguanta con 1 PV.',lock:'todos'},
+  reloj:{ic:'⏳',n:'Reloj de arena roto',d:'Los enemigos empiezan cada combate con un 10% menos de vida.',lock:'sinfin'}};
+const hasRelic=k=>!!(run&&run.relics&&run.relics.includes(k));
+const relOpen=k=>!RELICS[k].lock||!!ACHD[RELICS[k].lock];
+const relTxt=k=>`${RELICS[k].ic} <b>${RELICS[k].n}</b>`;
+function gainRelic(k,quiet){if(!run)return null;run.relics=run.relics||[];
+  if(!k){const pool=Object.keys(RELICS).filter(r=>relOpen(r)&&!run.relics.includes(r));if(!pool.length)return null;k=pick(pool)}
+  if(run.relics.includes(k))return null;run.relics.push(k);sfx('unlock',{d:.5});toast('Reliquia: '+RELICS[k].ic+' '+RELICS[k].n);chron(`La compañía se hizo con ${RELICS[k].n.toLowerCase()}.`);checkAch();return k}
+// ================= logros (se guardan en el dispositivo) =================
+const ACHD=(()=>{try{return JSON.parse(localStorage.getItem('cda_ach')||'{}')||{}}catch(e){return{}}})();
+const ACH={
+  sangre:{ic:'⚔',n:'Primera sangre',d:'Gana tu primera batalla.',ok:()=>STATS.wins>=1,rew:{gold:50}},
+  jefe1:{ic:'☠',n:'Matarreyes',d:'Derrota a un jefe.',ok:()=>STATS.bosses>=1,rew:{rel:'estandarte'}},
+  cien:{ic:'🗡',n:'Centenar',d:'Derrota a 100 enemigos (sumando todas las partidas).',ok:()=>STATS.kills>=100,rew:{rel:'ojo'}},
+  asedio:{ic:'🏯',n:'Rompemurallas',d:'Gana un asedio.',ok:()=>STATS.sieges>=1,rew:{gold:50}},
+  ruinas5:{ic:'🏰',n:'Explorador',d:'Limpia 5 ruinas.',ok:()=>STATS.ruins>=5,rew:{rel:'brujula'}},
+  cofres10:{ic:'🎁',n:'Cazatesoros',d:'Abre 10 cofres.',ok:()=>STATS.chests>=10,rew:{rel:'bolsa'}},
+  furia:{ic:'🔥',n:'Más allá de la furia',d:'Derrota a un jefe después de que monte en cólera.',ok:()=>STATS.furias>=1,rew:{rel:'salamandra'}},
+  impecable:{ic:'🛡',n:'Sin bajas',d:'Derrota a un jefe sin perder a ningún héroe en la batalla.',ok:()=>STATS.clean>=1,rew:{rel:'diente'}},
+  todos:{ic:'👑',n:'Los cinco señores',d:'Derrota alguna vez a los cinco jefes de las regiones.',ok:()=>['jefe','reylagarto','reina','faraon','demonio'].every(k=>STATS['b_'+k]),rew:{rel:'totem'}},
+  reliq5:{ic:'💎',n:'Coleccionista',d:'Reúne 5 reliquias en una misma partida.',ok:()=>run&&run.relics&&run.relics.length>=5,rew:{gold:50}},
+  campana:{ic:'📜',n:'Fin de la crónica',d:'Completa la campaña.',ok:()=>STATS.won>=1,rew:{legado:1}},
+  dificil:{ic:'🔥',n:'A sangre y fuego',d:'Completa la campaña en Difícil o Pesadilla.',ok:()=>STATS.wonHard>=1,rew:{gold:100}},
+  sinfin:{ic:'♾',n:'Tierras salvajes',d:'Llega a la etapa 60 en el modo sin fin.',ok:()=>Object.values(bestEndless()).some(v=>v>=60)||(!!run&&isEndless()&&run.stage>=60),rew:{rel:'reloj'}},
+  diaria:{ic:'📅',n:'Rutina de mercenario',d:'Completa 3 desafíos diarios (llegando a la etapa 10).',ok:()=>STATS.dailies>=3,rew:{gold:50}}};
+const rewTxt=r=>r.rel?`Desbloquea la reliquia ${RELICS[r.rel].ic} ${RELICS[r.rel].n}`:r.gold?`+${r.gold} oro al empezar cada partida`:'Empiezas cada partida con una reliquia al azar';
+function checkAch(){if(run&&run.test)return;let n=0;for(const k in ACH){if(ACHD[k])continue;let ok=false;try{ok=ACH[k].ok()}catch(e){}if(!ok)continue;ACHD[k]=Date.now();n++;
+    setTimeout(()=>{toast('🏆 Logro: '+ACH[k].n);sfx('unlock',{d:.6})},n*1900)}
+  if(n)try{localStorage.setItem('cda_ach',JSON.stringify(ACHD))}catch(e){}}
+const achGold=()=>Object.keys(ACHD).reduce((a,k)=>a+((ACH[k]&&ACH[k].rew.gold)||0),0);
 function unlock(k){if(UNL[k]||TUNL[k])return;sfx('unlock',{d:.6});if(run&&run.test){TUNL[k]=1;(run.newUnl||(run.newUnl=[])).push(k);return}UNL[k]=1;try{localStorage.setItem('cda_unlocks',JSON.stringify(UNL))}catch(e){}if(run)(run.newUnl||(run.newUnl=[])).push(k)}
 function checkBard(){if(UNL.bardo||!run||run.squad.length<6)return false;if(new Set(run.squad.map(u=>u.kind)).size<6)return false;unlock('bardo');return true}
 function unlockMsg(){const l=(run&&run.newUnl)||[];if(run)run.newUnl=[];return l.map(k=>`<span style="color:#9fe0ff">🔓 ¡Héroe secreto desbloqueado: <b>${CLASSES[k].name}</b>! Ya puedes contratarlo.</span>`).join('')}
@@ -1786,7 +1833,8 @@ function openHall(){const h=readHall(),L=$('#hallList');L.innerHTML='';
   $('#hallModal').hidden=false;if(typeof sfx==='function')sfx('page')}
 let NEW_SLOT=1,NEW_MODE=(()=>{try{return localStorage.getItem('cda_mode')||'campaign'}catch(e){return'campaign'}})();
 const isEndless=()=>!!run&&run.mode==='endless';
-function newRun(diff='normal'){run={company:pick(COMPANIES),log:[],diff,mode:NEW_MODE,slot:NEW_SLOT,gold:DIFF[diff].gold,stage:0,squad:[],fallen:[],kills:0,earned:0,offers:[],first:true,battles:0,items:{}}}
+function newRun(diff='normal'){run={company:pick(COMPANIES),log:[],diff,mode:NEW_MODE,slot:NEW_SLOT,relics:[],gold:DIFF[diff].gold+achGold(),stage:0,squad:[],fallen:[],kills:0,earned:0,offers:[],first:true,battles:0,items:{}};
+  if(ACHD.campana){const pool=Object.keys(RELICS).filter(relOpen);if(pool.length)run.relics.push(pick(pool))}}
 // ================= objetos (mochila) =================
 // Pensado para crecer: cada objeto tiene un tipo (consumible ahora; equipo en el futuro).
 const ITEMS={
@@ -2008,7 +2056,10 @@ function drawParade(t){
 }
 
 // --- taberna y campamento ---
-function renderShop(mode){
+function renderRelics(){for(const id of['#relBarM','#relBarS']){const el=$(id);if(!el)continue;const rs=(run&&run.relics)||[];
+  el.innerHTML=rs.length?'<span class="lbl">Reliquias</span>'+rs.map(k=>`<button title="${RELICS[k].n}: ${RELICS[k].d}" data-rel="${k}">${RELICS[k].ic}</button>`).join(''):'';
+  for(const b of el.querySelectorAll('[data-rel]'))b.onclick=()=>{const k=b.dataset.rel;toast(RELICS[k].n+': '+RELICS[k].d)}}}
+function renderShop(mode){renderRelics();
   const start=mode==='start',camp=!start,tav=mode==='tavern'||start,care=mode==='tavern',shop=mode==='merchant';run.screen=mode;run.onMap=false;
   note(care?'Cura, evoluciona y contrata. Luego vuelve al mapa.':shop?'Compra pociones y equipo para la compañía.':start?'Toca una carta para contratar.':'Cura y evoluciona en las tabernas 🍺 del mapa.');
   $('#shopTitle').textContent=start?'La Taberna · '+DF().n:(care?'Taberna':shop?'Mercader':'Campamento')+' · Etapa '+run.stage;
@@ -2172,7 +2223,7 @@ function genRegion1(){
   return{start,R:NR,nodes,rows,pos:null,sel:null,trail:[]};
 }
 function openMap(){const fresh=!run.map||run.map.pos==='boss';if(fresh){run.map=genRegion();chron(`La compañía se adentró en ${regionIdx(run.map.start)>=REGIONS.length?'las Tierras salvajes':{pradera:'las Praderas',cienaga:'las Ciénagas',tundra:'la Tundra helada',desierto:'el Desierto',volcan:'el Volcán'}[biomeOf(run.map.start)]}.`,run.map.start)}run.onMap=true;show('s-map');renderMap(true);saveGame();if(fresh)storyRegion(regionIdx(run.map.start))}
-function renderMap(scroll){
+function renderMap(scroll){renderRelics();
   const M=run.map,box=$('#mapBox');
   const avail=M.pos===null?M.rows[0]:M.nodes[M.pos].next;
   $('#mapTitle').textContent=biomeName(M.start);$('#mapBack').textContent=run.screen==='start'||run.screen==='tavern'?'Volver a la taberna':run.screen==='merchant'?'Volver al mercader':'Volver al campamento';$('#mapGold').textContent=run.gold+' oro';
@@ -2234,8 +2285,8 @@ function travel(n){sfx('travel');
     case'normal':case'elite':case'boss':case'ruins':startBattle(n.type);break;
     case'tavern':sfx('mug');rollOffers();camp('Taberna','Un fuego cálido, camas limpias y mercenarios buscando trabajo. Aquí puedes curar, evolucionar y contratar.','tavern');break;
     case'merchant':sfx('shopbell');stockMerchant();camp('Mercader','Un mercader ha montado su puesto junto al camino. «¡Pociones frescas y buen acero, valientes!»','merchant');break;
-    case'rest':{sfx('heal');const f=DF().rest;run.squad.forEach(u=>u.hp=Math.min(u.mhp,u.hp+Math.ceil(u.mhp*f)));camp('Santuario',`La compañía descansa y recupera un ${Math.round(f*100)}% de vida.`)};break;
-    case'treasure':{sfx('coins');const g=60+15*run.stage;run.gold+=g;run.earned+=g;const it=Math.random()<.45?rollGear(gearTier(run.stage)):null;if(it)arsenal().push(it);camp('Tesoro',`Encontráis un cofre olvidado: <b class="gold">+${g} oro</b>${it?` y ${gName(it)} (al arsenal)`:''}.`);break}
+    case'rest':{sfx('heal');const f=Math.min(1,DF().rest*(hasRelic('caliz')?2:1));run.squad.forEach(u=>u.hp=Math.min(u.mhp,u.hp+Math.ceil(u.mhp*f)));camp('Santuario',`La compañía descansa y recupera un ${Math.round(f*100)}% de vida.`)};break;
+    case'treasure':{sfx('coins');const g=60+15*run.stage;run.gold+=g;run.earned+=g;const it=Math.random()<.45?rollGear(gearTier(run.stage)):null;if(it)arsenal().push(it);const rl=Math.random()<.35?gainRelic():null;camp('Tesoro',`Encontráis un cofre olvidado: <b class="gold">+${g} oro</b>${it?` y ${gName(it)} (al arsenal)`:''}${rl?`. Dentro, envuelto en tela, hay una reliquia: ${relTxt(rl)} — ${RELICS[rl].d}`:''}.`);break}
     case'mystery':mystery(camp);break;
   }
 }
@@ -2281,6 +2332,17 @@ function mystery(camp){
     {ic:'🕯️',t:'Santuario olvidado',d:'Unas ruinas cubiertas de musgo guardan una estatua con ofrendas de oro a sus pies.',o:[
       {l:'Rezar',sub:'Recupera vida',f:()=>{heal(.35);return grn('Una paz cálida os envuelve: todos recuperan un 35% de vida.')}},
       {l:'Llevarse las ofrendas',sub:'Oro · ¿maldición?',f:()=>{const g=gain(70+15*s);if(chance(.5)){hurt(.2);return `Cogéis ${g}… y ${red('una maldición os debilita: −20% PV a todos')}.`}return `Cogéis ${g} y no pasa nada. ¿Nada?`}}]},
+    {ic:'🗿',t:'El ermitaño del relicario',d:'En una cueva, un ermitaño custodia un arcón de objetos antiguos. «Todo tiene un precio… o un dueño».',o:[
+      {l:'Comprar una reliquia',sub:`${c2*2} oro · una reliquia al azar`,c:c2*2,f:()=>{const r=gainRelic();if(!r)return 'El arcón está vacío: ya tenéis todo lo que guarda. El ermitaño se ríe y no os cobra.';pay(c2*2);return `El ermitaño os entrega ${relTxt(r)}. ${grn(RELICS[r].d)}`}},
+      {l:'Robarla mientras duerme',sub:'50% reliquia · 50% os persigue su guardia',f:()=>{if(chance(.5)){const r=gainRelic();return r?`Salís de puntillas con ${relTxt(r)}. ${grn(RELICS[r].d)}`:'El arcón está vacío. Qué decepción.'}return {battle:true}}},
+      {l:'Dejarle en paz',f:()=>'El ermitaño vuelve a su oración.'}]},
+    {ic:'🌑',t:'Pacto en la encrucijada',d:'Un desconocido sin rostro os espera donde se cruzan los caminos. «Os daré poder. Solo pido un poco de vuestra vida… para siempre».',o:[
+      {l:'Aceptar el pacto',sub:'Una reliquia · −3 PV máx. a todos',f:()=>{const r=gainRelic();if(!r)return 'El desconocido os mira y se desvanece: no tiene nada que ofreceros.';sq.forEach(u=>{u.mhp=Math.max(8,u.mhp-3);u.hp=Math.min(u.hp,u.mhp)});return `Sentís un frío que no se irá nunca: ${red('−3 PV máx. a todos')}. A cambio, ${relTxt(r)}. ${grn(RELICS[r].d)}`}},
+      {l:'Rechazarlo',f:()=>'Cuando os dais la vuelta, ya no hay nadie en la encrucijada.'}]},
+    {ic:'⛓',t:'La caravana de prisioneros',d:'Unos tratantes llevan encadenado a un mercenario. Él os mira: «Sacadme de aquí y os serviré».',o:[
+      {l:'Pagar su rescate',sub:`${c2} oro · ${sq.length<6?'se une a la compañía':'compañía llena: os da una reliquia'}`,c:c2,f:()=>{pay(c2);if(sq.length<6){const ks=Object.keys(CLASSES).filter(isOpen);const u=makeUnit(pick(ks),'p',Math.max(1,Math.round(s*.55)));sq.push(u);return `${grn(u.name+' ('+u.cls.toLowerCase()+') se une a la compañía')}.`}const r=gainRelic();return r?`Agradecido, os da lo único que esconde: ${relTxt(r)}.`:`Agradecido, os desea suerte y se marcha.`}},
+      {l:'Liberarlo a la fuerza',sub:'Combate · +50% de oro si ganáis',f:()=>({battle:true})},
+      {l:'No meterse',f:()=>'La caravana se aleja entre el polvo.'}]},
     {ic:'🐺',t:'Cachorro perdido',d:`Un cachorro gimotea atrapado en un cepo. ${h2.name} se agacha a mirarlo.`,o:[
       {l:'Liberarlo',sub:'¿Quién sabe?',f:()=>{if(chance(.7)){h2.eva+=5;return `El cachorro lame la mano de ${h2.name} y os sigue un rato. ${grn('+5 esquiva permanente a '+h2.name)}.`}h2.hp=Math.max(1,h2.hp-Math.ceil(h2.mhp*.2));return `¡Su madre aparece furiosa! ${red(h2.name+' pierde un 20% de vida')} antes de huir.`}},
       {l:'Dejarlo',f:()=>'Seguís adelante con mal sabor de boca.'}]},
@@ -2433,6 +2495,7 @@ function startBattle(kind){
   list.forEach((k,i)=>{const sp=eSpots[i];if(!sp)return;const u=makeUnit(k,'e',lvl);u.atk+=DF().atk;if(isEndless()&&wild){const w=regionIdx(s)-REGIONS.length+1;u.atk+=w;u.def+=w>>1;u.mhp=u.hp=Math.round(u.mhp*(1+.08*w))}u.x=sp[0];u.y=sp[1];u.px=u.x*T;u.py=u.y*T;B.units.push(u)});
   if(th==='asedio')for(let x=0;x<COLS;x++)if(m[5][x]==='p'&&!unitAt(x,5)){const hp=16+s*2;B.units.push({id:uid++,kind:'porton',team:'e',cls:'Portón',name:'Portón',obj:true,lvl,xp:0,mhp:hp,hp,atk:0,def:1+Math.floor(s/10),mov:0,rng:[0,0],eva:-40,crit:0,
     magic:false,heals:false,boss:false,abil:null,abil2:null,cd:0,cd2:0,tier:0,pas:[],x,y:5,px:x*T,py:5*T,ox:0,oy:0,alpha:1,flash:0,acted:true,shield:0,rooted:0,dead:false,face:1})}
+  if(hasRelic('reloj'))for(const e of B.units)if(e.team==='e'&&!e.obj)e.hp=Math.max(1,Math.round(e.hp*.9));
   if(th==='mazmorra'){B.traps=[];const cand=[];for(let y=5;y<ROWS-3;y++)for(let x=0;x<COLS;x++)if(m[y][x]==='o'&&!unitAt(x,y))cand.push(key(x,y));cand.sort(()=>Math.random()-.5);B.traps=cand.slice(0,R(3,5));B.sprung=[]}
   show('s-battle');updateHud();
   playerPhase(true);
@@ -2447,7 +2510,7 @@ const zocAt=(u,x,y)=>B.units.some(o=>!o.dead&&o.team!==u.team&&has(o,'zoc')&&Mat
 function reach(u,mo){
   const res=new Map();const s=key(u.x,u.y);res.set(s,{c:0,prev:-1});
   if(u.rooted)return res;
-  const mv=mo??(u.mov+(terrAt(u.x,u.y).movB||0));
+  const mv=mo??(u.mov+(terrAt(u.x,u.y).movB||0)+(u.team==='p'&&B.turn===1&&hasRelic('cuerno')?1:0));
   const q=[s];
   while(q.length){q.sort((a,b)=>res.get(a).c-res.get(b).c);const k=q.shift();const c=res.get(k).c;const x=k%COLS,y=k/COLS|0;
     for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const t=terrAt(nx,ny);if(t.cost>=99)continue;const o=unitAt(nx,ny);if(o&&o.team!==u.team)continue;
@@ -2457,17 +2520,17 @@ function reach(u,mo){
 }
 const canEnd=(u,k)=>{const o=unitAt(k%COLS,k/COLS|0);return !o||o===u};
 function tilesInRange(x,y,r){const out=[];for(let ty=0;ty<ROWS;ty++)for(let tx=0;tx<COLS;tx++){const d=Math.abs(tx-x)+Math.abs(ty-y);if(d>=r[0]&&d<=r[1])out.push([tx,ty])}return out}
-function atkOf(a){let v=a.atk+(a.potA||0);if(has(a,'rabia')&&a.hp<a.mhp/2)v+=3;if(a.bear)v+=4;
+function atkOf(a){let v=a.atk+(a.potA||0);if(a.team==='p'&&!a.summon&&hasRelic('estandarte'))v+=1;if(has(a,'rabia')&&a.hp<a.mhp/2)v+=3;if(a.bear)v+=4;
   if(B&&B.units.some(o=>o!==a&&!o.dead&&o.team===a.team&&has(o,'mando')&&man(o,a)<=2))v+=2;return v}
 function defBonus(d,x,y){let v=0;if(!B)return 0;const near=B.units.filter(o=>o!==d&&!o.dead&&o.team===d.team&&Math.abs(o.x-x)+Math.abs(o.y-y)===1);
-  if(near.some(o=>has(o,'aura')))v+=2;if(has(d,'falange'))v+=Math.min(3,near.length);if(has(d,'resistencia')&&d.hp<d.mhp/2)v+=4;if(d.bear)v+=3;if(d.potD)v+=d.potD;return v}
+  if(near.some(o=>has(o,'aura')))v+=2;if(has(d,'falange'))v+=Math.min(3,near.length);if(has(d,'resistencia')&&d.hp<d.mhp/2)v+=4;if(d.bear)v+=3;if(d.potD)v+=d.potD;if(d.team==='p'&&!d.summon&&hasRelic('piedra'))v+=1;return v}
 function forecast(a,d,o={},dx=d.x,dy=d.y){
   const tt=terrAt(dx,dy);
   let def=d.def+tt.def+(d.shield||0)+defBonus(d,dx,dy);
   const magic=o.magic??a.magic;if(magic)def=Math.floor(def/2);if(o.ignoreDef)def=0;
   const dmg=Math.max(1,Math.round(atkOf(a)*(o.mult||1))-def);
-  const hit=o.sure?100:clamp(92+(terrAt(a.x,a.y).hit||0)-d.eva-tt.avo-coverAt(dx,dy),10,100);
-  const crit=clamp(a.crit+(o.critBonus||0),0,100);
+  const hit=o.sure?100:clamp(92+(terrAt(a.x,a.y).hit||0)-d.eva-tt.avo-coverAt(dx,dy)-(d.team==='p'&&!d.summon&&hasRelic('pluma')?5:0),10,100);
+  const crit=clamp(a.crit+(o.critBonus||0)+(a.team==='p'&&!a.summon&&hasRelic('diente')?10:0),0,100);
   return{dmg,hit,crit};
 }
 // línea de visión: en interiores y asedios, muros y columnas tapan los ataques a distancia.
@@ -2496,7 +2559,7 @@ async function moveAlong(u,res,k){
   u.x=k%COLS;u.y=k/COLS|0;u.px=u.x*T;u.py=u.y*T;
   if(u.team==='p'&&!u.summon&&B){if(B.m[u.y][u.x]==='j')await openChest(u);if(B.traps&&B.traps.includes(k)&&!B.sprung.includes(k))await springTrap(u,k)}
 }
-async function openChest(u){B.m[u.y][u.x]='o';B.map=null;sfx('event');burst(u.x,u.y,'#ffd23a',16);const r=Math.random();let txt;
+async function openChest(u){statAdd('chests');checkAch();B.m[u.y][u.x]='o';B.map=null;sfx('event');burst(u.x,u.y,'#ffd23a',16);const r=Math.random();let txt;
   if(r<.12&&typeof gainRelic==='function'&&gainRelic(null,true)){txt='¡Reliquia!'}
   else if(r<.3){const g=rollGear(Math.min(3,gearTier(B.stage)+(Math.random()<.2?1:0)));arsenal().push(g);txt=GEAR[g].ic+' '+GEAR[g].n;toast('Cofre: '+GEAR[g].n+' (al arsenal)')}
   else if(r<.55){const pk=Math.random()<.7?'pocion':'granpocion',n=addPot(pk,1);txt=n?'+1 '+(pk==='pocion'?'poción':'gran poción'):'+'+(40+B.stage*4)+' oro';if(!n)B.loot+=40+B.stage*4}
@@ -2510,7 +2573,7 @@ async function strike(a,d,o={}){
   const dx=Math.sign(d.x-a.x),dy=Math.sign(d.y-a.y);
   if(dx){a.face=dx;d.face=-dx}
   const ranged=man(a,d)>1,magic=!!(o.magic??a.magic);
-  const hit=Math.random()*100<f.hit,crit=hit&&Math.random()*100<f.crit,dmg=hit?(crit?f.dmg*2:f.dmg):0;
+  const hit=Math.random()*100<f.hit,ojo=hit&&a.team==='p'&&hasRelic('ojo')&&!B.ojo,crit=hit&&(ojo||Math.random()*100<f.crit),dmg=hit?(crit?f.dmg*2:f.dmg):0;if(ojo)B.ojo=true;
   const scene=sceneHas(a)&&sceneHas(d);
   const L=LK(a),posable=!L.beast&&!L.mach,sk=atkKind(a,ranged,magic);
   if(!scene){
@@ -2598,6 +2661,7 @@ async function build(u,x,y,cat){sfx('build');
   B.units.push(m);burst(x,y,'#d8b070',14);float(m,cat?'¡CATAPULTA!':'¡TORRETA!','#ffd8a0',7);gainXP(u,12);await tween(m,{alpha:1},300);await wait(200);
 }
 async function kill(d,by){
+  if(d.team==='p'&&!d.summon&&hasRelic('totem')&&!B.totem){B.totem=true;d.hp=1;burst(d.x,d.y,'#e3b341',16);float(d,'🗿 ¡AGUANTA!','#ffe680',8);await wait(500);return}
   if(d.team==='p'&&has(d,'filacteria')&&!d.revived){d.revived=true;d.hp=Math.ceil(d.mhp/2);burst(d.x,d.y,'#40e0ff',18);float(d,'¡RENACE!','#9fe8ff',9);sfx('heal');await wait(500);return}
   if(d.team==='p'&&!d.summon)chron(by?`${heroTxt(d)} el ${d.cls.toLowerCase()} (Nv ${d.lvl}) cayó en combate. Su verdugo: ${by.name}.`:`${heroTxt(d)} el ${d.cls.toLowerCase()} (Nv ${d.lvl}) sucumbió al terreno.`);
   d.dead=true;sfx(d.team==='e'||d.summon?'die_e':'die_p');burst(d.x,d.y,d.team==='p'?'#4aa3ff':'#e0524a',14);
@@ -2643,10 +2707,10 @@ async function playerPhase(first){
 async function terrainTick(team){
   let any=false;
   for(const u of B.units.filter(u=>u.team===team&&!u.dead)){const t=terrAt(u.x,u.y);
-    if(t.heal&&u.hp<u.mhp){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*.2));u.hp+=h;float(u,'+'+h,'#6fd26f');burst(u.x,u.y,'#6fd26f',6);any=true}
+    if(t.heal&&u.hp<u.mhp){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*(u.team==='p'&&hasRelic('caliz')?.4:.2)));u.hp+=h;float(u,'+'+h,'#6fd26f');burst(u.x,u.y,'#6fd26f',6);any=true}
     if(gSp(u,'regen')&&u.hp<u.mhp){const h=Math.min(u.mhp-u.hp,Math.max(3,Math.ceil(u.mhp*.08)));u.hp+=h;float(u,'+'+h+' ✚','#9fe08f');any=true}
     if(u.regen&&u.hp<u.mhp){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*.1));u.hp+=h;float(u,'+'+h,'#c8e080');burst(u.x,u.y,'#c8e080',6);any=true}
-    if(t.dmg&&!has(u,'vuelo')&&!(u.amph&&B.m[u.y][u.x]==='s')&&!(u.ignis&&B.m[u.y][u.x]==='l')){const d=Math.max(1,Math.ceil(u.mhp*t.dmg));u.hp=Math.max(0,u.hp-d);u.flash=performance.now()+180;const hot=t.dmg>.2;float(u,(hot?'Quemadura ':'Veneno ')+d,hot?'#ff9a4a':'#c6e07a',7);burst(u.x,u.y,hot?'#ff7a2a':'#9ab84a',10);any=true}}
+    if(t.dmg&&!has(u,'vuelo')&&!(u.team==='p'&&hasRelic('salamandra'))&&!(u.amph&&B.m[u.y][u.x]==='s')&&!(u.ignis&&B.m[u.y][u.x]==='l')){const d=Math.max(1,Math.ceil(u.mhp*t.dmg));u.hp=Math.max(0,u.hp-d);u.flash=performance.now()+180;const hot=t.dmg>.2;float(u,(hot?'Quemadura ':'Veneno ')+d,hot?'#ff9a4a':'#c6e07a',7);burst(u.x,u.y,hot?'#ff7a2a':'#9ab84a',10);any=true}}
   if(any)await wait(650);
   for(const u of B.units.filter(u=>u.team===team&&!u.dead&&u.hp<=0))await kill(u,null);
 }
@@ -3620,14 +3684,14 @@ function pagesHTML(){const n=PAGE_ORDER.filter(k=>SAGA.pages[k]).length;
 // ---------- fin de combate ----------
 function victory(){
   const mult=B.kind==='elite'?1.6:B.kind==='boss'?2.2:B.kind==='ruins'?1.4:1;
-  const base=Math.round((130+11*B.stage)*mult*(run.bonus||1)*DF().loot);run.bonus=0;
+  const base=Math.round((130+11*B.stage)*mult*(run.bonus||1)*DF().loot*(hasRelic('bolsa')?1.2:1));run.bonus=0;
   const total=base+B.loot;
   run.gold+=total;run.earned+=total;run.battles++;
   if(B.kind==='elite'&&B.start<=3)unlock('espartano');
   if(B.kind==='boss'&&B.stage>=20)unlock('samurai');
   if(B.kind==='boss'&&['dificil','pesadilla'].includes(run.diff))unlock('valquiria');
   const heals=[];
-  const cH=DF().camp;for(const u of run.squad){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*cH));u.hp+=h;u.potA=u.potD=0}
+  const cH=DF().camp+(hasRelic('vendas')?.12:0);for(const u of run.squad){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*cH));u.hp+=h;u.potA=u.potD=0}
   let brewed=0;for(const u of run.squad)brewed+=has(u,'herbolario2')?2:has(u,'herbolario')?1:0;if(brewed)brewed=addPot('pocion',brewed);
   for(const u of run.squad){stat(u,'bt');if(u.hp<=Math.ceil(u.mhp*.15))stat(u,'cl')}
   if(B.kind==='boss'){const bn=(B.units.find(u=>u.boss)||{}).name||'el jefe';chron(`La compañía asaltó la fortaleza y derrotó a ${bn}${B.bossBy&&B.bossBy.team==='p'?`. ${heroTxt(B.bossBy)} asestó el golpe final`:''}.`)}
@@ -3638,12 +3702,18 @@ function victory(){
   else if(B.kind==='ruins')drop=rollGear(Math.min(3,gearTier(B.stage)+(Math.random()<.15?1:0)));
   else if(B.kind==='elite')drop=rollGear(Math.min(3,gearTier(B.stage)+(Math.random()<.25?1:0)));
   if(drop)arsenal().push(drop);
+  // estadísticas para los logros y reliquias del botín
+  statAdd('wins');if(B.th==='asedio')statAdd('sieges');if(B.kind==='ruins')statAdd('ruins');
+  if(B.kind==='boss'){const bu=B.units.find(u=>u.boss);statAdd('bosses');if(bu){statAdd('b_'+bu.kind);if(bu.ph2)statAdd('furias')}if(heroes().length>=B.start)statAdd('clean')}
+  const relic=B.kind==='boss'||(B.kind==='ruins'&&Math.random()<.3)||(B.kind==='elite'&&Math.random()<.12)?gainRelic():null;
+  checkAch();
   const bk=B.kind==='boss'?bossKeyOf():null,bBio=B.biome,bSt=B.stage;
   const epis=awardEpithets();
   const fallenNow=run.fallen.filter(f=>f._noted!==true);fallenNow.forEach(f=>f._noted=true);
   run.report=`<b class="gold">Victoria en la etapa ${B.stage}</b>
     <span>Botín: ${base} oro${B.loot?` + ${B.loot} de saqueo`:''} · Enemigos derrotados: ${B.kills} · Turnos: ${B.turn}</span>
-    <span class="note">${cH?'La compañía recupera un 20% de vida al acampar (Fácil). ':'Las heridas no se curan solas. '}Para curarse del todo o evolucionar, busca una taberna 🍺 en el mapa.</span>
+    <span class="note">${cH?`La compañía recupera un ${Math.round(cH*100)}% de vida al acampar. `:'Las heridas no se curan solas. '}Para curarse del todo o evolucionar, busca una taberna 🍺 en el mapa.</span>
+    ${relic?`<span class="gold">✦ Reliquia: ${relTxt(relic)} <span class="note">— ${RELICS[relic].d}</span></span>`:''}
     ${drop?`<span>🎁 Botín: <b>${gName(drop)}</b> <span class="note">(${gKind(drop).toLowerCase()}, al arsenal)</span></span>`:''}
     ${epis.map(t=>`<span class="gold">📜 ${t}</span>`).join('')}
     ${brewed?`<span style="color:#8fe08f">🧪 El alquimista destila ${brewed} ${brewed>1?'pociones':'poción'} para la mochila.</span>`:''}
@@ -3651,7 +3721,7 @@ function victory(){
     ${run.squad.some(u=>u.tier<2&&u.lvl>=EVO_LVL[u.tier])?'<span class="gold">¡Hay héroes listos para evolucionar en la próxima taberna!</span>':''}${unlockMsg()}`;
   B=null;show('s-shop');renderShop('camp');$('#s-shop').scrollTop=0;
   if(bk)(async()=>{await storyBossFall(bk,bBio,bSt);
-    if(bSt===REGIONS.length*REGION_LEN&&!run.ended&&!isEndless()){run.ended=true;run.won=true;saveGame();const v=await storyEnding();if(v==='close')closeChronicle();else if(STORY_ON())toast('La compañía sigue: más allá esperan las Tierras salvajes')}})();
+    if(bSt===REGIONS.length*REGION_LEN&&!run.ended&&!isEndless()){run.ended=true;run.won=true;statAdd('won');if(['dificil','pesadilla'].includes(run.diff))statAdd('wonHard');checkAch();saveGame();const v=await storyEnding();if(v==='close')closeChronicle();else if(STORY_ON())toast('La compañía sigue: más allá esperan las Tierras salvajes')}})();
 }
 // la compañía llegó al final y decide cerrar su crónica
 function closeChronicle(){
@@ -3664,7 +3734,7 @@ function closeChronicle(){
     <p class="note">Caídos por el camino: ${run.fallen.map(f=>f.name+' el '+f.cls.toLowerCase()+' (Nv '+f.lvl+')').join(', ')||'ninguno'}</p><p>${unlockMsg()}</p>`;
   B=null;show('s-over');clearSave()}
 function defeat(){
-  let byName=null,rec=false;if(isEndless()&&!run.test){const be=bestEndless();if(run.stage>(be[run.diff]||0)){rec=true;be[run.diff]=run.stage;try{localStorage.setItem('cda_best',JSON.stringify(be))}catch(e){}}}
+  let byName=null,rec=false;if(isEndless()&&!run.test){const be=bestEndless();if(run.stage>(be[run.diff]||0)){rec=true;be[run.diff]=run.stage;try{localStorage.setItem('cda_best',JSON.stringify(be))}catch(e){}}checkAch()}
   if(!isEndless()&&B&&B.kind==='boss'&&B.stage<=REGIONS.length*REGION_LEN){const k=bossKeyOf();if(k){SAGA.bl[k]=(SAGA.bl[k]||0)+1;SAGA.bk[k]=run.company;byName=k}}
   if(!isEndless()){SAGA.last={co:run.company,st:run.stage,reg:biomeOf(run.stage),by:byName,won:!!run.won,fallen:run.fallen.map(u=>u.name)};sagaSave()}
   $('#overTitle').textContent='Derrota';$('#overTitle').style.color='';
@@ -3725,6 +3795,8 @@ const FOE_INFO={
   demonio:'Jefe del Volcán: el enemigo más fuerte. Inmune a la lava; no luches junto a ella.',
 };
 const GNOTE={
+  reliquias:'Las <b>reliquias</b> duran toda la partida. Salen de jefes, ruinas, tesoros, cofres y algunos sucesos. Las que tienen 🔒 se desbloquean con logros.',
+  logros:'Los <b>logros</b> se guardan en este dispositivo y valen para todas las partidas. Cada uno da un premio permanente.',
   equipo:'Cada héroe solo puede llevar ciertos <b>tipos de armadura</b> (tela, cuero, malla o placas) y de <b>arma</b>. Los <b>abalorios</b> los lleva cualquiera. Rangos: <span class="r1">común</span>, <span class="r2">raro</span>, <span class="r3">épico</span> y <span class="r4">legendario</span> (solo de jefes).',
   terrenos:'El terreno donde está el <b>defensor</b> le da DEF y EVA. El terreno donde está el <b>atacante</b> puede darle acierto o alcance. MOV es lo que cuesta entrar en la casilla. Las casillas de <b>interior</b> (suelo, alfombra, estrado, puerta, columna, brasero y muro) aparecen en las guaridas de los jefes, las ruinas 🏰 y los asedios.',
   enemigos:'Cada región tiene sus propios enemigos y su jefe. Estadísticas a nivel 1: los enemigos <b>se hacen más fuertes</b> a medida que avanzas de etapa.',
@@ -3765,6 +3837,10 @@ function renderGuide(tab){
     row.querySelectorAll('canvas[data-por]').forEach(cv=>{drawPortrait(cv,cv.dataset.por,'p');if(locked)silhouette(cv)});
     if(locked)silhouette(row.querySelector('canvas.por'));
     L.appendChild(row)}
+  if(tab==='reliquias')for(const k in RELICS){const r=RELICS[k],op=relOpen(k),own=hasRelic(k);const ic=document.createElement('div');ic.className='gico';ic.textContent=op?r.ic:'🔒';
+    L.appendChild(guideRow(ic,`<div class="tn">${op?r.n:'???'}${own?' <span class="note" style="font-size:13px">· la llevas</span>':''}</div><p>${op?r.d:'Se desbloquea con el logro «'+ACH[r.lock].n+'»: '+ACH[r.lock].d}</p>`))}
+  if(tab==='logros'){const n=Object.keys(ACH).filter(k=>ACHD[k]).length;L.insertAdjacentHTML('beforeend',`<p class="note" style="margin:4px 2px 8px">Conseguidos: <b>${n}</b> de ${Object.keys(ACH).length}${achGold()?` · empiezas con +${achGold()} oro`:''}</p>`);
+    for(const k in ACH){const a=ACH[k],ok=!!ACHD[k];const ic=document.createElement('div');ic.className='gico';ic.textContent=ok?a.ic:'🔒';const row=guideRow(ic,`<div class="tn">${a.n}</div><p>${a.d}</p><p class="note">Premio: ${rewTxt(a.rew)}${ok?' ✓':''}</p>`);row.classList.add('ach');if(ok)row.classList.add('ok');L.appendChild(row)}}
   if(tab==='equipo'){const groups=[...Object.keys(GTYPE).filter(c=>!['tela','cuero','malla','placas'].includes(c)).map(c=>['arma',c]),...['tela','cuero','malla','placas'].map(c=>['armadura',c]),['amuleto',null]];
     for(const[sl,c]of groups){const ks=Object.keys(GEAR).filter(k=>GEAR[k].s===sl&&(c?GEAR[k].c===c:true)).sort((a,b)=>GEAR[a].t-GEAR[b].t);
       const hs=c?Object.keys(HEQ).filter(h=>(sl==='arma'?HEQ[h].w:HEQ[h].a).includes(c)):[],hl=hs.filter(isOpen).length,who=c?hs.filter(isOpen).map(h=>CLASSES[h].name).join(', ')+(hs.length>hl?`${hl?' · ':''}${hs.length-hl} secreto${hs.length-hl>1?'s':''}`:''):'cualquier héroe';
