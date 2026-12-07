@@ -7,7 +7,7 @@ wait=()=>Promise.resolve();
 tween=(o,p)=>{Object.assign(o,p);return Promise.resolve()};
 banner=anop;camTo=anop;projectile=anop;float=nop;burst=nop;sfx=nop;musGo=nop;musScreen=nop;musShop=nop;jingle=nop;toast=nop;
 renderPanel=nop;updateHud=nop;renderMap=nop;saveGame=()=>true;statAdd=nop;
-ANIM_ON=false;
+ANIM_ON=false;window.NO_STORY=1;story=async()=>{};
 const tick=()=>new Promise(r=>setTimeout(r,0));
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 
