@@ -2493,11 +2493,11 @@ function startBattle(kind){
   let count=Math.min(4+Math.floor(s*.22),11),lvl=1+Math.floor((s-1)*.6);
   {const D=DF();count=Math.max(3,count+D.cnt);lvl=Math.max(1,lvl+D.lvl)}
   if(kind==='elite'){count=Math.min(count+2,13);lvl+=2}
-  if(kind==='ruins'){count=Math.min(count+1,12);lvl+=1}
+  if(kind==='ruins'){count=Math.min(count+1,12);if(regionIdx(s)>0)lvl+=1}
   const eSpots=[];for(let y=0;y<5;y++)for(let x=0;x<COLS;x++)if(reachSet.has(key(x,y))&&!'wl'.includes(m[y][x]))eSpots.push([x,y]);
   eSpots.sort(()=>Math.random()-.5);eSpots.sort((a,b)=>a[1]-b[1]);
   const list=[];
-  if(kind==='boss'){list.push(bossK);count=Math.max(4,count-2)}
+  if(kind==='boss'){list.push(bossK);count=regionIdx(s)===0?Math.max(3,count-3):Math.max(4,count-2)}
   // el jefe espera en su trono
   if(kind==='boss'&&th){const ti=eSpots.findIndex(([x,y])=>y===1&&x===4);if(ti>0)eSpots.unshift(eSpots.splice(ti,1)[0])}
   while(list.length<count)list.push(pick(pool));
@@ -2692,13 +2692,13 @@ async function spawnFoes(list,spots,lvl){for(let i=0;i<list.length&&i<spots.leng
 function retile(cells,t){for(const[x,y]of cells){B.m[y][x]=t;burst(x,y,t==='h'?'#7ac8e8':t==='i'?'#e8f6ff':t==='l'?'#ff7a2a':'#ffffff',5)}B.map=null}
 const floorTiles=(f=()=>true)=>{const out=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if('okp'.includes(B.m[y][x])&&f(x,y))out.push([x,y]);return out};
 const PHASE2={
-  jefe:{t:'¡A MÍ LA GUARDIA!',q:'¿Creíais que estaba solo?',run:async u=>{u.atk+=3;float(u,'+3 ATQ','#ff9a4a',8);await spawnFoes(['bandido','bandido','arquero'],freeNear(u.x,u.y,3),u.lvl-2)}},
-  reylagarto:{t:'¡EL PANTANO SUBE!',q:'Mi templo vuelve al agua…',run:async u=>{const fl=floorTiles((x,y)=>y<ROWS-2).sort(()=>Math.random()-.5).slice(0,14);retile(fl,'h');sfx('acid');await wait(400);await spawnFoes(['lagarto','lagarto'],freeNear(u.x,u.y,2),u.lvl-2)}},
+  jefe:{t:'¡A MÍ LA GUARDIA!',q:'¿Creíais que estaba solo?',run:async u=>{u.atk+=2;float(u,'+2 ATQ','#ff9a4a',8);await spawnFoes(regionIdx(B.stage)===0?['arquero']:['bandido','arquero'],freeNear(u.x,u.y,2),u.lvl-3)}},
+  reylagarto:{t:'¡EL PANTANO SUBE!',q:'Mi templo vuelve al agua…',run:async u=>{const fl=floorTiles((x,y)=>y<ROWS-2).sort(()=>Math.random()-.5).slice(0,10);retile(fl,'h');sfx('acid');await wait(400);await spawnFoes(['lagarto'],freeNear(u.x,u.y,1),u.lvl-3)}},
   reina:{t:'¡INVIERNO ETERNO!',q:'Quedaos quietos para siempre.',run:async u=>{const ps=players();const fl=floorTiles((x,y)=>ps.some(p=>Math.abs(p.x-x)+Math.abs(p.y-y)<=1));retile(fl,'i');sfx('freeze',{d:.4});
-    for(const p of ps)if(man(p,u)<=4&&!p.rooted){p.rooted=1;float(p,'CONGELADO','#9fe0ff',7)}const h=Math.ceil(u.mhp*.15);u.hp=Math.min(u.mhp,u.hp+h);float(u,'+'+h,'#9fe0ff');await wait(500)}},
+    for(const p of ps)if(man(p,u)<=3&&!p.rooted){p.rooted=1;float(p,'CONGELADO','#9fe0ff',7)}const h=Math.ceil(u.mhp*.1);u.hp=Math.min(u.mhp,u.hp+h);float(u,'+'+h,'#9fe0ff');await wait(500)}},
   faraon:{t:'¡DESPERTAD, SIERVOS!',q:'Los sarcófagos se abren…',run:async u=>{const sp=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(B.m[y][x]==='c'){const f=freeNear(x,y,1,(a,b)=>!sp.some(([c,d])=>c===a&&d===b));if(f[0])sp.push(f[0])}
-    sp.sort(()=>Math.random()-.5);await spawnFoes(['momia','momia','momia'].slice(0,Math.max(2,Math.min(3,sp.length))),sp.length?sp:freeNear(u.x,u.y,2),u.lvl-2)}},
-  demonio:{t:'¡LA LAVA DESPIERTA!',q:'Todo arderá.',run:async u=>{B.lavaRise=1;u.atk+=2;float(u,'+2 ATQ','#ff9a4a',8);await lavaRise(5)}},
+    sp.sort(()=>Math.random()-.5);await spawnFoes(['momia','momia'],sp.length>=2?sp:freeNear(u.x,u.y,2),u.lvl-3)}},
+  demonio:{t:'¡LA LAVA DESPIERTA!',q:'Todo arderá.',run:async u=>{B.lavaRise=1;u.atk+=1;float(u,'+1 ATQ','#ff9a4a',8);await lavaRise(4)}},
 };
 async function lavaRise(n=3){const fl=floorTiles((x,y)=>y<ROWS-2&&DIRS.some(([dx,dy])=>inb(x+dx,y+dy)&&B.m[y+dy][x+dx]==='l')&&!(unitAt(x,y)&&unitAt(x,y).team==='p')).sort(()=>Math.random()-.5).slice(0,n);
   if(!fl.length)return;retile(fl,'l');sfx('explode');B.shake=performance.now()+250;await wait(450)}
@@ -2737,7 +2737,7 @@ async function endTurn(){
     B.sel=m;await wait(150);await attack(m,ts[0]);B.sel=null;if(await checkEnd())return}
   for(const u of players())u.rooted=Math.max(0,u.rooted-1);
   await banner('TURNO ENEMIGO','#e0524a');
-  await bossCheck();if(B.lavaRise)await lavaRise(2);
+  await bossCheck();if(B.lavaRise)await lavaRise(1);
   for(const e of enemies())e.shield=0;
   await terrainTick('e');if(await checkEnd())return;
   const list=enemies().sort((a,b)=>nearest(a)-nearest(b));

@@ -77,11 +77,11 @@ No todo se libra a campo abierto:
 
 | Jefe | Furia |
 |---|---|
-| Señor de la Guerra | +3 ATQ y llama a su guardia (dos bandidos y un arquero) |
-| Rey Lagarto | La sala se inunda (agua poco profunda) y aparecen dos hombres lagarto |
-| Reina del Hielo | El suelo junto a tus héroes se hiela, congela a los cercanos y se cura un 15% |
-| Faraón | De los sarcófagos salen momias |
-| Demonio | +2 ATQ y la lava crece por la forja cada turno |
+| Señor de la Guerra | +2 ATQ y llama a su guardia (un bandido y un arquero) |
+| Rey Lagarto | La sala se inunda (agua poco profunda) y aparece un hombre lagarto |
+| Reina del Hielo | El suelo junto a tus héroes se hiela, congela a los cercanos y se cura un 10% |
+| Faraón | De los sarcófagos salen dos momias |
+| Demonio | +1 ATQ y la lava crece por la forja cada turno |
 
 Casillas nuevas:
 

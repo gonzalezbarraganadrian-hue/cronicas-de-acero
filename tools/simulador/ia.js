@@ -82,7 +82,7 @@ async function playBattle(){
 const GW={vamp:6,regen:7,oro:3,xp:4};
 function gs(k,u){if(!k)return 0;const g=GEAR[k];return (g.atk||0)*(u&&u.heals?1.2:2.5)+(g.def||0)*2+(g.hp||0)*.6+(g.eva||0)*.25+(g.crit||0)*.25+(g.mov||0)*5+(g.sp?GW[g.sp]:0)}
 function equipBest(){let changed=true,n=0;while(changed&&n++<40){changed=false;
-  for(const k of [...new Set(arsenal())]){const s=GEAR[k].s;let bu=null,bd=0;for(const u of run.squad){const d=gs(k,u)-gs(gearOf(u)[s],u);if(d>bd){bd=d;bu=u}}
+  for(const k of [...new Set(arsenal())]){const s=GEAR[k].s;let bu=null,bd=0;for(const u of run.squad){if(!canWear(u,k))continue;const d=gs(k,u)-gs(gearOf(u)[s],u);if(d>bd){bd=d;bu=u}}
     if(bu){equip(bu,k);changed=true;break}}}}
 function spend(cat,c){run.gold-=c;S.spent[cat]=(S.spent[cat]||0)+c}
 function campAI(mode){
@@ -94,7 +94,7 @@ function campAI(mode){
       if(run.gold<c+150)break;spend('recruit',c);o.taken=true;const u=makeUnit(o.kind,'p',o.lvl);run.squad.push(u);S.hired.push(o.kind)}
   }
   if(mode==='merchant'){
-    for(const k of[...(run.stock||[])]){const c=gearPrice(k),s=GEAR[k].s;const up=Math.max(0,...run.squad.map(u=>gs(k,u)-gs(gearOf(u)[s],u)));
+    for(const k of[...(run.stock||[])]){const c=gearPrice(k),s=GEAR[k].s;const up=Math.max(0,...run.squad.filter(u=>canWear(u,k)).map(u=>gs(k,u)-gs(gearOf(u)[s],u)));
       if(up>1.5&&run.gold>=c+120){spend('gear',c);run.stock.splice(run.stock.indexOf(k),1);arsenal().push(k);S.gearBought++}}
     for(const p of['pocion','granpocion'])while((inv()[p]||0)<2&&run.gold>itemPrice(p)+200){spend('pot',itemPrice(p));inv()[p]=(inv()[p]||0)+1}
   }
