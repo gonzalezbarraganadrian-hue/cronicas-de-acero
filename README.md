@@ -48,3 +48,10 @@ La Corona de Acero se rompió en cinco esquirlas, y cada una convirtió en tiran
 - **Páginas perdidas:** cada jefe vencido por primera vez y cada final desvelan una página del misterio (8 en total). Se leen en el Salón de la Fama.
 - **El final cambia** las tres primeras veces que una compañía llega a la Forja, hasta desvelar quién es en realidad el Cronista. Después hay un epílogo que nombra a los héroes de la compañía y a los caídos. Al terminar se elige entre cerrar la crónica (queda en el Salón con 👑) o seguir en las Tierras salvajes.
 - Todas las escenas usan ilustraciones en pixel art y se pueden saltar con «Saltar».
+
+## Modos y partidas guardadas
+
+- **📜 Campaña:** la historia de la Corona de Acero, con escenas, jefes que hablan y un final en la etapa 50 (después se puede seguir en las Tierras salvajes).
+- **♾ Sin fin:** sin historia ni final. Las regiones no se acaban nunca y, pasada la etapa 50, en cada región nueva los enemigos ganan ataque, defensa y vida. Se guarda el récord de etapa de cada dificultad, y las partidas aparecen en el Salón de la Fama con ♾.
+- **Tres ranuras de guardado.** «Nueva partida» usa la primera ranura libre; si las tres están ocupadas, pregunta cuál sobrescribir. «Partidas guardadas» muestra cada ranura (compañía, modo, dificultad, etapa y fecha) para jugarla o borrarla. «Continuar» abre la partida más reciente. Una partida guardada con una versión anterior pasa sola a la ranura 1.
+
