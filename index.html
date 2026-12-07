@@ -671,7 +671,7 @@ const ABIL={
   meteoro:{name:'Meteoro',cd:4,rng:[2,4],tgt:'tile',area:'square',desc:'Lluvia de fuego sobre un área de 3×3 a 2-4 casillas.',run:(u,x,y)=>blast(u,x,y,{magic:true,mult:1,color:'#c58bff',area:'square'})},
   ensartar:{name:'Ensartar',cd:2,rng:[1,1],tgt:'enemy',desc:'Atraviesa al objetivo y al enemigo que tenga detrás.',o:{},run:(u,t)=>pierce(u,t,1)},
   ensartar2:{name:'Ensartar',cd:2,rng:[1,1],tgt:'enemy',desc:'Atraviesa al objetivo y hasta 2 enemigos más en fila.',o:{},run:(u,t)=>pierce(u,t,2)},
-  salto:{name:'Salto',cd:3,rng:[2,4],tgt:'enemy',desc:'Salta junto a un enemigo a 2-4 casillas, ignorando el terreno, y golpea x1.3 sin contraataque.',o:{mult:1.3,noCounter:true},ok:(u,t)=>!!landing(u,t),run:(u,t)=>leap(u,t)},
+  salto:{name:'Salto',cd:3,rng:[2,4],tgt:'enemy',noLos:1,desc:'Salta junto a un enemigo a 2-4 casillas, ignorando el terreno, y golpea x1.3 sin contraataque.',o:{mult:1.3,noCounter:true},ok:(u,t)=>!!landing(u,t),run:(u,t)=>leap(u,t)},
   rafaga:{name:'Ráfaga',cd:3,rng:[1,1],tgt:'enemy',desc:'Dos golpes al 70% de daño.',hits:2,o:{mult:.7},run:(u,t)=>flurry(u,t,2,.7)},
   rafaga2:{name:'Ráfaga',cd:3,rng:[1,1],tgt:'enemy',desc:'Tres golpes al 60% de daño.',hits:3,o:{mult:.6},run:(u,t)=>flurry(u,t,3,.6)},
   raices:{name:'Raíces',cd:3,rng:[1,3],tgt:'enemy',desc:'Daño leve; el enemigo no puede moverse su próximo turno.',o:{mult:.6,magic:true,noCounter:true,sure:true},
@@ -697,7 +697,7 @@ for(const k in ABIL){const a=ABIL[k];if(!a.run&&a.tgt==='enemy')a.run=(u,t)=>att
 function abilOpts(u,k){const o=ABIL[k]&&ABIL[k].o;return typeof o==='function'?o(u):o||{}}
 const cdOf=(u,k)=>k&&k===u.abil2?(u.cd2||0):u.cd;
 function setCd(u,k){if(k===u.abil2)u.cd2=ABIL[k].cd;else u.cd=ABIL[k].cd}
-const inR=(u,t,a)=>{const d=man(u,t);return d>=a.rng[0]&&d<=a.rng[1]};
+const inR=(u,t,a)=>{const d=man(u,t);return d>=a.rng[0]&&d<=a.rng[1]&&(d<2||a.tgt!=='enemy'||a.noLos||(typeof los!=='function'||los(u.x,u.y,t.x,t.y)))};
 function foesOf(u){return B.units.filter(o=>!o.dead&&o.team!==u.team)}
 function alliesOf(u){return B.units.filter(o=>!o.dead&&o.team===u.team&&o!==u)}
 const moved=u=>!!(B&&B.origin&&(B.origin.x!==u.x||B.origin.y!==u.y));
@@ -1476,9 +1476,9 @@ const TERR={
   k:{name:'Alfombra',cost:1,def:0,avo:0,movB:1,inn:1,desc:'La gran alfombra que lleva hasta el trono: +1 MOV si empiezas el turno sobre ella.'},
   e:{name:'Estrado',cost:2,def:1,avo:10,hit:10,rngB:1,inn:1,desc:'Tarima elevada (o adarve de una muralla): más acierto, +1 de alcance a distancia y algo de defensa. Cuesta subir.'},
   p:{name:'Puerta',cost:1,def:1,avo:10,inn:1,desc:'Umbral de una sala o portón de un fuerte. El marco cubre un poco a quien lo defiende.'},
-  c:{name:'Columna',cost:99,def:0,avo:0,cover:10,inn:1,desc:'Obstáculo infranqueable (columnas, mesas, sarcófagos, yunques…). Quien está pegado a uno se cubre: +10 EVA.'},
+  c:{name:'Columna',cost:99,def:0,avo:0,cover:10,inn:1,desc:'Obstáculo infranqueable (columnas, mesas, sarcófagos, yunques…). Tapa la línea de visión, y quien está pegado a uno se cubre: +10 EVA.'},
   b:{name:'Brasero',cost:99,def:0,avo:0,inn:1,desc:'Fuego que ilumina la sala. Infranqueable.'},
-  x:{name:'Muro',cost:99,def:0,avo:0,inn:1,desc:'Pared maciza: nadie la cruza. Como el agua profunda, las flechas y la magia pasan por encima.'},
+  x:{name:'Muro',cost:99,def:0,avo:0,inn:1,desc:'Pared maciza: nadie la cruza y tapa la línea de visión. Las flechas y la magia no pueden atravesarla, salvo desde un estrado o adarve, o hacia él.'},
 };
 const TERR_ORDER=['g','r','f','m','t','h','w','s','n','i','a','l','o','k','e','p','c','b','x'];
 // ambientaciones de interior
@@ -2459,7 +2459,15 @@ function forecast(a,d,o={},dx=d.x,dy=d.y){
   const crit=clamp(a.crit+(o.critBonus||0),0,100);
   return{dmg,hit,crit};
 }
-const canHit=(a,d,dist=man(a,d))=>{const r=rngOf(a);return a.atk>0&&dist>=r[0]&&dist<=r[1]};
+// línea de visión: en interiores y asedios, muros y columnas tapan los ataques a distancia.
+// Desde un estrado o adarve (o hacia él) se dispara por encima.
+const LOS_BLOCK='xc';
+function los(x0,y0,x1,y1){if(!B||!B.th)return true;if(Math.abs(x1-x0)+Math.abs(y1-y0)<=1)return true;
+  if(B.m[y0][x0]==='e'||B.m[y1][x1]==='e')return true;
+  const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))*6;
+  for(let i=1;i<n;i++){const t=i/n,tx=Math.floor(x0+.5+(x1-x0)*t+1e-4),ty=Math.floor(y0+.5+(y1-y0)*t+1e-4);
+    if((tx===x0&&ty===y0)||(tx===x1&&ty===y1))continue;if(LOS_BLOCK.includes(B.m[ty][tx]))return false}return true}
+const canHit=(a,d,dist=man(a,d))=>{const r=rngOf(a);return a.atk>0&&dist>=r[0]&&dist<=r[1]&&(dist<2||los(a.x,a.y,d.x,d.y))};
 
 // ---------- animación ----------
 const tweens=[];
@@ -2577,6 +2585,29 @@ async function kill(d,by){
   else if(!d.summon){run.fallen.push(d);run.squad=run.squad.filter(s=>s!==d);for(const sl in (d.gear||{}))unequip(d,sl)}
 }
 
+// ---------- furia de los jefes (al bajar de la mitad de vida) ----------
+function freeNear(x,y,n,ok=()=>true){const out=[],seen=new Set([key(x,y)]),q=[[x,y]];
+  while(q.length&&out.length<n){const[cx,cy]=q.shift();for(const[dx,dy]of DIRS){const nx=cx+dx,ny=cy+dy;if(!inb(nx,ny))continue;const k=key(nx,ny);if(seen.has(k))continue;seen.add(k);
+    if(terrAt(nx,ny).cost>=99)continue;q.push([nx,ny]);if(!unitAt(nx,ny)&&!terrAt(nx,ny).dmg&&ok(nx,ny)&&out.length<n)out.push([nx,ny])}}return out}
+async function spawnFoes(list,spots,lvl){for(let i=0;i<list.length&&i<spots.length;i++){const u=makeUnit(list[i],'e',Math.max(1,lvl));u.atk+=DF().atk;const[x,y]=spots[i];
+  Object.assign(u,{x,y,px:x*T,py:y*T,ox:0,oy:0,alpha:0});B.units.push(u);burst(x,y,'#e0524a',12);tween(u,{alpha:1},300)}if(list.length)await wait(500)}
+function retile(cells,t){for(const[x,y]of cells){B.m[y][x]=t;burst(x,y,t==='h'?'#7ac8e8':t==='i'?'#e8f6ff':t==='l'?'#ff7a2a':'#ffffff',5)}B.map=null}
+const floorTiles=(f=()=>true)=>{const out=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if('okp'.includes(B.m[y][x])&&f(x,y))out.push([x,y]);return out};
+const PHASE2={
+  jefe:{t:'¡A MÍ LA GUARDIA!',q:'¿Creíais que estaba solo?',run:async u=>{u.atk+=3;float(u,'+3 ATQ','#ff9a4a',8);await spawnFoes(['bandido','bandido','arquero'],freeNear(u.x,u.y,3),u.lvl-2)}},
+  reylagarto:{t:'¡EL PANTANO SUBE!',q:'Mi templo vuelve al agua…',run:async u=>{const fl=floorTiles((x,y)=>y<ROWS-2).sort(()=>Math.random()-.5).slice(0,14);retile(fl,'h');sfx('acid');await wait(400);await spawnFoes(['lagarto','lagarto'],freeNear(u.x,u.y,2),u.lvl-2)}},
+  reina:{t:'¡INVIERNO ETERNO!',q:'Quedaos quietos para siempre.',run:async u=>{const ps=players();const fl=floorTiles((x,y)=>ps.some(p=>Math.abs(p.x-x)+Math.abs(p.y-y)<=1));retile(fl,'i');sfx('freeze',{d:.4});
+    for(const p of ps)if(man(p,u)<=4&&!p.rooted){p.rooted=1;float(p,'CONGELADO','#9fe0ff',7)}const h=Math.ceil(u.mhp*.15);u.hp=Math.min(u.mhp,u.hp+h);float(u,'+'+h,'#9fe0ff');await wait(500)}},
+  faraon:{t:'¡DESPERTAD, SIERVOS!',q:'Los sarcófagos se abren…',run:async u=>{const sp=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(B.m[y][x]==='c'){const f=freeNear(x,y,1,(a,b)=>!sp.some(([c,d])=>c===a&&d===b));if(f[0])sp.push(f[0])}
+    sp.sort(()=>Math.random()-.5);await spawnFoes(['momia','momia','momia'].slice(0,Math.max(2,Math.min(3,sp.length))),sp.length?sp:freeNear(u.x,u.y,2),u.lvl-2)}},
+  demonio:{t:'¡LA LAVA DESPIERTA!',q:'Todo arderá.',run:async u=>{B.lavaRise=1;u.atk+=2;float(u,'+2 ATQ','#ff9a4a',8);await lavaRise(5)}},
+};
+async function lavaRise(n=3){const fl=floorTiles((x,y)=>y<ROWS-2&&DIRS.some(([dx,dy])=>inb(x+dx,y+dy)&&B.m[y+dy][x+dx]==='l')&&!(unitAt(x,y)&&unitAt(x,y).team==='p')).sort(()=>Math.random()-.5).slice(0,n);
+  if(!fl.length)return;retile(fl,'l');sfx('explode');B.shake=performance.now()+250;await wait(450)}
+async function bossCheck(){if(!B)return;const u=B.units.find(o=>o.boss&&!o.dead);if(!u||u.ph2||u.hp>u.mhp/2)return;u.ph2=true;const P=PHASE2[u.kind];if(!P)return;
+  await camTo(u.x,u.y);if(!B)return;B.shake=performance.now()+500;sfx('explode');u.flash=performance.now()+400;burst(u.x,u.y,'#ff7a2a',22);
+  float(u,'«'+P.q+'»','#ffd8a0',6);await banner(P.t,'#ff7a2a');if(!B)return;await P.run(u);chron(`${u.name} montó en cólera: ${P.t.replace(/[¡!]/g,'').toLowerCase()}.`);updateHud()}
+
 // ---------- fases ----------
 async function playerPhase(first){
   B.phase='busy';B.mode='idle';B.sel=null;
@@ -2608,6 +2639,7 @@ async function endTurn(){
     B.sel=m;await wait(150);await attack(m,ts[0]);B.sel=null;if(await checkEnd())return}
   for(const u of players())u.rooted=Math.max(0,u.rooted-1);
   await banner('TURNO ENEMIGO','#e0524a');
+  await bossCheck();if(B.lavaRise)await lavaRise(2);
   for(const e of enemies())e.shield=0;
   await terrainTick('e');if(await checkEnd())return;
   const list=enemies().sort((a,b)=>nearest(a)-nearest(b));
@@ -2638,9 +2670,9 @@ async function enemyAct(e){
   // chamanes: curar
   if(e.heals){for(const k of tiles){const x=k%COLS,y=k/COLS|0;for(const a of enemies()){if(a.hp>=a.mhp*.7)continue;const d=Math.abs(a.x-x)+Math.abs(a.y-y);if(d<=2){const s=(a.mhp-a.hp)+30;if(!best||s>best.s)best={s,k,t:a,heal:true}}}}}
   for(const k of tiles){const x=k%COLS,y=k/COLS|0;
-    for(const p of players()){const d=Math.abs(p.x-x)+Math.abs(p.y-y);const er=rngOf(e,x,y);if(d<er[0]||d>er[1])continue;
+    for(const p of players()){const d=Math.abs(p.x-x)+Math.abs(p.y-y);const er=rngOf(e,x,y);if(d<er[0]||d>er[1]||(d>1&&!los(x,y,p.x,p.y)))continue;
       const f=forecast(e,p);let s=f.dmg*f.hit/100+(f.dmg>=p.hp?40:0)+(1-p.hp/p.mhp)*6+terrAt(x,y).def*.8-(terrAt(x,y).dmg||0)*60;
-      if(canHit(p,e,d)){const c=forecast(p,e,{},x,y);s-=c.dmg*c.hit/100*.45}
+      {const pr=rngOf(p);if(p.atk>0&&d>=pr[0]&&d<=pr[1]&&(d<2||los(p.x,p.y,x,y))){const c=forecast(p,e,{},x,y);s-=c.dmg*c.hit/100*.45}}
       if(!best||s>best.s)best={s,k,t:p}}}
   await wait(220);
   if(best){
@@ -2729,7 +2761,7 @@ async function onTap(x,y){
   else{B.sel=null;B.mode='idle';B.reach=null}
   renderPanel();
 }
-function threatOf(e){const s=new Set();const res=reach(e);for(const k of res.keys()){if(!canEnd(e,k))continue;for(const[tx,ty]of tilesInRange(k%COLS,k/COLS|0,rngOf(e,k%COLS,k/COLS|0)))s.add(key(tx,ty))}return s}
+function threatOf(e){const s=new Set();const res=reach(e);for(const k of res.keys()){if(!canEnd(e,k))continue;const x=k%COLS,y=k/COLS|0;for(const[tx,ty]of tilesInRange(x,y,rngOf(e,x,y)))if(Math.abs(tx-x)+Math.abs(ty-y)<2||los(x,y,tx,ty))s.add(key(tx,ty))}return s}
 function startTarget(k){
   const u=B.sel;B.abilMode=k;B.pending=null;
   if(k){const a=ABIL[k];
@@ -2904,7 +2936,7 @@ function render(now){
     if(B.threat)for(const k of B.threat)hl(k%COLS,k/COLS|0,`rgba(224,82,74,${.26*pulse})`,'rgba(255,130,120,.55)');
     if(B.mode==='move'&&B.reach){
       const atk=new Set();
-      for(const k of B.reach.keys()){if(!canEnd(B.sel,k))continue;for(const[tx,ty]of tilesInRange(k%COLS,k/COLS|0,rngOf(B.sel,k%COLS,k/COLS|0))){const kk=key(tx,ty);if(!B.reach.has(kk))atk.add(kk)}}
+      for(const k of B.reach.keys()){if(!canEnd(B.sel,k))continue;const x=k%COLS,y=k/COLS|0;for(const[tx,ty]of tilesInRange(x,y,rngOf(B.sel,x,y))){const kk=key(tx,ty);if(!B.reach.has(kk)&&(Math.abs(tx-x)+Math.abs(ty-y)<2||los(x,y,tx,ty)))atk.add(kk)}}
       for(const k of atk)hl(k%COLS,k/COLS|0,`rgba(224,82,74,${.2*pulse})`,'rgba(255,130,120,.4)');
       for(const k of B.reach.keys())if(canEnd(B.sel,k))hl(k%COLS,k/COLS|0,`rgba(74,163,255,${.36*pulse})`,'rgba(190,225,255,.85)');
     }
@@ -3443,8 +3475,8 @@ function stPaint(cv,a){const g=cv.getContext('2d');g.imageSmoothingEnabled=false
 
 // ---------- reproductor de escenas ----------
 // pages: [{who,tx,art,btns:[[texto,valor],...]}] → promesa con el valor del botón (o undefined)
-function story(pages){
-  if(!STORY_ON()||!pages.length)return Promise.resolve();
+function story(pages,force){
+  if((!STORY_ON()&&!(force&&!window.NO_STORY))||!pages.length)return Promise.resolve();
   return new Promise(res=>{const el=$('#story'),cv=$('#stArt'),who=$('#stWho'),tx=$('#stTx'),bt=$('#stBtns'),hint=$('#stHint');let i=-1,timer=null,full='',done=false;
     const end=v=>{clearInterval(timer);el.hidden=true;el.onclick=null;$('#stSkip').onclick=null;res(v)};
     const next=()=>{i++;if(i>=pages.length)return end();const p=pages[i];if(typeof sfx==='function')sfx('page');
@@ -3496,7 +3528,15 @@ function storyRegion(ri){if(isEndless())return Promise.resolve();
 
 // ---------- jefes ----------
 function bossKeyOf(){const u=B&&B.units.find(u=>u.boss);return u?u.kind:null}
-function storyBossMeet(){if(isEndless())return Promise.resolve();
+// en las tierras salvajes los jefes vuelven una y otra vez, y lo saben
+const WILD_TX={
+  jefe:['Otra vez vosotros. Esta vez he traído más guardias… y más rencor.','Me habéis matado {w} veces. Mis estandartes siguen en pie.'],
+  reylagarto:['El agua siempre vuelve. Yo también.','Cada vez que caigo, el pantano me escupe de nuevo. ¿Y a vosotros?'],
+  reina:['Morí de frío en un sueño. Desperté aquí, esperándoos.','El hielo no olvida a quien lo rompe. Ya van {w}.'],
+  faraon:['La muerte es una puerta. La he cruzado tantas veces que ya ni llamo.','Mil años de paciencia. Unos pocos más no me pesan.'],
+  demonio:['Más allá del mapa solo queda fuego. Y yo soy el fuego.','¿Seguís caminando? El camino no acaba. Nosotros tampoco.']};
+function storyBossMeet(){if(isEndless()){const k=bossKeyOf();if(!k||!WILD_TX[k])return Promise.resolve();const w=Math.max(1,regionIdx(B.stage));
+    return story([{who:FOES[k].name,art:{sc:'boss',bio:B.biome,key:k,seed:B.stage},tx:pick(WILD_TX[k]).replace('{w}',w)}],true)}
   const k=bossKeyOf();if(!k||!LORD_TX[k]||B.stage>REGIONS.length*REGION_LEN)return Promise.resolve();
   const T=LORD_TX[k],prev=SAGA.bk[k];let pool=T.meet;
   if(prev&&Math.random()<.6)pool=T.won;else if(SAGA.bw[k])pool=T.lost;else if(SAGA.bl[k]&&prev)pool=T.won;
@@ -3735,7 +3775,7 @@ const canSaveNow=()=>!!run&&(!B||(B.phase==='player'&&!B.post&&(B.mode==='idle'|
 function saveGame(){
   if(!run||!canSaveNow())return false;
   const data={v:1,t:Date.now(),run,battle:null};
-  if(B){const keep=['m','v','biome','th','seed','turn','loot','kills','kind','stage','start'];const b={};for(const k of keep)b[k]=B[k];
+  if(B){const keep=['m','v','biome','th','lavaRise','seed','turn','loot','kills','kind','stage','start'];const b={};for(const k of keep)b[k]=B[k];
     b.units=B.units.filter(u=>!u.dead).map(u=>u.team==='p'&&!u.summon?{ref:u.id}:u);data.battle=b}
   try{localStorage.setItem(slotKey(run.slot||1),JSON.stringify(data));refreshTitle();return true}catch(e){return false}
 }
