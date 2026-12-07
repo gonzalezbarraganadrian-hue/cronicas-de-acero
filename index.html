@@ -1156,10 +1156,14 @@ function pxMachine(cat,R=2){const X=PXR,{ell,rr,pth,fill,stroke,dot,save,restore
     rr(11.75,6.2,.5,4.6,.2,'#c08848',{m:'f'});fill(pth().m(12,4.2).l(12.9,6.4).l(11.1,6.4),'#dfe6ee')}
   else{stroke([[8,17.2],[12,9.6],[16,17.2]],.8,'#8a6038');save();tr(12,10.4);rot(-.75);rr(-.6,-9,1.2,12,.5,'#a07848');fill(pth().arc(0,-9,2.2,0,PI),'#5a4030');ell(0,-9.6,1.6,1.6,'#8a8a90');restore();ell(12,10.4,.9,.9,'#e3b341')}
   return X.resolve()}
+function pxGate(R=2){const X=PXR,{rr,stroke,dot,fill,pth}=X;X.begin(24*R,(24+OFF)*R,[R,0,0,R,0,OFF*R]);
+  fill(pth().m(1,22).l(1,6).q(12,-3,23,6).l(23,22),'#6a4424',{m:'x'});for(const x of[6,12,18])stroke([[x,3.4],[x,22]],.35,'#3e2814',{nl:1});
+  for(const y of[9,16])rr(1,y,22,1.6,.4,'#4a4a54',{m:'y'});for(const x of[3.5,9,15,20.5])for(const y of[9.8,16.8])dot(x,y,'#c8c8d0',1);
+  rr(10.4,12,3.2,3.2,1.6,'#8a8a94');rr(11.4,13,1.2,1.2,.6,'#2a2a30');return X.resolve()}
 // cachés de sprites en pixel art: el normal (2 px por unidad) y el de retrato (4 px por unidad)
 const pxCache=new Map(),pxPoseCache=new Map(),PXPAD=10;
 function pxSprite(key,R=2){const k=key+'#'+R;if(pxCache.has(k))return pxCache.get(k);
-  let c;if(key==='torreta'||key==='catapulta')c=pxMachine(key==='catapulta',R);else{const L=lookOf(key);c=L.beast?pxBeast(L,R):pxChar(L,R)}
+  let c;if(key==='porton')c=pxGate(R);else if(key==='torreta'||key==='catapulta')c=pxMachine(key==='catapulta',R);else{const L=lookOf(key);c=L.beast?pxBeast(L,R):pxChar(L,R)}
   pxCache.set(k,c);return c}
 function pxPose(L,arm,wr,R=2){const q=v=>Math.round((v||0)*8)/8,key=JSON.stringify([L.top,L.skin,L.weapon,L.head,L.hair,L.cape,L.helm,L.extras,L.scale,L.shield,L.orb,L.hood]),k=key+q(arm)+'|'+q(wr)+'#'+R;
   if(pxPoseCache.has(k))return pxPoseCache.get(k);if(pxPoseCache.size>500)pxPoseCache.clear();const c=pxChar(L,R,q(arm),q(wr),PXPAD);pxPoseCache.set(k,c);return c}
@@ -1314,6 +1318,7 @@ function pxMap(m,v,seed,biome='pradera',dyn=null,th=null){
       if(vv===1){hp(XU+8,YU+17,.62,false);hp(XU+15,YU+21.5,.68,false)}else hp(XU+12,YU+20.5,vv===2?1:.95,(vv===2&&!!BP.lush)||biome==='tundra')}
     if(t==='t'){shadow((XU+13)*TPX,(YU+13)*TPX,12*TPX,11*TPX);objs.push([YU,XU+12,YU+16.5,'fort',null,false,true])}
     if(t==='c'&&TH){const kd=th==='mazmorra'&&biome!=='tundra'&&vv===0?'ruina':th;shadow((XU+13)*TPX,(YU+19.5)*TPX,9*TPX,3.4*TPX);objs.push([YU+20,XU+12,YU+20,'c'+kd+biome+TH.wt,()=>pxObstacle(kd,TH)])}
+    if(t==='j'){shadow((XU+12.5)*TPX,(YU+19)*TPX,7*TPX,2.4*TPX);objs.push([YU+19,XU+12,YU+19,'chest',()=>pxChest()])}
     if(t==='b'){shadow((XU+12.5)*TPX,(YU+19.5)*TPX,6*TPX,2.4*TPX);objs.push([YU+20,XU+12,YU+20,'brz'+(th==='palacio'?'i':''),()=>pxBrazier(th==='palacio')]);lights.push({x:XU+12,y:YU+8,k:'brz',ice:th==='palacio'})}}
   if(TH&&th!=='mazmorra'&&th!=='asedio'&&at(4,1)==='e')objs.push([25,24*4+12,24+11,'throne'+th,()=>pxThrone(th,TH)]);
   const c=mk(W,H),g=c.getContext('2d');g.putImageData(new ImageData(buf,W,H),0,0);g.imageSmoothingEnabled=false;
@@ -1360,6 +1365,7 @@ function pxObstacle(k,TH){const X=PXR,{rr,ell,fill,pth,stroke,dot,mark}=X;
   else if(k==='piramide'){rr(-10,-9,20,9,2,'#c8a050',{m:'y'});rr(-10,-11,20,3,1.4,'#e0c070',{m:'y'});ell(0,-10,3,1.2,'#2a4a8a');rr(-8,-6,16,1,.4,'#2a4a8a');dot(-1,-10.2,'#ffe36a',1);dot(1,-10.2,'#ffe36a',1)}
   else if(k==='forja'){rr(-5,-6,10,6,1,'#5a3a22',{m:'x'});rr(-8,-10,16,3.4,1,'#5a5a66',{m:'y'});fill(pth().m(8,-10).l(12,-9).l(8,-7.6),'#5a5a66');rr(-3,-7,6,1.5,.4,'#3a3a44');dot(2,-10.5,'#ff8a2a',1)}
   else if(k==='asedio'){for(let i=-2;i<=2;i++)stroke([[i*3.2,0],[i*3.2+(i%2?1:-1),-11]],1.3,'#7a5228');stroke([[-8,-5],[8,-4]],1.1,'#5a3a1e');stroke([[-8,-8],[8,-8.5]],1.1,'#5a3a1e')}}
+function pxChest(){const X=PXR,{rr,dot}=X;rr(-7,-9,14,9,1.4,'#8a5a2a',{m:'y'});rr(-7.4,-11,14.8,4,2,'#a06a32',{m:'y'});for(const x of[-5,4])rr(x,-11,1.2,11,.3,'#c8a038',{m:'x'});rr(-1.2,-7.6,2.4,2.6,.5,'#e3b341');dot(0,-6.4,'#3a2a1a',1)}
 function pxBrazier(ice){const X=PXR,{rr,ell,stroke}=X;for(const a of[-1,1])stroke([[a*1.5,-6],[a*4.5,0]],.9,'#3a3236');ell(0,-7.5,5.6,2.2,ice?'#7a9cc8':'#4a4246',{m:'y'});ell(0,-8.4,4.4,1.2,ice?'#bfe6f6':'#ff7a2a');ell(0,-8.6,2.4,.6,ice?'#ffffff':'#ffd23a')}
 function pxThrone(th,TH){const X=PXR,{rr,ell,fill,pth,dot}=X,c0={fortin:'#7a4a26',templo:'#5a6a50',palacio:'#a8d4f0',piramide:'#d8a838',forja:'#3a2e2c'}[th]||'#7a4a26';
   rr(-7,-22,14,20,3,c0,{m:'x'});fill(pth().m(-7,-22).l(-4.5,-26).l(0,-23.4).l(4.5,-26).l(7,-22),c0,{m:'x'});rr(-5,-19.5,10,12,2,TH.cp,{m:'x'});rr(-9,-7,18,5,1.4,c0,{m:'y'});
@@ -1393,7 +1399,7 @@ function poseOf(L,ph){const w=L&&L.weapon,wd=ph==='wind';
   if(!w)return wd?[.8,0]:[-1.5,0];
   return wd?[-3.7,PI]:[-1.25,PI];
 }
-const isMach=u=>u.kind==='torreta'||u.kind==='catapulta';
+const isMach=u=>u.kind==='torreta'||u.kind==='catapulta'||u.kind==='porton';
 const lookCache=new Map();
 function LK(u){const k=sprKey(u);if(!lookCache.has(k))lookCache.set(k,isMach(u)?{beast:false,mach:true,extras:[]}:lookOf(k));return lookCache.get(k)}
 const faceOf=u=>u.face||(u.team==='e'?-1:1);
@@ -1477,10 +1483,11 @@ const TERR={
   e:{name:'Estrado',cost:2,def:1,avo:10,hit:10,rngB:1,inn:1,desc:'Tarima elevada (o adarve de una muralla): más acierto, +1 de alcance a distancia y algo de defensa. Cuesta subir.'},
   p:{name:'Puerta',cost:1,def:1,avo:10,inn:1,desc:'Umbral de una sala o portón de un fuerte. El marco cubre un poco a quien lo defiende.'},
   c:{name:'Columna',cost:99,def:0,avo:0,cover:10,inn:1,desc:'Obstáculo infranqueable (columnas, mesas, sarcófagos, yunques…). Tapa la línea de visión, y quien está pegado a uno se cubre: +10 EVA.'},
+  j:{name:'Cofre',cost:1,def:0,avo:0,inn:1,desc:'Un cofre olvidado en las ruinas. Termina el movimiento encima para abrirlo: oro, pociones, equipo… o una reliquia.'},
   b:{name:'Brasero',cost:99,def:0,avo:0,inn:1,desc:'Fuego que ilumina la sala. Infranqueable.'},
   x:{name:'Muro',cost:99,def:0,avo:0,inn:1,desc:'Pared maciza: nadie la cruza y tapa la línea de visión. Las flechas y la magia no pueden atravesarla, salvo desde un estrado o adarve, o hacia él.'},
 };
-const TERR_ORDER=['g','r','f','m','t','h','w','s','n','i','a','l','o','k','e','p','c','b','x'];
+const TERR_ORDER=['g','r','f','m','t','h','w','s','n','i','a','l','o','k','e','p','j','c','b','x'];
 // ambientaciones de interior
 const LAIR_TH={jefe:'fortin',reylagarto:'templo',reina:'palacio',faraon:'piramide',demonio:'forja'};
 const THEMES={
@@ -1710,7 +1717,7 @@ function terrainThumb(t){
   const v=[[0,0,0],[0,t==='m'?2:t==='f'?0:2,0],[0,0,0]];
   if(t==='w'){for(const row of m)row.fill('h');m[1][1]='w'}
   let th=null;if(TERR[t].inn){th=t==='k'||t==='e'?'fortin':'mazmorra';for(const row of m)row.fill('o');m[1][1]=t;
-    if(t==='x')m[0]=['x','x','x'],m[1]=['x','x','x'];if(t==='k')for(const row of m)row[1]='k';if(t==='p')m[1]=['x','p','x'];if(t==='c'||t==='b')m[0]=['x','x','x']}
+    if(t==='x')m[0]=['x','x','x'],m[1]=['x','x','x'];if(t==='k')for(const row of m)row[1]='k';if(t==='p')m[1]=['x','p','x'];if(t==='c'||t==='b'||t==='j')m[0]=['x','x','x']}
   const full=pxMap(m,v,4242,{a:'desierto',l:'volcan',s:'cienaga',n:'tundra',i:'tundra'}[t]||'pradera',null,th);const S=2*(T+8);const c=mk(S,S);c.getContext('2d').drawImage(full,(T-4)*2,(T-4)*2,S,S,0,0,S,S);
   return thumbCache[t]=c;
 }
@@ -2380,6 +2387,7 @@ function genDungeon1(biome){
   for(const[x0,y0,x1,y1]of rooms){const w=x1-x0+1,h=y1-y0+1;if(y1>=ROWS-1)continue;
     if(w>=5&&h>=3&&rnd()<.75){for(const[cx,cy]of[[x0+1,y0+1],[x1-1,y0+1]])if(m[cy][cx]==='o'&&cy<y1)m[cy][cx]='c'}
     if(rnd()<.7){const[cx,cy]=pick([[x0,y0],[x1,y0]]);if(m[cy][cx]==='o'&&m[cy-1][cx]==='x')m[cy][cx]='b'}}
+  {const mids=rooms.slice(1,-1).sort(()=>rnd()-.5),nc=rnd()<.5?2:1;for(const[x0,y0,x1,y1]of mids.slice(0,nc)){const cx=pick([x0,x1]),cy=pick([y0,y1]);if(m[cy][cx]==='o')m[cy][cx]='j'}}
   const deco={cienaga:'h',tundra:'i',desierto:'a',volcan:'l'}[biome];
   for(let y=1;y<ROWS-3;y++)for(let x=1;x<COLS-1;x++)if(m[y][x]==='o'&&room[y][x]&&rnd()<(deco?(deco==='l'?.05:.16):.05))m[y][x]=deco||'c';
   return m}
@@ -2423,6 +2431,9 @@ function startBattle(kind){
   if(kind==='boss'&&th){const ti=eSpots.findIndex(([x,y])=>y===1&&x===4);if(ti>0)eSpots.unshift(eSpots.splice(ti,1)[0])}
   while(list.length<count)list.push(pick(pool));
   list.forEach((k,i)=>{const sp=eSpots[i];if(!sp)return;const u=makeUnit(k,'e',lvl);u.atk+=DF().atk;if(isEndless()&&wild){const w=regionIdx(s)-REGIONS.length+1;u.atk+=w;u.def+=w>>1;u.mhp=u.hp=Math.round(u.mhp*(1+.08*w))}u.x=sp[0];u.y=sp[1];u.px=u.x*T;u.py=u.y*T;B.units.push(u)});
+  if(th==='asedio')for(let x=0;x<COLS;x++)if(m[5][x]==='p'&&!unitAt(x,5)){const hp=16+s*2;B.units.push({id:uid++,kind:'porton',team:'e',cls:'Portón',name:'Portón',obj:true,lvl,xp:0,mhp:hp,hp,atk:0,def:1+Math.floor(s/10),mov:0,rng:[0,0],eva:-40,crit:0,
+    magic:false,heals:false,boss:false,abil:null,abil2:null,cd:0,cd2:0,tier:0,pas:[],x,y:5,px:x*T,py:5*T,ox:0,oy:0,alpha:1,flash:0,acted:true,shield:0,rooted:0,dead:false,face:1})}
+  if(th==='mazmorra'){B.traps=[];const cand=[];for(let y=5;y<ROWS-3;y++)for(let x=0;x<COLS;x++)if(m[y][x]==='o'&&!unitAt(x,y))cand.push(key(x,y));cand.sort(()=>Math.random()-.5);B.traps=cand.slice(0,R(3,5));B.sprung=[]}
   show('s-battle');updateHud();
   playerPhase(true);
 }
@@ -2483,7 +2494,17 @@ async function moveAlong(u,res,k){
   for(let i=1;i<path.length;i++){const x=path[i]%COLS,y=path[i]/COLS|0,dx=x-path[i-1]%COLS;if(dx)u.face=dx;camFollow(x,y);if(B)sfx('step',{ter:B.m[y][x]});await tween(u,{px:x*T,py:y*T,step:i},105)}
   u.walk=false;u.step=0;
   u.x=k%COLS;u.y=k/COLS|0;u.px=u.x*T;u.py=u.y*T;
+  if(u.team==='p'&&!u.summon&&B){if(B.m[u.y][u.x]==='j')await openChest(u);if(B.traps&&B.traps.includes(k)&&!B.sprung.includes(k))await springTrap(u,k)}
 }
+async function openChest(u){B.m[u.y][u.x]='o';B.map=null;sfx('event');burst(u.x,u.y,'#ffd23a',16);const r=Math.random();let txt;
+  if(r<.12&&typeof gainRelic==='function'&&gainRelic(null,true)){txt='¡Reliquia!'}
+  else if(r<.3){const g=rollGear(Math.min(3,gearTier(B.stage)+(Math.random()<.2?1:0)));arsenal().push(g);txt=GEAR[g].ic+' '+GEAR[g].n;toast('Cofre: '+GEAR[g].n+' (al arsenal)')}
+  else if(r<.55){const pk=Math.random()<.7?'pocion':'granpocion',n=addPot(pk,1);txt=n?'+1 '+(pk==='pocion'?'poción':'gran poción'):'+'+(40+B.stage*4)+' oro';if(!n)B.loot+=40+B.stage*4}
+  else{const g=50+B.stage*5+R(0,30);B.loot+=g;txt='+'+g+' oro'}
+  float(u,'🎁 '+txt,'#ffd23a',7);await wait(600)}
+async function springTrap(u,k){B.sprung.push(k);if(typeof hasRelic==='function'&&hasRelic('brujula')){float(u,'Trampa esquivada','#9fe0ff',7);await wait(400);return}
+  const d=Math.max(1,Math.ceil(u.mhp*.18));u.hp=Math.max(0,u.hp-d);u.rooted=1;u.flash=performance.now()+200;B.shake=performance.now()+250;sfx('shove',{d:.3});burst(u.x,u.y,'#c8c8d0',12);
+  float(u,'¡TRAMPA! '+d,'#ff9a4a',8);await wait(650);if(u.hp<=0)await kill(u,null)}
 async function strike(a,d,o={}){
   const f=forecast(a,d,o);
   const dx=Math.sign(d.x-a.x),dy=Math.sign(d.y-a.y);
@@ -2643,14 +2664,14 @@ async function endTurn(){
   for(const e of enemies())e.shield=0;
   await terrainTick('e');if(await checkEnd())return;
   const list=enemies().sort((a,b)=>nearest(a)-nearest(b));
-  for(const e of list){if(e.dead)continue;await enemyAct(e);if(await checkEnd())return}
+  for(const e of list){if(e.dead||e.obj)continue;await enemyAct(e);if(await checkEnd())return}
   for(const e of enemies())e.rooted=Math.max(0,e.rooted-1);
   B.turn++;await playerPhase(false);
 }
 function nearest(e){return Math.min(...players().map(p=>man(p,e)))}
 async function checkEnd(){
   if(!B||B.phase==='end')return true;
-  if(!enemies().length){B.phase='end';await wait(300);await banner('¡VICTORIA!','#e3b341');victory();return true}
+  if(!enemies().some(e=>!e.obj)){B.phase='end';await wait(300);await banner('¡VICTORIA!','#e3b341');victory();return true}
   if(!heroes().length){B.phase='end';await wait(300);await banner('DERROTA','#e0524a');defeat();return true}
   return false;
 }
@@ -2814,7 +2835,7 @@ function renderPanel(){
   if(!u){
     const left=players().filter(p=>!p.acted).length;
     h=`<p class="hint">Toca un guerrero azul para ver a dónde puede moverse. Toca un enemigo para ver su alcance en rojo. Arrastra el mapa para verlo entero.</p>
-       <p class="line">Te quedan <b>${left}</b> guerreros por mover · Enemigos: <b>${enemies().length}</b></p>`;
+       <p class="line">Te quedan <b>${left}</b> guerreros por mover · Enemigos: <b>${enemies().filter(e=>!e.obj).length}</b></p>`;
     p.innerHTML=h;return;
   }
   h=unitBlock(u);
@@ -2927,6 +2948,10 @@ function render(now){
       g.restore();
       for(const L of B.map.lights){if(L.y<cam.y-30||L.y>cam.y+VHz+30)continue;const fx=L.x+(L.k==='torch'?0:.25),fy=L.k==='torch'?L.y+2.6:L.y+.4,h=(L.k==='torch'?4:5.5)*(.8+.2*Math.sin(now/70+L.x*3));
         for(const[w,hh,col]of[[1.9,1,L.ice?'#5aa8f0':'#ff5a1a'],[1.2,.7,L.ice?'#bfe6ff':'#ffb030'],[.6,.4,'#fff6c0']]){g.beginPath();g.moveTo(fx-w,fy);g.quadraticCurveTo(fx-w*.9,fy-h*hh*.5,fx+Math.sin(now/110+L.y)*.6,fy-h*hh);g.quadraticCurveTo(fx+w*.9,fy-h*hh*.5,fx+w,fy);g.closePath();g.fillStyle=col;g.fill()}}}
+    // trampas ya descubiertas
+    if(B.sprung)for(const k of B.sprung){const x=(k%COLS)*T,y=(k/COLS|0)*T;g.fillStyle='rgba(20,16,14,.55)';g.beginPath();g.roundRect(x+4,y+5,16,14,2);g.fill();
+      g.fillStyle='#c8c8d0';for(let i=0;i<3;i++)for(let j=0;j<2;j++){const sx=x+7+i*5,sy=y+10+j*6;g.beginPath();g.moveTo(sx-1.5,sy+2);g.lineTo(sx,sy-2.5);g.lineTo(sx+1.5,sy+2);g.fill()}}
+    if(B.traps&&typeof hasRelic==='function'&&hasRelic('brujula'))for(const k of B.traps)if(!B.sprung.includes(k)){const x=(k%COLS)*T,y=(k/COLS|0)*T;g.strokeStyle='rgba(255,140,90,.7)';g.lineWidth=.8;g.setLineDash([2,2]);g.strokeRect(x+5,y+5,14,14);g.setLineDash([])}
     // luz de la región
     const LC=(B.th&&THEMES[B.th].lt)||LIGHT[B.biome]||LIGHT.pradera,lg=g.createLinearGradient(cam.x,cam.y,cam.x+VWz,cam.y+VHz);lg.addColorStop(0,LC[0]);lg.addColorStop(1,LC[1]);g.fillStyle=lg;g.fillRect(cam.x,cam.y,VWz,VHz);
     // rejilla suave
@@ -3228,7 +3253,7 @@ function drawActor(g,A){
   if(!A.cv||A.cv.width!==cw){A.cv=mk(cw,ch)}
   const c=A.cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cw,ch);
   c.setTransform(D,0,0,D,0,0);c.translate(32*S,40*S);c.rotate(A.lean*A.face);c.scale(A.face*S*(1+A.sq*.5),S*(1-A.sq));c.translate(-12,-22.4);c.lineJoin='round';c.lineCap='round';
-  c.imageSmoothingEnabled=false;if(A.mach||A.L.beast)c.drawImage(A.mach?pxSprite(A.cat?'catapulta':'torreta',4):(A.pxb||(A.pxb=pxBeast(A.L,4))),0,-OFF,24,24+OFF);else c.drawImage(pxPose(A.L,A.arm,A.wr,4),-PXPAD,-OFF-PXPAD,24+2*PXPAD,24+OFF+2*PXPAD)
+  c.imageSmoothingEnabled=false;if(A.mach||A.L.beast)c.drawImage(A.mach?pxSprite(A.u.kind==='porton'?'porton':A.cat?'catapulta':'torreta',4):(A.pxb||(A.pxb=pxBeast(A.L,4))),0,-OFF,24,24+OFF);else c.drawImage(pxPose(A.L,A.arm,A.wr,4),-PXPAD,-OFF-PXPAD,24+2*PXPAD,24+OFF+2*PXPAD)
   if(A.flash>0){c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=`rgba(255,255,255,${A.flash})`;c.fillRect(0,0,cw,ch);c.globalCompositeOperation='source-over'}
   const y=SC.GY-A.dy;
   g.save();g.globalAlpha=A.alpha*.4;g.fillStyle='#000';g.beginPath();g.ellipse(A.x,SC.GY+S*.6,S*9*(1-A.dy/(S*30)),S*2.2,0,0,2*PI);g.fill();g.restore();
@@ -3775,7 +3800,7 @@ const canSaveNow=()=>!!run&&(!B||(B.phase==='player'&&!B.post&&(B.mode==='idle'|
 function saveGame(){
   if(!run||!canSaveNow())return false;
   const data={v:1,t:Date.now(),run,battle:null};
-  if(B){const keep=['m','v','biome','th','lavaRise','seed','turn','loot','kills','kind','stage','start'];const b={};for(const k of keep)b[k]=B[k];
+  if(B){const keep=['m','v','biome','th','lavaRise','traps','sprung','seed','turn','loot','kills','kind','stage','start'];const b={};for(const k of keep)b[k]=B[k];
     b.units=B.units.filter(u=>!u.dead).map(u=>u.team==='p'&&!u.summon?{ref:u.id}:u);data.battle=b}
   try{localStorage.setItem(slotKey(run.slot||1),JSON.stringify(data));refreshTitle();return true}catch(e){return false}
 }
