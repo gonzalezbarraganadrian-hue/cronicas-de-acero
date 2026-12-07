@@ -55,3 +55,36 @@ La Corona de Acero se rompió en cinco esquirlas, y cada una convirtió en tiran
 - **♾ Sin fin:** sin historia ni final. Las regiones no se acaban nunca y, pasada la etapa 50, en cada región nueva los enemigos ganan ataque, defensa y vida. Se guarda el récord de etapa de cada dificultad, y las partidas aparecen en el Salón de la Fama con ♾.
 - **Tres ranuras de guardado.** «Nueva partida» usa la primera ranura libre; si las tres están ocupadas, pregunta cuál sobrescribir. «Partidas guardadas» muestra cada ranura (compañía, modo, dificultad, etapa y fecha) para jugarla o borrarla. «Continuar» abre la partida más reciente. Una partida guardada con una versión anterior pasa sola a la ranura 1.
 
+## Equipo
+
+Hay 99 objetos en tres huecos: arma, armadura y abalorio. Rangos: común, raro, épico y legendario (solo de jefes).
+
+- **Armaduras por tipo:** 🧵 tela (vida y crítico), 🦌 cuero (evasión), ⛓️ malla (equilibrada) y 🛡️ placas (mucha defensa, menos evasión). Hay 2 comunes, 2 raras y 2 épicas de cada tipo.
+- **Armas por tipo:** espadas, hachas, mazas, dagas, lanzas, puños, arcos y bastones, también con 2 comunes, 2 raras y 2 épicas de cada tipo.
+- **Abalorios:** 14, y los puede llevar cualquier héroe.
+- **Cada héroe solo lleva ciertos tipos** (en la guía, pestaña Héroes y pestaña Equipo):
+
+| Héroe | Armadura | Armas |
+|---|---|---|
+| Mago, Brujo | Tela | Bastones |
+| Clérigo | Tela | Mazas, Bastones |
+| Alquimista | Tela | Dagas, Bastones |
+| Druida | Tela, Cuero | Bastones |
+| Bardo | Tela, Cuero | Espadas, Dagas |
+| Cazador | Cuero | Arcos, Dagas |
+| Pícaro | Cuero | Dagas |
+| Pirata | Cuero | Espadas, Dagas |
+| Monje | Cuero | Puños, Bastones |
+| Ingeniero | Cuero, Malla | Mazas |
+| Bárbaro | Cuero, Malla | Hachas, Mazas |
+| Lancero | Malla | Lanzas |
+| Samurái | Malla | Espadas |
+| Valquiria | Malla, Placas | Lanzas, Espadas, Hachas |
+| Espartano | Placas | Lanzas, Espadas |
+| Paladín | Placas | Espadas, Mazas |
+| Caballero | Placas | Espadas, Mazas, Lanzas |
+
+- **Legendarios:** cada jefe guarda tres (el Señor de la Guerra, Matarreyes, el Hacha del Señor de la Guerra y la Lanza del Primer Acero; el Rey Lagarto, su Colmillo, la Cota y el Remo del Barquero; etc.) y suelta uno que alguien de la compañía pueda usar.
+- **Botín y mercader:** se inclinan hacia lo que puede usar tu compañía. En el mercader y en el arsenal se indica quién puede llevar cada objeto.
+- **Partidas antiguas:** al cargar una partida de una versión anterior, el equipo que un héroe ya no puede llevar vuelve al arsenal.
+

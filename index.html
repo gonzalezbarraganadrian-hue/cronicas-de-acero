@@ -156,6 +156,8 @@ canvas.px,canvas.por{image-rendering:pixelated;image-rendering:crisp-edges}
 .evtbox .eres{padding:10px;border-radius:10px;background:#0b0e1a;border:1px solid var(--line);font-size:14px;line-height:1.4}
 .trow{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center;padding:8px;background:#141a30;border:1px solid var(--line);border-radius:12px}
 .trow canvas{width:72px;height:72px;border-radius:10px;border:2px solid #000}
+.trow .gico{width:72px;height:72px;border-radius:10px;border:2px solid #000;background:radial-gradient(circle at 50% 60%,#2a3560,#101428);display:grid;place-items:center;font-size:36px;align-self:start}
+.whou{opacity:.8;font-style:italic}
 .trow .tn{font-family:var(--f-display);font-weight:900;font-size:15px;color:var(--cream)}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
 .tg{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#0b0e1a;border:1px solid var(--line);color:var(--muted);font-variant-numeric:tabular-nums}
@@ -399,7 +401,7 @@ h3{color:#d2bd92}
   <div class="modal" id="guide" hidden>
     <div class="sheet box">
       <div class="row"><h2 class="grow">Guía</h2><button class="btn alt" id="gClose">Cerrar</button></div>
-      <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="terrenos">Terrenos</button><button class="tab" role="tab" data-tab="enemigos">Enemigos</button><button class="tab" role="tab" data-tab="heroes">Héroes</button></div>
+      <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="terrenos">Terrenos</button><button class="tab" role="tab" data-tab="enemigos">Enemigos</button><button class="tab" role="tab" data-tab="heroes">Héroes</button><button class="tab" role="tab" data-tab="equipo">Equipo</button></div>
       <p class="note" id="gNote"></p>
       <div id="gList" class="glist"></div>
     </div>
@@ -1700,41 +1702,139 @@ const ITEMS={
 const inv=()=>run.items||(run.items={});
 // ================= equipo =================
 // s: hueco · t: rango (1 común, 2 raro, 3 épico, 4 legendario, solo de jefes)
+// c: tipo de arma (espada, hacha, maza, daga, lanza, punos, arco, baston) o de armadura (tela, cuero, malla, placas)
 const GEAR={
-  espada:{s:'arma',t:1,ic:'🗡️',n:'Espada de mercenario',atk:2},
-  hacha:{s:'arma',t:1,ic:'🪓',n:'Hacha de leñador',atk:3,eva:-3},
-  daga:{s:'arma',t:1,ic:'🔪',n:'Daga curva',atk:1,crit:8},
-  mandoble:{s:'arma',t:2,ic:'⚔️',n:'Mandoble rúnico',atk:4},
-  sedienta:{s:'arma',t:2,ic:'🩸',n:'Hoja sedienta',atk:2,sp:'vamp'},
-  certera:{s:'arma',t:2,ic:'🎯',n:'Filo certero',atk:3,crit:10},
-  draco:{s:'arma',t:3,ic:'🐉',n:'Hoja de dragón',atk:6},
-  segadora:{s:'arma',t:3,ic:'💀',n:'Segadora de almas',atk:4,crit:5,sp:'vamp'},
-  jubon:{s:'armadura',t:1,ic:'🧥',n:'Jubón acolchado',hp:6},
-  cota:{s:'armadura',t:1,ic:'⛓️',n:'Cota de malla',def:2,eva:-2},
-  capa:{s:'armadura',t:1,ic:'🧣',n:'Capa de viajero',eva:6},
-  placas:{s:'armadura',t:2,ic:'🛡️',n:'Armadura de placas',def:4,eva:-5},
-  elfica:{s:'armadura',t:2,ic:'🍃',n:'Capa élfica',def:1,eva:10},
-  brigantina:{s:'armadura',t:2,ic:'🦺',n:'Brigantina',def:2,hp:10},
-  escamas:{s:'armadura',t:3,ic:'🐲',n:'Escamas de dragón',def:4,hp:14},
-  sombras:{s:'armadura',t:3,ic:'🌑',n:'Manto de sombras',def:2,eva:15},
+  // --- espadas ---
+  espada:{s:'arma',c:'espada',t:1,ic:'🗡️',n:'Espada de mercenario',atk:2},
+  sable:{s:'arma',c:'espada',t:1,ic:'🗡️',n:'Sable de abordaje',atk:2,crit:4},
+  mandoble:{s:'arma',c:'espada',t:2,ic:'⚔️',n:'Mandoble rúnico',atk:4},
+  sedienta:{s:'arma',c:'espada',t:2,ic:'🩸',n:'Hoja sedienta',atk:2,sp:'vamp'},
+  draco:{s:'arma',c:'espada',t:3,ic:'🐉',n:'Hoja de dragón',atk:6},
+  llama:{s:'arma',c:'espada',t:3,ic:'🔥',n:'Espada de la llama',atk:5,crit:6},
+  // --- hachas ---
+  hacha:{s:'arma',c:'hacha',t:1,ic:'🪓',n:'Hacha de leñador',atk:3,eva:-3},
+  hachamano:{s:'arma',c:'hacha',t:1,ic:'🪓',n:'Hacha de mano',atk:2,crit:4},
+  hachaguerra:{s:'arma',c:'hacha',t:2,ic:'🪓',n:'Hacha de guerra',atk:5,eva:-4},
+  bipenne:{s:'arma',c:'hacha',t:2,ic:'🪓',n:'Bipenne del norte',atk:4,hp:6},
+  segadora:{s:'arma',c:'hacha',t:3,ic:'💀',n:'Segadora de almas',atk:4,crit:5,sp:'vamp'},
+  verdugo:{s:'arma',c:'hacha',t:3,ic:'🪓',n:'Hacha del verdugo',atk:6,crit:8,eva:-3},
+  // --- mazas y martillos ---
+  maza:{s:'arma',c:'maza',t:1,ic:'🔨',n:'Maza de hierro',atk:2,def:1},
+  martillo:{s:'arma',c:'maza',t:1,ic:'🔨',n:'Martillo de herrero',atk:3,eva:-2},
+  lucero:{s:'arma',c:'maza',t:2,ic:'🌟',n:'Lucero del alba',atk:3,def:2},
+  martguerra:{s:'arma',c:'maza',t:2,ic:'🔨',n:'Martillo de guerra',atk:5,eva:-3},
+  trueno:{s:'arma',c:'maza',t:3,ic:'⚡',n:'Martillo del trueno',atk:6,def:1},
+  bendita:{s:'arma',c:'maza',t:3,ic:'✨',n:'Maza bendita',atk:4,def:2,sp:'regen'},
+  // --- dagas ---
+  daga:{s:'arma',c:'daga',t:1,ic:'🔪',n:'Daga curva',atk:1,crit:8},
+  cuchillo:{s:'arma',c:'daga',t:1,ic:'🔪',n:'Cuchillos arrojadizos',atk:2,eva:3},
+  certera:{s:'arma',c:'daga',t:2,ic:'🎯',n:'Filo certero',atk:3,crit:10},
+  estilete:{s:'arma',c:'daga',t:2,ic:'🔪',n:'Estilete',atk:2,crit:8,eva:4},
+  colmsombra:{s:'arma',c:'daga',t:3,ic:'🌘',n:'Colmillo de sombra',atk:4,crit:10,eva:5},
+  asesino:{s:'arma',c:'daga',t:3,ic:'🗡️',n:'Daga del asesino',atk:5,crit:14},
+  // --- lanzas ---
+  lanza:{s:'arma',c:'lanza',t:1,ic:'🔱',n:'Lanza de fresno',atk:2,def:1},
+  venablo:{s:'arma',c:'lanza',t:1,ic:'🔱',n:'Venablo',atk:3},
+  pica:{s:'arma',c:'lanza',t:2,ic:'🔱',n:'Pica de la guardia',atk:4,def:1},
+  alabarda:{s:'arma',c:'lanza',t:2,ic:'🔱',n:'Alabarda',atk:5,eva:-3},
+  dracolanza:{s:'arma',c:'lanza',t:3,ic:'🐉',n:'Lanza del dragón',atk:6,def:2},
+  tridente:{s:'arma',c:'lanza',t:3,ic:'🌊',n:'Tridente de las mareas',atk:5,sp:'vamp'},
+  // --- puños ---
+  vendas:{s:'arma',c:'punos',t:1,ic:'🤜',n:'Vendas de pelea',atk:1,eva:5},
+  nudicuero:{s:'arma',c:'punos',t:1,ic:'🥊',n:'Nudilleras de cuero',atk:2,eva:2},
+  nudihierro:{s:'arma',c:'punos',t:2,ic:'🥊',n:'Nudilleras de hierro',atk:3,eva:4},
+  guantesviento:{s:'arma',c:'punos',t:2,ic:'🌬️',n:'Guantes del viento',atk:2,eva:9},
+  punospiedra:{s:'arma',c:'punos',t:3,ic:'🪨',n:'Puños de piedra',atk:5,def:2,eva:4},
+  garras:{s:'arma',c:'punos',t:3,ic:'🐯',n:'Garras del tigre',atk:5,crit:10,eva:5},
+  // --- arcos ---
+  arcocorto:{s:'arma',c:'arco',t:1,ic:'🏹',n:'Arco corto',atk:2},
+  arcocaza:{s:'arma',c:'arco',t:1,ic:'🏹',n:'Arco de caza',atk:1,crit:6},
+  arcolargo:{s:'arma',c:'arco',t:2,ic:'🏹',n:'Arco largo',atk:4},
+  arcoelfico:{s:'arma',c:'arco',t:2,ic:'🍃',n:'Arco élfico',atk:3,crit:6,eva:3},
+  arcotejo:{s:'arma',c:'arco',t:3,ic:'🏹',n:'Arco de tejo antiguo',atk:6},
+  arcohalcon:{s:'arma',c:'arco',t:3,ic:'🦅',n:'Arco del halcón',atk:5,crit:12},
+  // --- bastones ---
+  roble:{s:'arma',c:'baston',t:1,ic:'🪄',n:'Bastón de roble',atk:2},
+  vara:{s:'arma',c:'baston',t:1,ic:'🪄',n:'Vara del aprendiz',atk:1,hp:5},
+  runico:{s:'arma',c:'baston',t:2,ic:'🪄',n:'Bastón rúnico',atk:4},
+  baculosabio:{s:'arma',c:'baston',t:2,ic:'📜',n:'Báculo del sabio',atk:2,sp:'xp'},
+  archimago:{s:'arma',c:'baston',t:3,ic:'🔮',n:'Báculo del archimago',atk:6},
+  almas:{s:'arma',c:'baston',t:3,ic:'👻',n:'Bastón de las almas',atk:4,sp:'vamp'},
+  // --- armaduras de tela ---
+  tunica:{s:'armadura',c:'tela',t:1,ic:'👘',n:'Túnica de aprendiz',hp:6},
+  habito:{s:'armadura',c:'tela',t:1,ic:'🥻',n:'Hábito de lino',hp:4,eva:3},
+  erudito:{s:'armadura',c:'tela',t:2,ic:'👘',n:'Manto del erudito',hp:8,crit:5},
+  sotana:{s:'armadura',c:'tela',t:2,ic:'🥻',n:'Sotana bendita',def:1,hp:10},
+  toga:{s:'armadura',c:'tela',t:3,ic:'👘',n:'Toga de archimago',hp:14,crit:6},
+  estelar:{s:'armadura',c:'tela',t:3,ic:'🌌',n:'Manto estelar',def:1,hp:10,eva:8},
+  // --- armaduras de cuero ---
+  jubcuero:{s:'armadura',c:'cuero',t:1,ic:'🦺',n:'Jubón de cuero',def:1,eva:4},
+  capa:{s:'armadura',c:'cuero',t:1,ic:'🧣',n:'Capa de viajero',eva:6},
+  tachonado:{s:'armadura',c:'cuero',t:2,ic:'🦺',n:'Cuero tachonado',def:2,eva:6},
+  elfica:{s:'armadura',c:'cuero',t:2,ic:'🍃',n:'Capa élfica',def:1,eva:10},
+  sombras:{s:'armadura',c:'cuero',t:3,ic:'🌑',n:'Manto de sombras',def:2,eva:15},
+  wyverno:{s:'armadura',c:'cuero',t:3,ic:'🐲',n:'Cuero de wyverno',def:3,hp:6,eva:10},
+  // --- armaduras de malla ---
+  cota:{s:'armadura',c:'malla',t:1,ic:'⛓️',n:'Cota de malla',def:2,eva:-2},
+  jubon:{s:'armadura',c:'malla',t:1,ic:'🧥',n:'Jubón acolchado',def:1,hp:6},
+  brigantina:{s:'armadura',c:'malla',t:2,ic:'🦺',n:'Brigantina',def:2,hp:10},
+  anillas:{s:'armadura',c:'malla',t:2,ic:'⛓️',n:'Cota de anillas',def:3,hp:5},
+  escamas:{s:'armadura',c:'malla',t:3,ic:'🐲',n:'Escamas de dragón',def:4,hp:14},
+  laminada:{s:'armadura',c:'malla',t:3,ic:'🎎',n:'Armadura laminada',def:4,hp:6,eva:4},
+  // --- armaduras de placas ---
+  peto:{s:'armadura',c:'placas',t:1,ic:'🛡️',n:'Peto de hierro',def:3,eva:-3},
+  coraza:{s:'armadura',c:'placas',t:1,ic:'🛡️',n:'Coraza de soldado',def:2,hp:4,eva:-2},
+  placas:{s:'armadura',c:'placas',t:2,ic:'🛡️',n:'Armadura de placas',def:4,eva:-5},
+  caballero:{s:'armadura',c:'placas',t:2,ic:'🛡️',n:'Placas de caballero',def:4,hp:6,eva:-4},
+  mitrilo:{s:'armadura',c:'placas',t:3,ic:'💠',n:'Armadura de mitrilo',def:6,hp:8,eva:-2},
+  templario:{s:'armadura',c:'placas',t:3,ic:'✝️',n:'Placas del templario',def:5,hp:12,eva:-3},
+  // --- abalorios (cualquier héroe) ---
   trebol:{s:'amuleto',t:1,ic:'🍀',n:'Trébol de cuatro hojas',crit:5,eva:4},
   colgante:{s:'amuleto',t:1,ic:'📿',n:'Colgante de vida',hp:8},
   bolsa:{s:'amuleto',t:1,ic:'💰',n:'Bolsa del avaro',sp:'oro'},
+  lobo:{s:'amuleto',t:1,ic:'🐺',n:'Colmillo de lobo',atk:1,eva:3},
   anillo:{s:'amuleto',t:2,ic:'💍',n:'Anillo de regeneración',sp:'regen'},
   medallon:{s:'amuleto',t:2,ic:'🏅',n:'Medallón del sabio',sp:'xp'},
   botas:{s:'amuleto',t:2,ic:'👢',n:'Botas aladas',mov:1},
+  anfuerza:{s:'amuleto',t:2,ic:'💪',n:'Anillo de fuerza',atk:2,crit:4},
   talisman:{s:'amuleto',t:3,ic:'🔥',n:'Talismán del berserker',atk:3,crit:10},
   fenix:{s:'amuleto',t:3,ic:'🪶',n:'Pluma de fénix',hp:10,sp:'regen'},
-  matarreyes:{s:'arma',t:4,ic:'👑',n:'Matarreyes',atk:7,crit:10},
-  colmillo:{s:'arma',t:4,ic:'🦷',n:'Colmillo del Rey Lagarto',atk:5,sp:'vamp'},
-  invierno:{s:'armadura',t:4,ic:'❄️',n:'Manto del Invierno',def:3,eva:12},
-  diadema:{s:'amuleto',t:4,ic:'🔱',n:'Diadema del Faraón',def:2,eva:8,sp:'xp'},
-  corazon:{s:'amuleto',t:4,ic:'🌋',n:'Corazón del Volcán',atk:3,hp:10,sp:'regen'},
-  egida:{s:'armadura',t:4,ic:'☀️',n:'Égida del Alba',def:5,hp:15},
+  ojo:{s:'amuleto',t:3,ic:'👁️',n:'Ojo del halcón',crit:12,eva:6},
+  escudoamu:{s:'amuleto',t:3,ic:'🔰',n:'Sello del guardián',def:3,hp:6},
+  // --- legendarios: los suelta cada jefe (b: jefe que lo guarda) ---
+  matarreyes:{s:'arma',c:'espada',t:4,b:'jefe',ic:'👑',n:'Matarreyes',atk:7,crit:10},
+  hachasenor:{s:'arma',c:'hacha',t:4,b:'jefe',ic:'🪓',n:'Hacha del Señor de la Guerra',atk:8,eva:-2},
+  lanzaacero:{s:'arma',c:'lanza',t:4,b:'jefe',ic:'🔱',n:'Lanza del Primer Acero',atk:7,def:2},
+  colmillo:{s:'arma',c:'daga',t:4,b:'reylagarto',ic:'🦷',n:'Colmillo del Rey Lagarto',atk:5,crit:6,sp:'vamp'},
+  barquero:{s:'armadura',c:'malla',t:4,b:'reylagarto',ic:'🛶',n:'Cota del Barquero',def:4,hp:14,sp:'regen'},
+  remo:{s:'arma',c:'maza',t:4,b:'reylagarto',ic:'🛶',n:'Remo del Barquero',atk:6,def:2,sp:'oro'},
+  invierno:{s:'armadura',c:'cuero',t:4,b:'reina',ic:'❄️',n:'Manto del Invierno',def:3,eva:14},
+  escarcha:{s:'arma',c:'baston',t:4,b:'reina',ic:'❄️',n:'Báculo de la Escarcha',atk:7,hp:8},
+  velo:{s:'armadura',c:'tela',t:4,b:'reina',ic:'💎',n:'Velo de la Reina',hp:16,eva:8,crit:6},
+  diadema:{s:'amuleto',t:4,b:'faraon',ic:'🔱',n:'Diadema del Faraón',def:2,eva:8,sp:'xp'},
+  arcosol:{s:'arma',c:'arco',t:4,b:'faraon',ic:'☀️',n:'Arco del Sol Negro',atk:7,crit:10},
+  vendasfaraon:{s:'arma',c:'punos',t:4,b:'faraon',ic:'🏺',n:'Vendas del Faraón',atk:6,eva:10},
+  corazon:{s:'amuleto',t:4,b:'demonio',ic:'🌋',n:'Corazón del Volcán',atk:3,hp:10,sp:'regen'},
+  martforjador:{s:'arma',c:'maza',t:4,b:'demonio',ic:'⚒️',n:'Martillo del Forjador',atk:6,def:3},
+  egida:{s:'armadura',c:'placas',t:4,b:'demonio',ic:'☀️',n:'Égida del Alba',def:5,hp:15},
 };
+// tipos de arma y armadura · m: nombre en masculino (para «arco raro», «bastón épico»)
+const GTYPE={espada:{n:'Espadas',s:'Espada',ic:'🗡️'},hacha:{n:'Hachas',s:'Hacha',ic:'🪓'},maza:{n:'Mazas',s:'Maza',ic:'🔨'},daga:{n:'Dagas',s:'Daga',ic:'🔪'},lanza:{n:'Lanzas',s:'Lanza',ic:'🔱'},punos:{n:'Puños',s:'Puños',ic:'👊'},arco:{n:'Arcos',s:'Arco',ic:'🏹',m:1},baston:{n:'Bastones',s:'Bastón',ic:'🪄',m:1},
+  tela:{n:'Tela',s:'Tela',ic:'🧵'},cuero:{n:'Cuero',s:'Cuero',ic:'🦌'},malla:{n:'Malla',s:'Malla',ic:'⛓️'},placas:{n:'Placas',s:'Placas',ic:'🛡️'}};
+// qué puede llevar cada héroe (a: armaduras, w: armas); los abalorios, todos
+const HEQ={mago:{a:['tela'],w:['baston']},brujo:{a:['tela'],w:['baston']},clerigo:{a:['tela'],w:['maza','baston']},alquimista:{a:['tela'],w:['daga','baston']},
+  druida:{a:['tela','cuero'],w:['baston']},bardo:{a:['tela','cuero'],w:['espada','daga']},cazador:{a:['cuero'],w:['arco','daga']},picaro:{a:['cuero'],w:['daga']},
+  pirata:{a:['cuero'],w:['espada','daga']},monje:{a:['cuero'],w:['punos','baston']},ingeniero:{a:['cuero','malla'],w:['maza']},barbaro:{a:['cuero','malla'],w:['hacha','maza']},
+  lancero:{a:['malla'],w:['lanza']},samurai:{a:['malla'],w:['espada']},valquiria:{a:['malla','placas'],w:['lanza','espada','hacha']},espartano:{a:['placas'],w:['lanza','espada']},
+  paladin:{a:['placas'],w:['espada','maza']},caballero:{a:['placas'],w:['espada','maza','lanza']}};
+const canWear=(u,k)=>{const g=GEAR[k],q=u&&HEQ[u.kind];if(!g||g.s==='amuleto'||!q)return true;return(g.s==='arma'?q.w:q.a).includes(g.c)};
+const heqTxt=k=>{const q=HEQ[k];return q?`${q.a.map(x=>GTYPE[x].ic+' '+GTYPE[x].n).join(', ')} · ${q.w.map(x=>GTYPE[x].ic+' '+GTYPE[x].n).join(', ')}`:''};
+// cambia de sitio el equipo que un héroe ya no puede llevar (partidas de versiones anteriores)
+function fixGear(){if(!run)return;for(const u of run.squad)for(const sl in (u.gear||{})){const k=u.gear[sl];if(!k)continue;if(!GEAR[k]){u.gear[sl]=null;continue}if(!canWear(u,k))unequip(u,sl)}
+  if(run.arsenal)run.arsenal=run.arsenal.filter(k=>GEAR[k]);if(run.stock)run.stock=run.stock.filter(k=>GEAR[k])}
 const SLOTS={arma:'Arma',armadura:'Armadura',amuleto:'Abalorio'};
 const RANK=['','Común','Raro','Épico','Legendario'];
-const rankOf=k=>{const t=GEAR[k].t,f=GEAR[k].s!=='amuleto';return t===1?'común':(['','','rar','épic','legendari'][t]+(f?'a':'o'))};
+const rankOf=k=>{const t=GEAR[k].t,f=GEAR[k].s!=='amuleto'&&!(GTYPE[GEAR[k].c]||{}).m;return t===1?'común':(['','','rar','épic','legendari'][t]+(f?'a':'o'))};
 const GSTAT=[['hp','PV'],['atk','ATQ'],['def','DEF'],['eva','EVA'],['crit','CRÍT'],['mov','MOV']];
 const GSP={vamp:'roba el 30% del daño que causa',regen:'recupera un 8% de vida (mín. 3) cada turno',oro:'+10 oro por cada enemigo que derrota',xp:'+50% de experiencia'};
 const arsenal=()=>run.arsenal||(run.arsenal=[]);
@@ -1742,6 +1842,8 @@ const gearOf=u=>u.gear||(u.gear={});
 const gSp=(u,sp)=>!!(u&&u.gear&&Object.values(u.gear).some(k=>k&&GEAR[k]&&GEAR[k].sp===sp));
 const gSum=(u,st)=>u&&u.gear?Object.values(u.gear).reduce((a,k)=>a+((k&&GEAR[k]&&GEAR[k][st])||0),0):0;
 const gName=k=>`<span class="r${GEAR[k].t}">${GEAR[k].ic} ${GEAR[k].n}</span>`;
+// «arma · espada rara», «armadura · tela común», «abalorio raro»
+const gKind=k=>{const g=GEAR[k];return g.c?`${GTYPE[g.c].ic} ${GTYPE[g.c].s} · ${rankOf(k)}`:`Abalorio ${rankOf(k)}`};
 function gearTxt(k){const g=GEAR[k];const a=GSTAT.filter(([st])=>g[st]).map(([st,l])=>(g[st]>0?'+':'')+g[st]+' '+l);if(g.sp)a.push(GSP[g.sp]);return a.join(' · ')}
 const gearTier=st=>{const r=regionIdx(Math.max(1,st));return r<2?1:r<4?2:3};
 const gearPrice=k=>Math.round([0,90,170,280,0][GEAR[k].t]*DF().price);
@@ -1749,16 +1851,21 @@ const gearSell=k=>GEAR[k].t===4?160:Math.round(gearPrice(k)*.4);
 function applyGear(u,k,sg){const g=GEAR[k];
   for(const[st]of GSTAT){const v=(g[st]||0)*sg;if(!v)continue;if(st==='hp'){u.mhp+=v;u.hp=u.dead?0:sg>0?u.hp+v:Math.max(1,Math.min(u.hp,u.mhp))}else u[st]+=v}}
 function unequip(u,s){const k=gearOf(u)[s];if(!k)return null;applyGear(u,k,-1);u.gear[s]=null;arsenal().push(k);return k}
-function equip(u,k){const i=arsenal().indexOf(k);if(i<0)return;const s=GEAR[k].s;unequip(u,s);arsenal().splice(arsenal().indexOf(k),1);gearOf(u)[s]=k;applyGear(u,k,1);sfx('build')}
-function rollGear(t){return pick(Object.keys(GEAR).filter(k=>GEAR[k].t===t))}
-function lootLegend(){const own=[...arsenal(),...run.squad.flatMap(u=>Object.values(u.gear||{}))];const free=Object.keys(GEAR).filter(k=>GEAR[k].t===4&&!own.includes(k));return free.length?pick(free):rollGear(3)}
-function stockMerchant(){const t=gearTier(run.stage),pool=Object.keys(GEAR).filter(k=>GEAR[k].t===t).sort(()=>Math.random()-.5);run.stock=pool.slice(0,3);run.stock.push(rollGear(t),rollGear(Math.min(3,t+1)))}
+function equip(u,k){const i=arsenal().indexOf(k);if(i<0||!canWear(u,k))return;const s=GEAR[k].s;unequip(u,s);arsenal().splice(arsenal().indexOf(k),1);gearOf(u)[s]=k;applyGear(u,k,1);sfx('build')}
+function rollGear(t,bias=.75,not=[]){const pool=Object.keys(GEAR).filter(k=>GEAR[k].t===t&&!not.includes(k)),use=run&&run.squad?pool.filter(k=>run.squad.some(u=>canWear(u,k))):[];return use.length&&Math.random()<bias?pick(use):pick(pool.length?pool:Object.keys(GEAR).filter(k=>GEAR[k].t===t))}
+// cada jefe guarda sus legendarios: suelta uno que alguien de la compañía pueda usar y que aún no tengáis
+function lootLegend(boss){const own=[...arsenal(),...run.squad.flatMap(u=>Object.values(u.gear||{}))],L=Object.keys(GEAR).filter(k=>GEAR[k].t===4&&!own.includes(k)),ok=k=>run.squad.some(u=>canWear(u,k));
+  const mine=L.filter(k=>GEAR[k].b===boss),c=mine.filter(ok).length?mine.filter(ok):L.filter(ok);return c.length?pick(c):mine.length?pick(mine):L.length?pick(L):rollGear(3)}
+function stockMerchant(){const t=gearTier(run.stage);run.stock=[];for(let i=0;i<4;i++)run.stock.push(rollGear(t,.8,run.stock));run.stock.push(rollGear(Math.min(3,t+1),.8,run.stock))}
+// quién de la compañía puede llevarlo
+const whoUse=k=>{if(GEAR[k].s==='amuleto')return'Para cualquier héroe';const w=run.squad.filter(u=>canWear(u,k));return w.length?'Lo puede llevar: '+w.map(u=>u.name).join(', '):'<span style="color:#e0897a">Nadie de la compañía puede llevarlo</span>'};
 const gearIcons=u=>Object.values(u.gear||{}).filter(Boolean).map(k=>`<span class="r${GEAR[k].t}" title="${GEAR[k].n}">${GEAR[k].ic}</span>`).join('');
 function openGear(u,s,mode){const B2=$('#gearBody');const cur=gearOf(u)[s];
-  const opts=[...new Set(arsenal().filter(k=>GEAR[k].s===s))];
-  let h=`<h2 style="text-align:center">${SLOTS[s]} de ${u.name}</h2>`;
-  h+=cur?`<div class="grow2"><span class="ic">${GEAR[cur].ic}</span><div><b class="r${GEAR[cur].t}">${GEAR[cur].n}</b> <span class="note">· ${RANK[GEAR[cur].t]} · equipado</span><div class="note">${gearTxt(cur)}</div></div><button class="btn alt ibtn" data-un>Quitar</button></div>`:`<p class="note" style="text-align:center">Nada equipado en este hueco.</p>`;
-  h+=opts.length?'<h3>En el arsenal</h3>'+opts.map(k=>`<div class="grow2"><span class="ic">${GEAR[k].ic}</span><div><b class="r${GEAR[k].t}">${GEAR[k].n}</b> <span class="note">· ${RANK[GEAR[k].t]}${arsenal().filter(x=>x===k).length>1?' · ×'+arsenal().filter(x=>x===k).length:''}</span><div class="note">${gearTxt(k)}</div></div><button class="btn ibtn" data-eq="${k}">Equipar</button></div>`).join(''):`<p class="note" style="text-align:center">No hay ${SLOTS[s].toLowerCase()}s en el arsenal. Cómpralas al mercader 🧳 o gánalas en emboscadas de élite, cofres y fortalezas.</p>`;
+  const all=[...new Set(arsenal().filter(k=>GEAR[k].s===s))],opts=all.filter(k=>canWear(u,k)),no=all.filter(k=>!canWear(u,k));
+  let h=`<h2 style="text-align:center">${SLOTS[s]} de ${u.name}</h2>`+(s!=='amuleto'&&HEQ[u.kind]?`<p class="note" style="text-align:center">${u.cls}: ${s==='arma'?HEQ[u.kind].w.map(x=>GTYPE[x].ic+' '+GTYPE[x].n).join(', '):HEQ[u.kind].a.map(x=>GTYPE[x].ic+' '+GTYPE[x].n).join(', ')}</p>`:'');
+  h+=cur?`<div class="grow2"><span class="ic">${GEAR[cur].ic}</span><div><b class="r${GEAR[cur].t}">${GEAR[cur].n}</b> <span class="note">· ${gKind(cur)} · equipado</span><div class="note">${gearTxt(cur)}</div></div><button class="btn alt ibtn" data-un>Quitar</button></div>`:`<p class="note" style="text-align:center">Nada equipado en este hueco.</p>`;
+  h+=opts.length?'<h3>En el arsenal</h3>'+opts.map(k=>`<div class="grow2"><span class="ic">${GEAR[k].ic}</span><div><b class="r${GEAR[k].t}">${GEAR[k].n}</b> <span class="note">· ${gKind(k)}${arsenal().filter(x=>x===k).length>1?' · ×'+arsenal().filter(x=>x===k).length:''}</span><div class="note">${gearTxt(k)}</div></div><button class="btn ibtn" data-eq="${k}">Equipar</button></div>`).join(''):`<p class="note" style="text-align:center">No hay ${s==='amuleto'?'abalorios':SLOTS[s].toLowerCase()+'s'} para ${u.name} en el arsenal. Cómpra${s==='amuleto'?'los':'las'} al mercader 🧳 o gána${s==='amuleto'?'los':'las'} en emboscadas de élite, cofres y fortalezas.</p>`;
+  if(no.length)h+=`<p class="note" style="text-align:center;opacity:.7">${u.name} no puede usar: ${no.map(k=>GEAR[k].ic+' '+GEAR[k].n).join(', ')}.</p>`;
   h+='<button class="btn alt" data-x>Cerrar</button>';
   B2.innerHTML=h;const M=$('#gearModal');M.hidden=false;sfx('page');
   const done=t=>{M.hidden=true;renderShop(mode);if(t)note(t)};
@@ -1839,7 +1946,7 @@ function renderShop(mode){
       box.insertAdjacentHTML('beforeend','<h3>Equipo a la venta</h3>');
       if(!(run.stock||[]).length)box.insertAdjacentHTML('beforeend','<span class="note">El mercader ya no tiene más equipo.</span>');
       (run.stock||[]).forEach((k,i)=>{const g=GEAR[k],c=gearPrice(k),row=document.createElement('div');row.className='slot itrow';
-        row.innerHTML=`<span class="ic g">${g.ic}</span><div class="grow"><b class="r${g.t}">${g.n}</b> <span class="note">· ${SLOTS[g.s]} ${rankOf(k)}</span><div class="note">${gearTxt(k)}</div></div>`;
+        row.innerHTML=`<span class="ic g">${g.ic}</span><div class="grow"><b class="r${g.t}">${g.n}</b> <span class="note">· ${gKind(k)}</span><div class="note">${gearTxt(k)}</div><div class="note whou">${whoUse(k)}</div></div>`;
         const b=document.createElement('button');b.className='btn ibtn';b.textContent='Comprar · '+c;b.disabled=run.gold<c;
         b.onclick=()=>{sfx('coins');run.gold-=c;run.stock.splice(i,1);arsenal().push(k);renderShop(mode);note(`Compras ${g.n.toLowerCase()}: ya está en el arsenal. Toca un hueco de equipo de un héroe para ponérselo.`)};
         row.appendChild(b);box.appendChild(row)});
@@ -1884,7 +1991,7 @@ function renderShop(mode){
     if(arsenal().length){box.insertAdjacentHTML('beforeend',`<h3>Arsenal de la compañía (${arsenal().length})</h3>`);
       const cnt={};for(const k of arsenal())cnt[k]=(cnt[k]||0)+1;
       Object.keys(cnt).sort((a,b)=>GEAR[b].t-GEAR[a].t).forEach(k=>{const g=GEAR[k],row=document.createElement('div');row.className='slot itrow';
-        row.innerHTML=`<span class="ic g">${g.ic}</span><div class="grow"><b class="r${g.t}">${g.n}</b>${cnt[k]>1?' ×'+cnt[k]:''} <span class="note">· ${SLOTS[g.s]} ${rankOf(k)}</span><div class="note">${gearTxt(k)}</div></div>`;
+        row.innerHTML=`<span class="ic g">${g.ic}</span><div class="grow"><b class="r${g.t}">${g.n}</b>${cnt[k]>1?' ×'+cnt[k]:''} <span class="note">· ${gKind(k)}</span><div class="note">${gearTxt(k)}</div><div class="note whou">${whoUse(k)}</div></div>`;
         if(shop){const b=document.createElement('button');b.className='btn alt ibtn';const v=gearSell(k);b.textContent='Vender · '+v;b.onclick=()=>{sfx('coins');arsenal().splice(arsenal().indexOf(k),1);run.gold+=v;renderShop(mode);note(`Vendes ${g.n.toLowerCase()} por ${v} oro.`)};row.appendChild(b)}
         box.appendChild(row)});
       if(!shop)box.insertAdjacentHTML('beforeend','<span class="note">Toca un hueco de equipo de un héroe para ponérselo. Puedes vender equipo al mercader 🧳.</span>')}
@@ -3255,7 +3362,7 @@ function victory(){
   if(B.kind==='boss'){const bn=(B.units.find(u=>u.boss)||{}).name||'el jefe';chron(`La compañía asaltó la fortaleza y derrotó a ${bn}${B.bossBy&&B.bossBy.team==='p'?`. ${heroTxt(B.bossBy)} asestó el golpe final`:''}.`)}
   else if(B.kind==='elite')chron(`Una emboscada de élite cayó sobre la compañía; ${B.kills} enemigos no volvieron a levantarse.`);
   let drop=null;
-  if(B.kind==='boss'){drop=lootLegend();if(GEAR[drop].t===4)chron(`Entre los tesoros de la fortaleza, la compañía encontró ${GEAR[drop].n}, un objeto de leyenda.`)}
+  if(B.kind==='boss'){drop=lootLegend(bossKeyOf());if(GEAR[drop].t===4)chron(`Entre los tesoros de la fortaleza, la compañía encontró ${GEAR[drop].n}, un objeto de leyenda.`)}
   else if(B.kind==='elite')drop=rollGear(Math.min(3,gearTier(B.stage)+(Math.random()<.25?1:0)));
   if(drop)arsenal().push(drop);
   const bk=B.kind==='boss'?bossKeyOf():null,bBio=B.biome,bSt=B.stage;
@@ -3264,7 +3371,7 @@ function victory(){
   run.report=`<b class="gold">Victoria en la etapa ${B.stage}</b>
     <span>Botín: ${base} oro${B.loot?` + ${B.loot} de saqueo`:''} · Enemigos derrotados: ${B.kills} · Turnos: ${B.turn}</span>
     <span class="note">${cH?'La compañía recupera un 20% de vida al acampar (Fácil). ':'Las heridas no se curan solas. '}Para curarse del todo o evolucionar, busca una taberna 🍺 en el mapa.</span>
-    ${drop?`<span>🎁 Botín: <b>${gName(drop)}</b> <span class="note">(${SLOTS[GEAR[drop].s].toLowerCase()} ${rankOf(drop)}, al arsenal)</span></span>`:''}
+    ${drop?`<span>🎁 Botín: <b>${gName(drop)}</b> <span class="note">(${gKind(drop).toLowerCase()}, al arsenal)</span></span>`:''}
     ${epis.map(t=>`<span class="gold">📜 ${t}</span>`).join('')}
     ${brewed?`<span style="color:#8fe08f">🧪 El alquimista destila ${brewed} ${brewed>1?'pociones':'poción'} para la mochila.</span>`:''}
     ${fallenNow.length?`<span style="color:var(--red)">Caídos: ${fallenNow.map(f=>f.name+' ('+f.cls+')').join(', ')}</span>`:''}
@@ -3345,6 +3452,7 @@ const FOE_INFO={
   demonio:'Jefe del Volcán: el enemigo más fuerte. Inmune a la lava; no luches junto a ella.',
 };
 const GNOTE={
+  equipo:'Cada héroe solo puede llevar ciertos <b>tipos de armadura</b> (tela, cuero, malla o placas) y de <b>arma</b>. Los <b>abalorios</b> los lleva cualquiera. Rangos: <span class="r1">común</span>, <span class="r2">raro</span>, <span class="r3">épico</span> y <span class="r4">legendario</span> (solo de jefes).',
   terrenos:'El terreno donde está el <b>defensor</b> le da DEF y EVA. El terreno donde está el <b>atacante</b> puede darle acierto o alcance. MOV es lo que cuesta entrar en la casilla.',
   enemigos:'Cada región tiene sus propios enemigos y su jefe. Estadísticas a nivel 1: los enemigos <b>se hacen más fuertes</b> a medida que avanzas de etapa.',
   heroes:'Contrata héroes en la taberna con tu oro. Cada clase tiene una <b>habilidad</b> que se recarga tras usarla. Al <b>nivel 10 y 20</b> pueden <b>evolucionar</b> en las <b>tabernas 🍺</b> del mapa pagando oro (allí también se curan). El <b>mercader 🧳</b> vende pociones: el botón <b>Objeto</b> las usa en combate y gasta la acción del héroe. Si un héroe cae, lo pierdes para siempre. Hay <b>6 héroes secretos</b>: solo verás su silueta y el reto para desbloquearlos.',
@@ -3377,13 +3485,19 @@ function renderGuide(tab){
     const cd=a.cd===1?'cada turno':`cada ${a.cd} turnos`;
     const evo=EVO[k].map((e,i)=>`<div class="evo"><canvas data-por="${k}@${i+1}"></canvas><div><b>${e.name}</b> <span class="note">Nv ${EVO_LVL[i]} · ${EVO_COST[i]} oro</span><br>${e.desc}</div></div>`).join('');
     const row=guideRow(portraitCanvas(k,'p'),`<div class="tn">${c.name} <span class="gold" style="font-size:13px">· ${c.cost} oro</span></div><div class="sub">${role}</div>
-      ${c.secret?`<p class="ab">${locked?'Cómo desbloquearlo':'Desbloqueado'}: ${c.unlock}</p>`:''}${tagHtml(tags)}
+      ${c.secret?`<p class="ab">${locked?'Cómo desbloquearlo':'Desbloqueado'}: ${c.unlock}</p>`:''}${tagHtml(tags)}<p class="ab">Equipo: ${heqTxt(k)}</p>
       <div class="ab"><b>${a.name}</b> (${cd}${a.rng?', alcance '+rngTxt(a.rng):''}): ${a.desc}</div>
       ${(c.pas||[]).map(q=>`<p class="ab">${PAS[q]}</p>`).join('')}<p>${c.lore}</p><p class="tip">Consejo: ${tip}</p>
       <div class="evos"><div class="sub">Evoluciones</div>${evo}</div>`);
     row.querySelectorAll('canvas[data-por]').forEach(cv=>{drawPortrait(cv,cv.dataset.por,'p');if(locked)silhouette(cv)});
     if(locked)silhouette(row.querySelector('canvas.por'));
     L.appendChild(row)}
+  if(tab==='equipo'){const groups=[...Object.keys(GTYPE).filter(c=>!['tela','cuero','malla','placas'].includes(c)).map(c=>['arma',c]),...['tela','cuero','malla','placas'].map(c=>['armadura',c]),['amuleto',null]];
+    for(const[sl,c]of groups){const ks=Object.keys(GEAR).filter(k=>GEAR[k].s===sl&&(c?GEAR[k].c===c:true)).sort((a,b)=>GEAR[a].t-GEAR[b].t);
+      const hs=c?Object.keys(HEQ).filter(h=>(sl==='arma'?HEQ[h].w:HEQ[h].a).includes(c)):[],hl=hs.filter(isOpen).length,who=c?hs.filter(isOpen).map(h=>CLASSES[h].name).join(', ')+(hs.length>hl?`${hl?' · ':''}${hs.length-hl} secreto${hs.length-hl>1?'s':''}`:''):'cualquier héroe';
+      const ic=document.createElement('div');ic.className='gico';ic.textContent=c?GTYPE[c].ic:'📿';
+      L.appendChild(guideRow(ic,`<div class="tn">${c?(sl==='arma'?GTYPE[c].n:'Armadura de '+GTYPE[c].n.toLowerCase()):'Abalorios'}</div><div class="sub">${who}</div>`+
+        ks.map(k=>`<p><b class="r${GEAR[k].t}">${GEAR[k].ic} ${GEAR[k].n}</b> · ${gearTxt(k)}${GEAR[k].b?` <span class="note">(${FOES[GEAR[k].b].name})</span>`:''}</p>`).join('')))}}
   if(tab==='enemigos')for(const k in FOES){const f=FOES[k],desc=FOE_INFO[k],b=BIOMES[f.reg];
     const when=b.name+(f.boss?' · jefe (etapa '+(b.from+REGION_LEN-1)+')':f.late?' · desde la etapa '+(b.from+REGION_LEN/2):' · desde la etapa '+b.from);
     const tags=statTags(f);if(f.magic)tags.push(['no','Mágico']);if(f.heals)tags.push(['up','Cura a aliados']);if(f.boss)tags.push(['dn','Jefe']);
@@ -3419,7 +3533,7 @@ function saveGame(){
 }
 function loadGame(i){
   i=i||latestSlot();const d=slotRead(i);if(!d||!d.run)return;$('#slotModal').hidden=true;
-  run=d.run;run.slot=i;run.mode=run.mode||'campaign';run.newUnl=run.newUnl||[];run.company=run.company||pick(COMPANIES);run.log=run.log||[];run.items=run.items||{};run.arsenal=run.arsenal||[];
+  run=d.run;run.slot=i;run.mode=run.mode||'campaign';run.arsenal=run.arsenal||[];fixGear();run.newUnl=run.newUnl||[];run.company=run.company||pick(COMPANIES);run.log=run.log||[];run.items=run.items||{};run.arsenal=run.arsenal||[];
   const all=[...run.squad,...run.fallen,...(d.battle?d.battle.units.filter(u=>!u.ref):[])];uid=Math.max(1,...all.map(u=>u.id||0))+1;
   if(d.battle){const b=d.battle;ROWS=b.m.length;COLS=b.m[0].length;
     B={...b,cam:null,map:null,mapK:0,phase:'busy',sel:null,mode:'idle',reach:null,targets:[],pending:null,abilMode:false,floats:[],fx:[],banner:null,origin:null,shake:0,inspect:null,threat:null,post:false,
