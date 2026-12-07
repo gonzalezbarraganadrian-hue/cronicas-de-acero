@@ -3134,11 +3134,13 @@ try{Object.assign(AU,JSON.parse(localStorage.getItem('cda_audio')||'{}'))}catch(
 function auSave(){try{localStorage.setItem('cda_audio',JSON.stringify(AU))}catch(e){}}
 function auInit(){
   if(AC)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
-  try{AC=new C()}catch(e){AC=null;return}
-  MASTER=AC.createDynamicsCompressor();MASTER.threshold.value=-16;MASTER.knee.value=12;MASTER.ratio.value=4;MASTER.connect(AC.destination);
-  RV=AC.createConvolver();RV.buffer=auImpulse(2.4,2.8);const rg=AC.createGain();rg.gain.value=.5;RV.connect(rg);rg.connect(MASTER);
+  // latencia «balanced»: un búfer algo mayor evita cortes en móviles cuando el dibujo ocupa la CPU
+  try{AC=new C({latencyHint:'balanced'})}catch(e){try{AC=new C()}catch(e2){AC=null;return}}
+  MASTER=AC.createDynamicsCompressor();MASTER.threshold.value=-10;MASTER.knee.value=10;MASTER.ratio.value=3;MASTER.attack.value=.006;MASTER.release.value=.2;MASTER.connect(AC.destination);
+  // reverberación más corta y sin graves (los graves reverberados eran la «niebla» que lo emborronaba todo)
+  RV=AC.createConvolver();RV.buffer=auImpulse(1.5,3.4);const rh=AC.createBiquadFilter();rh.type='highpass';rh.frequency.value=320;rh.Q.value=.6;const rg=AC.createGain();rg.gain.value=.36;RV.connect(rh);rh.connect(rg);rg.connect(MASTER);
   MB=AC.createGain();SB=AC.createGain();MB.gain.value=0;SB.gain.value=0;MB.connect(MASTER);SB.connect(MASTER);auApply();
-  setInterval(musTick,60);if(MUS.want!==undefined){const w=MUS.want;MUS.want=undefined;MUS.key=null;musGo(w)}
+  setInterval(musTick,80);if(MUS.want!==undefined){const w=MUS.want;MUS.want=undefined;MUS.key=null;musGo(w)}
 }
 function auImpulse(sec,dec){const n=AC.sampleRate*sec|0,b=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,dec)*(i<AC.sampleRate*.01?i/(AC.sampleRate*.01):1)}return b}
 function auApply(){if(!AC)return;const t=AC.currentTime;MB.gain.setTargetAtTime(AU.mOn?AU.mv*.85:0,t,.15);SB.gain.setTargetAtTime(AU.sOn?AU.sv:0,t,.05)}
@@ -3147,11 +3149,13 @@ function auApply(){if(!AC)return;const t=AC.currentTime;MB.gain.setTargetAtTime(
 // ---------- piezas básicas ----------
 const mf=m=>440*Math.pow(2,(m-69)/12);
 let _nb=null;const NB=()=>_nb||(_nb=(()=>{const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b})());
-function dst(bus,wet){const g=AC.createGain();g.connect(bus);if(wet){const s=AC.createGain();s.gain.value=wet;g.connect(s);s.connect(RV)}return g}
+function dst(bus,wet){const g=AC.createGain();g.connect(bus);if(wet){const s=AC.createGain();s.gain.value=wet;g.connect(s);s.connect(RV);g._s=s}return g}
+// desconecta la cadena de una nota cuando acaba (algunos navegadores móviles acumulan nodos y el audio acaba trabándose)
+function fin(src,...ns){src.onended=()=>{for(const n of ns)if(n){try{n.disconnect()}catch(e){}if(n._s)try{n._s.disconnect()}catch(e){}}}}
 function tone(bus,t,f,dur,vol,type='sine',f2,wet=.15,atk=.004){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
-  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dst(bus,wet));o.start(t);o.stop(t+dur+.05)}
+  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+dur);const d=dst(bus,wet);o.connect(g);g.connect(d);fin(o,o,g,d);o.start(t);o.stop(t+dur+.05)}
 function noise(bus,t,dur,vol,freq,type='bandpass',q=1,wet=.15,f2,atk=.003){const s=AC.createBufferSource();s.buffer=NB();s.loop=true;const f=AC.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(freq,t);if(f2)f.frequency.exponentialRampToValueAtTime(f2,t+dur);f.Q.value=q;
-  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(dst(bus,wet));s.start(t,Math.random()*.5);s.stop(t+dur+.05)}
+  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+dur);const d=dst(bus,wet);s.connect(f);f.connect(g);g.connect(d);fin(s,s,f,g,d);s.start(t,Math.random()*.5);s.stop(t+dur+.05)}
 // laúd: cuerda punteada (Karplus-Strong), con caché por nota
 const KS={};
 function ksBuf(m,dec){const k=m+'|'+dec;if(KS[k])return KS[k];const sr=AC.sampleRate,f=mf(m),len=sr*2.4|0,b=AC.createBuffer(1,len,sr),d=b.getChannelData(0);
@@ -3159,7 +3163,7 @@ function ksBuf(m,dec){const k=m+'|'+dec;if(KS[k])return KS[k];const sr=AC.sample
   let idx=0;for(let i=0;i<len;i++){const a=r[idx],b2=r[(idx+1)%Ni];d[i]=a;r[idx]=dec*.5*(a+b2);idx=(idx+1)%Ni}
   b._pr=f/(sr/(Ni-.5));return KS[k]=b}
 function pluck(bus,t,m,dur=1.4,vol=.4,wet=.3,dec=.996){const s=AC.createBufferSource();s.buffer=ksBuf(m,dec);s.playbackRate.value=s.buffer._pr||1;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(8000,mf(m)*6+800);
-  const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.setTargetAtTime(.0001,t+dur,.09);s.connect(lp);lp.connect(g);g.connect(dst(bus,wet));s.start(t);s.stop(t+dur+.6)}
+  const g=AC.createGain();g.gain.setValueAtTime(vol,t);g.gain.setTargetAtTime(.0001,t+dur,.09);const d=dst(bus,wet);s.connect(lp);lp.connect(g);g.connect(d);fin(s,s,lp,g,d);s.start(t);s.stop(t+dur+.6)}
 function strum(bus,t,ms,vol=.22,wet=.3,gap=.022,dur=1.6){ms.forEach((m,i)=>pluck(bus,t+i*gap,m,dur,vol*(1-i*.08),wet))}
 function flute(bus,t,m,dur,vol=.16,wet=.4){const f=mf(m),o=AC.createOscillator();o.type='triangle';o.frequency.value=f;
   const v=AC.createOscillator();v.frequency.value=5.3;const vg=AC.createGain();vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.007,t+Math.min(.4,dur));v.connect(vg);vg.connect(o.frequency);
@@ -3287,13 +3291,13 @@ function compose(region,mode){
   let lead=base.lead;if(boss)lead='horn';
   for(let bar=0;bar<8;bar++){const B0=bar*4,ch=base.prog[bar%4];
     // bajo / bordón
-    if(base.bass==='drone'||boss)add(B0,(bus,t,bt)=>drone(bus,t,lowRoot+sc[ch%sc.length]-(enemy?12:0)+(lowRoot<40?12:0),bt*4,calm?.035:.045));
+    if(base.bass==='drone'||boss)add(B0,(bus,t,bt)=>drone(bus,t,lowRoot+sc[ch%sc.length]+(lowRoot<40?12:0),bt*4,calm?.035:enemy?.038:.045));
     else{add(B0,(bus,t,bt)=>pluck(bus,t,deg(ch,-2),bt*2,.32,.2,.997));add(B0+2,(bus,t,bt)=>pluck(bus,t,deg(ch+4,-2),bt*2,.25,.2,.997))}
     // armonía del laúd
     const chord=[deg(ch,-1),deg(ch+2,-1),deg(ch+4,-1),deg(ch+7,-1)];
     if(base.harm==='strum8'&&!calm)for(let b=0;b<4;b+=.5)add(B0+b,(bus,t)=>strum(bus,t,b%1?chord.slice(1):chord,.1,.25,.012,.4));
     else if(calm){add(B0,(bus,t,bt)=>strum(bus,t,chord,.14,.35,.05,bt*4));if(bar%2)add(B0+2,(bus,t,bt)=>strum(bus,t,chord.slice(1),.09,.35,.05,bt*2))}
-    else{[0,1,2,3,0,2,1,3].forEach((n,i)=>add(B0+i*.5,(bus,t,bt)=>pluck(bus,t,chord[n]+(enemy?-12:0),bt*.9,.14,.25)))}
+    else{[0,1,2,3,0,2,1,3].forEach((n,i)=>add(B0+i*.5,(bus,t,bt)=>pluck(bus,t,chord[n],bt*.9,enemy?.12:.14,.25)))}
     // percusión
     const pp=boss?PERC.boss:enemy?PERC.slow:(calm?(region==='tavern'?PERC.jig:null):PERC[base.perc]);
     if(pp)for(const[k,b]of pp)add(B0+b,(bus,t)=>drum(bus,t,k,(k==='boom'?.24:k==='dum'?.2:.15)*(calm?.6:1),.12));
@@ -3323,9 +3327,12 @@ function musGo(key,delay=0){
   const st=Math.max(t+.15,MUS.quietUntil||0)+delay;bus.gain.setValueAtTime(.0001,st);bus.gain.linearRampToValueAtTime(1,st+1.2);
   Object.assign(MUS,{bus,ev:c.ev,beat:c.beat,len:c.len,t0:st,i:0,loop:0});
 }
-function musTick(){if(!AC||!MUS.ev||!MUS.bus)return;const ahead=AC.currentTime+.3;
+// la música se programa con 0,8 s de adelanto; si el juego estuvo ocupado y nos hemos retrasado,
+// la canción se desplaza en el tiempo (una pausa breve) en lugar de saltarse notas a trompicones
+function musTick(){if(!AC||!MUS.ev||!MUS.bus||AC.state!=='running')return;const now=AC.currentTime,ahead=now+.8;
+  {const e=MUS.ev[MUS.i],tt=MUS.t0+(MUS.loop*MUS.len+e[0])*MUS.beat;if(tt<now+.03)MUS.t0+=now+.06-tt}
   for(let n=0;n<200;n++){const e=MUS.ev[MUS.i],tt=MUS.t0+(MUS.loop*MUS.len+e[0])*MUS.beat;if(tt>ahead)break;
-    if(tt>=AC.currentTime-.05&&AU.mOn)try{e[1](MUS.bus,tt,MUS.beat)}catch(err){}
+    if(AU.mOn)try{e[1](MUS.bus,tt,MUS.beat)}catch(err){}
     MUS.i++;if(MUS.i>=MUS.ev.length){MUS.i=0;MUS.loop++}}}
 function jingle(name){if(!AC)return;const d=sfx(name)||0;MUS.quietUntil=AC.currentTime+d;musGo(null)}
 // tema según la pantalla
