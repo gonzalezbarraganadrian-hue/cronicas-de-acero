@@ -38,3 +38,13 @@ node tools/simulador/simular.js 200 facil,normal,dificil,pesadilla 3
 
 Argumentos: partidas por dificultad, dificultades y páginas en paralelo. Un cuarto argumento opcional carga un archivo JS de «variante» para probar cambios de equilibrio sin tocar el juego. Necesita Playwright con Chromium. El último informe queda en `tools/simulador/informe.md`. La IA juega peor que una persona, así que sirven más las comparaciones entre versiones que los números absolutos.
 
+## Historia
+
+La Corona de Acero se rompió en cinco esquirlas, y cada una convirtió en tirano a quien la recogió: el Señor de la Guerra, el Rey Lagarto, la Reina del Hielo, el Faraón no muerto y el Demonio de fuego. El Cronista, que escribe la crónica de cada compañía, encarga a la tuya reunir las esquirlas y deshacer la corona en la Forja del Volcán.
+
+- **Intro** al empezar cada partida. La primera vez es completa; en las siguientes, el Cronista recuerda cómo acabó la compañía anterior (dónde cayó y a manos de quién), cuenta un rumor de taberna y presenta a la nueva compañía.
+- **Escenas con cada jefe**, antes y después del combate. Lo que dicen cambia según lo que ya ha pasado: la primera vez, si ya mataron a una compañía anterior (y la nombran) o si ya fueron vencidos antes.
+- **Una escena al entrar en cada región**, distinta la primera vez y las siguientes.
+- **Páginas perdidas:** cada jefe vencido por primera vez y cada final desvelan una página del misterio (8 en total). Se leen en el Salón de la Fama.
+- **El final cambia** las tres primeras veces que una compañía llega a la Forja, hasta desvelar quién es en realidad el Cronista. Después hay un epílogo que nombra a los héroes de la compañía y a los caídos. Al terminar se elige entre cerrar la crónica (queda en el Salón con 👑) o seguir en las Tierras salvajes.
+- Todas las escenas usan ilustraciones en pixel art y se pueden saltar con «Saltar».

@@ -210,6 +210,20 @@ canvas.px,canvas.por{image-rendering:pixelated;image-rendering:crisp-edges}
 .parch .epi{color:var(--inkr)}
 #chronModal,#hallModal{position:fixed;align-items:center}
 #chronModal .sheet,#hallModal .sheet{max-width:520px}
+#story{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:44px max(14px,env(safe-area-inset-left,0px)) 16px;background:radial-gradient(ellipse at 50% 30%,#241a32,#07060c 75%);cursor:pointer;overflow-y:auto}
+#story.dark{background:#000}
+.stbox{width:100%;max-width:520px;display:grid;gap:14px}
+#stArt{width:100%;height:auto;aspect-ratio:16/9;border:3px solid #000;box-shadow:0 0 0 2px var(--gold-dk),0 10px 30px rgba(0,0,0,.6)}
+#stArt.in{animation:stIn .6s ease-out}
+@keyframes stIn{from{opacity:0;filter:brightness(1.8)}to{opacity:1;filter:none}}
+.stText{padding:14px 16px 12px!important;display:grid;gap:8px;align-content:start}
+#stWho{font-family:var(--f-display);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--inkr)}
+#stTx{font-family:var(--f-book);font-size:18px;line-height:1.45;color:var(--inkb);min-height:5.8em}
+#stTx.narr{font-style:italic}
+#stBtns{display:grid;gap:8px}#stBtns:empty{display:none}
+#stHint{font-size:13px;color:#7a5a32;text-align:right;font-family:var(--f-book);font-style:italic}
+#stSkip{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:2;background:rgba(0,0,0,.45);color:var(--cream);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 10px;font:700 12px var(--f-body);cursor:pointer}
+.lostp .locked{opacity:.55}
 .compname{display:flex;align-items:center;gap:8px;justify-content:center;font-family:var(--f-book);font-size:18px;color:#f1dca0;padding:6px 10px}
 .compname button{padding:4px 9px!important;font-size:14px!important}
 .hallrow{display:grid;gap:2px;text-align:left;padding:10px;font:inherit;color:inherit;cursor:pointer;background:rgba(255,248,225,.45);border:1px solid #a08050;border-radius:6px}
@@ -419,6 +433,8 @@ h3{color:#d2bd92}
   <div class="modal" id="chronModal" hidden><div class="sheet parch chron" id="chronBody"></div></div>
   <div class="modal" id="hallModal" hidden><div class="sheet parch" style="display:grid;gap:10px"><h2 style="text-align:center">🏛 Salón de la Fama</h2><div id="hallList" style="display:grid;gap:8px"></div><button class="btn alt" id="hallX">Cerrar</button></div></div>
   <div id="toast" hidden></div>
+  <div id="story" hidden><button id="stSkip">Saltar ⏭</button><div class="stbox"><canvas id="stArt" class="px" width="192" height="108"></canvas>
+    <div class="parch stText"><div id="stWho"></div><p id="stTx"></p><div id="stBtns"></div><div id="stHint" hidden>toca para continuar ▸</div></div></div></div>
 
   <section class="screen" id="s-over" hidden>
     <h2 id="overTitle" style="font-size:26px;color:var(--red);text-align:center;margin-top:20px">Derrota</h2>
@@ -1640,7 +1656,7 @@ function chronHTML(c,live){
   const roll=(c.squad||[]).map(u=>`<div>⚔ ${u.name}${u.epi?` <span class="epi">«${u.epi}»</span>`:''} — ${u.cls}, Nv ${u.lvl}</div>`).join('')+
     (c.fallen||[]).map(u=>`<div class="dead">✝ ${u.name}${u.epi?` <span class="epi">«${u.epi}»</span>`:''} — ${u.cls}, Nv ${u.lvl}</div>`).join('');
   return `<div class="ctitle">Crónica de la ${c.company.replace(/^Compañía /,'Compañía ')}</div>
-    <div class="csub">${DIFF[c.diff||'normal'].n} · ${live?'hasta la etapa '+c.stage+', y la historia continúa':'llegó hasta la etapa '+c.stage}</div>${ORN}
+    <div class="csub">${DIFF[c.diff||'normal'].n} · ${live?'hasta la etapa '+c.stage+', y la historia continúa':c.won?'llevó las cinco esquirlas a la Forja · etapa '+c.stage:'llegó hasta la etapa '+c.stage}</div>${ORN}
     ${books.map(b=>`<div class="book"><h4>Libro ${ROMAN(b.ri)} · ${biomeName(b.ri*REGION_LEN+1)}</h4>${b.items.map(e=>`<p>${e.s?`<span class="st">Etapa ${e.s}</span>`:''}${e.t}</p>`).join('')}</div>`).join('')||'<p><i>Aún no hay nada escrito. La compañía no ha salido de la taberna.</i></p>'}
     ${ORN}<h4 style="text-align:center;font-family:var(--f-display);color:var(--inkr);margin:0;font-size:13px;letter-spacing:.1em">LA COMPAÑÍA</h4><div class="roll">${roll||'<i>Nadie.</i>'}</div>
     <p class="note" style="text-align:center;font-family:var(--f-body)">Batallas ganadas: ${c.battles||0} · Enemigos abatidos: ${c.kills||0}</p>`;
@@ -1649,13 +1665,14 @@ function openChron(c,live){$('#chronBody').innerHTML=chronHTML(c,live)+'<button 
 const HALL_KEY='cda_hall';
 const readHall=()=>{try{return JSON.parse(localStorage.getItem(HALL_KEY)||'[]')||[]}catch(e){return[]}};
 function saveHall(){if(!run||run.test)return;const slim=u=>({name:u.name,cls:u.cls,epi:u.epi||'',lvl:u.lvl});
-  const h=readHall();h.push({company:run.company||'Compañía sin nombre',diff:run.diff,stage:run.stage,battles:run.battles,kills:run.kills,date:Date.now(),log:(run.log||[]).slice(-120),squad:run.squad.map(slim),fallen:run.fallen.map(slim)});
-  h.sort((a,b)=>b.stage-a.stage||b.date-a.date);try{localStorage.setItem(HALL_KEY,JSON.stringify(h.slice(0,15)))}catch(e){}}
+  const h=readHall();h.push({company:run.company||'Compañía sin nombre',diff:run.diff,stage:run.stage,battles:run.battles,kills:run.kills,won:!!run.won,date:Date.now(),log:(run.log||[]).slice(-120),squad:run.squad.map(slim),fallen:run.fallen.map(slim)});
+  h.sort((a,b)=>(b.won?1:0)-(a.won?1:0)||b.stage-a.stage||b.date-a.date);try{localStorage.setItem(HALL_KEY,JSON.stringify(h.slice(0,15)))}catch(e){}}
 function openHall(){const h=readHall(),L=$('#hallList');L.innerHTML='';
   if(!h.length)L.innerHTML='<p style="text-align:center;font-family:var(--f-book);font-size:16px"><i>Todavía no hay leyendas. Cuando una compañía caiga, su crónica quedará aquí para siempre.</i></p>';
   h.forEach((c,i)=>{const b=document.createElement('button');b.className='hallrow';const all=[...c.squad,...c.fallen],best=all.filter(u=>u.epi);
-    b.innerHTML=`<b>${i+1}. ${c.company}</b><span style="font-size:13px">${DIFF[c.diff||'normal'].n} · Etapa ${c.stage} · ${c.battles} batallas · ${c.kills} enemigos</span>${best.length?`<span style="font-family:var(--f-book);font-size:14px">${best.slice(0,3).map(u=>u.name+' <span class="epi">«'+u.epi+'»</span>').join(', ')}</span>`:''}<span class="note">${new Date(c.date).toLocaleDateString('es-ES')} · toca para leer su crónica</span>`;
+    b.innerHTML=`<b>${c.won?'👑 ':''}${i+1}. ${c.company}</b><span style="font-size:13px">${DIFF[c.diff||'normal'].n} · Etapa ${c.stage} · ${c.battles} batallas · ${c.kills} enemigos</span>${best.length?`<span style="font-family:var(--f-book);font-size:14px">${best.slice(0,3).map(u=>u.name+' <span class="epi">«'+u.epi+'»</span>').join(', ')}</span>`:''}<span class="note">${new Date(c.date).toLocaleDateString('es-ES')} · toca para leer su crónica</span>`;
     b.onclick=()=>openChron(c,false);L.appendChild(b)});
+  L.insertAdjacentHTML('beforeend',pagesHTML());
   $('#hallModal').hidden=false;if(typeof sfx==='function')sfx('page')}
 function newRun(diff='normal'){run={company:pick(COMPANIES),log:[],diff,gold:DIFF[diff].gold,stage:0,squad:[],fallen:[],kills:0,earned:0,offers:[],first:true,battles:0,items:{}}}
 // ================= objetos (mochila) =================
@@ -1892,7 +1909,7 @@ function renderShop(mode){
   }
   // botón de partida
   const dep=$('#bDepart');
-  dep.textContent=start?'Al mapa':'Ver mapa';dep.disabled=!run.squad.length;dep.onclick=()=>{if(run.first&&!(run.log||[]).length)chron(`La ${run.company} partió de la taberna con ${run.squad.length} mercenarios: ${run.squad.map(u=>u.name+' el '+u.cls.toLowerCase()).join(', ')}.`,1);run.first=false;openMap()};
+  dep.textContent=start?'Al mapa':'Ver mapa';dep.disabled=!run.squad.length;dep.onclick=async()=>{const intro=run.first;if(run.first&&!(run.log||[]).length)chron(`La ${run.company} partió de la taberna con ${run.squad.length} mercenarios: ${run.squad.map(u=>u.name+' el '+u.cls.toLowerCase()).join(', ')}.`,1);run.first=false;if(intro){dep.disabled=true;await storyIntro();dep.disabled=false}openMap()};
   if(camp)saveGame();
   musShop(mode);
 }
@@ -1936,7 +1953,7 @@ function genRegion1(){
   for(const n of Object.values(nodes)){if(n.type==='rest'&&n.next.some(id=>nodes[id].type==='rest'))n.type='treasure';if(n.type==='tavern'&&n.next.some(id=>nodes[id].type==='tavern'))n.type='normal';if(n.type==='merchant'&&n.next.some(id=>nodes[id].type==='merchant'))n.type='normal'}
   return{start,R:NR,nodes,rows,pos:null,sel:null,trail:[]};
 }
-function openMap(){if(!run.map||run.map.pos==='boss'){run.map=genRegion();chron(`La compañía se adentró en ${regionIdx(run.map.start)>=REGIONS.length?'las Tierras salvajes':{pradera:'las Praderas',cienaga:'las Ciénagas',tundra:'la Tundra helada',desierto:'el Desierto',volcan:'el Volcán'}[biomeOf(run.map.start)]}.`,run.map.start)}run.onMap=true;show('s-map');renderMap(true);saveGame()}
+function openMap(){const fresh=!run.map||run.map.pos==='boss';if(fresh){run.map=genRegion();chron(`La compañía se adentró en ${regionIdx(run.map.start)>=REGIONS.length?'las Tierras salvajes':{pradera:'las Praderas',cienaga:'las Ciénagas',tundra:'la Tundra helada',desierto:'el Desierto',volcan:'el Volcán'}[biomeOf(run.map.start)]}.`,run.map.start)}run.onMap=true;show('s-map');renderMap(true);saveGame();if(fresh)storyRegion(regionIdx(run.map.start))}
 function renderMap(scroll){
   const M=run.map,box=$('#mapBox');
   const avail=M.pos===null?M.rows[0]:M.nodes[M.pos].next;
@@ -2278,7 +2295,7 @@ async function kill(d,by){
 async function playerPhase(first){
   B.phase='busy';B.mode='idle';B.sel=null;
   for(const u of players()){u.acted=!!u.summon;u.shield=0;if(!first){u.cd=Math.max(0,u.cd-1);u.cd2=Math.max(0,(u.cd2||0)-1);if(u.bear)u.bear--}}
-  if(first){updateHud();await banner(BIOMES[B.biome].name.toUpperCase(),'#e3b341');if(!B)return;B.cam.ty=camMax()}
+  if(first){updateHud();await banner(BIOMES[B.biome].name.toUpperCase(),'#e3b341');if(!B)return;B.cam.ty=camMax();if(B.kind==='boss'){await storyBossMeet();if(!B)return}}
   else if(!players().some(u=>u.py+12>=B.cam.y&&u.py+12<=B.cam.y+VHZ()&&u.px+12>=B.cam.x&&u.px+12<=B.cam.x+VWZ())){const h=heroes()[0];if(h)camFollow(h.x,h.y,true)}
   await terrainTick('p');if(await checkEnd())return;
   if(!first){let sang=false;for(const b of players().filter(q=>has(q,'balada')))for(const q of players())if(!q.summon&&q.hp<q.mhp&&man(b,q)<=2){const h=Math.min(4,q.mhp-q.hp);q.hp+=h;float(q,'+'+h+' ♪','#ffe680',7);sang=true}if(sang)await wait(500)}
@@ -2924,6 +2941,290 @@ function animLabel(){$('#mAnim').textContent='Escenas de combate: '+(ANIM_ON?'S�
 animLabel();
 $('#mAnim').onclick=()=>{ANIM_ON=!ANIM_ON;try{localStorage.setItem('cda_anim',ANIM_ON?'on':'off')}catch(e){}animLabel()};
 
+// =====================================================================
+// ================= LA HISTORIA: la Corona de Acero ===================
+// Una historia que se repite sin repetirse: el mundo recuerda a las
+// compañías anteriores (quién cayó, dónde y a manos de quién), los jefes
+// cambian lo que dicen según lo que ya ha pasado, cada jefe vencido por
+// primera vez desvela una «página perdida» y el final cambia las tres
+// primeras veces que una compañía llega a la Forja.
+// =====================================================================
+const SAGA=(()=>{const d={runs:0,ends:0,free:false,bw:{},bl:{},bk:{},reach:0,pages:{},last:null,rum:-1};try{return Object.assign(d,JSON.parse(localStorage.getItem('cda_saga')||'{}'))}catch(e){return d}})();
+function sagaSave(){if(run&&run.test)return;try{localStorage.setItem('cda_saga',JSON.stringify(SAGA))}catch(e){}}
+const STORY_ON=()=>!window.NO_STORY;
+const LORDS=['jefe','reylagarto','reina','faraon','demonio'];
+const RNAME={pradera:'las Praderas',cienaga:'las Ciénagas',tundra:'la Tundra helada',desierto:'el Desierto',volcan:'el Volcán'};
+const ORD=['primera','segunda','tercera','cuarta','quinta'];
+const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
+const topHero=()=>{const s=(run&&run.squad)||[];return s.slice().sort((a,b)=>stOf(b).k-stOf(a).k||b.lvl-a.lvl)[0]};
+const squadTxt=()=>andList(run.squad.map(u=>`${u.name} (${u.cls.toLowerCase()})`));
+// nombre del jefe con artículo: «el Rey Lagarto», «la Reina del Hielo»
+const LART={reina:'la '};const lordN=(k,cap)=>{const t=(LART[k]||'el ')+FOES[k].name;return cap?t[0].toUpperCase()+t.slice(1):t};
+function stFill(t,x={}){const h=topHero();const v={co:run?run.company:'',h:h?h.name:'la compañía',n:run?run.squad.length:0,...x};return t.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m)}
+
+// ---------- lo que dicen los jefes ----------
+// meet: primera vez · won: ya mató a una compañía ({prev}) · lost: ya fue vencido · fall: al caer
+const LORD_TX={
+  jefe:{
+    meet:['¿Mercenarios? Yo también lo fui. Capitán de la guardia del Rey Forjador, nada menos. Luego encontré esto —se toca el pecho, donde brilla una esquirla de acero—. Desde entonces no obedezco a nadie.',
+          'Las Praderas son mías desde que cayó el rey: cada cosecha, cada camino, cada tumba. Y tú, {h}, vienes a quitármelas con {n} espadas de alquiler. Me gusta tu valor. Lástima.'],
+    won:['La {prev} también llegó hasta aquí. Sus estandartes adornan mi tienda. Habrá sitio para el vuestro.',
+         'Conozco esa mirada, {h}. La tenía la {prev} justo antes de que los enterrara.'],
+    lost:['Os vi... no. Vi a otros. Me derribaron, lo recuerdo: el frío del suelo, el silencio. Y luego desperté en mi tienda con la esquirla en el pecho. ¿Qué clase de maldición es esta?',
+          'Ya he muerto una vez, mercenario. Morir no es lo peor. Lo peor es volver.'],
+    fall:['La esquirla... cógela. Pesa más de lo que parece. Yo también tuve una compañía, ¿sabes? Pregúntale al Cronista cómo terminó nuestra historia.',
+          'Bien luchado. Llévate la esquirla... y no la escuches cuando te hable de noche.']},
+  reylagarto:{
+    meet:['Sssh... ¿Oís eso? Es la ciénaga, que os está digiriendo despacio. Antes de la esquirla yo era barquero: cruzaba a la gente al otro lado por una moneda. Ahora el otro lado soy yo.',
+          'Carne caliente. Hace mucho que no llega carne caliente a mi trono de barro.'],
+    won:['Guardo los cráneos de todas las compañías. La {prev} está en el tercer estante. Vosotros iréis en el cuarto.',
+         '¿Más? El Cronista nunca se cansa de mandarme comida.'],
+    lost:['Me mataron. Me hundí en el barro... y el barro me devolvió. Siempre me devuelve. Algo ahí arriba no quiere que esta historia termine.',
+          'Otra vez vosotros, o alguien con vuestra cara. Todas las compañías os parecéis.'],
+    fall:['El barquero... sólo quería... cruzar a la gente... Llévatela. Que pese en tu bolsa y no en tu alma.',
+          'La esquirla es tuya. Que el barro te sea leve.']},
+  reina:{
+    meet:['Silencio. Si habláis, la esquirla oye. Me helé el corazón para no escucharla, y aun así susurra. Soy la hija del Rey Forjador, y sé para qué hizo la corona.',
+          'Habéis cruzado mi invierno. Pocos lo consiguen. Si me vencéis, os daré lo único que tengo: la verdad sobre la corona.'],
+    won:['La {prev} se quedó dormida en la nieve. Ahora son estatuas en mi jardín. Es lo más bonito que les ha pasado.',
+         'Volvéis siempre. Nombres distintos, la misma prisa por morir.'],
+    lost:['Ya me habéis vencido otras veces, ¿verdad? Lo noto en el hielo: está agrietado justo donde me golpeasteis. Pero el libro me vuelve a escribir.',
+          'Mi padre no era un buen hombre, {h}. Y no está tan muerto como creéis.'],
+    fall:['Mi padre... no forjó la corona para gobernar. La forjó para escribir. Quien la lleva escribe la historia del mundo, y el mundo obedece. Buscad al que escribe.',
+          'Coged la esquirla. Y cuando lleguéis a la Forja, mirad bien el fuego. No estará solo.']},
+  faraon:{
+    meet:['Yo gobernaba estas arenas cuando vuestro Rey Forjador aún era un aprendiz. La corona no es suya, necios. Él la copió... de un libro.',
+          'Sol, arena y huesos. El desierto lo guarda todo, mercenarios. También guardará vuestros nombres.'],
+    won:['La {prev} descansa en mi pirámide, envuelta en lino. Les di un buen entierro. Soy un rey justo.',
+         'Cada compañía que cae es una línea más en el libro. Y el libro... tiene hambre.'],
+    lost:['He muerto hace tres mil años, y unas cuantas veces más desde entonces. Una más no me asusta.',
+          'Ah, la compañía que vuelve. Siempre vuelve. Igual que yo.'],
+    fall:['El libro... buscad el libro... el que escribe vuestras hazañas... no es vuestro amigo...',
+          'Mi esquirla. La última antes del fuego. Allí os espera quien lo empezó todo.']},
+  demonio:{
+    meet:['¡Por fin! Cuatro esquirlas. Yo soy el fuego de la Forja, el que templó la corona. Traédmelas... y os dejaré arder deprisa.',
+          'Huelo el acero en vuestras bolsas. Cuatro pedazos de corona que gritan por volver a ser uno. ¿No los oís?'],
+    won:['La {prev} llegó con cuatro esquirlas. De ellos quedan cenizas y una página en blanco. ¿Sabéis quién escribió la siguiente? Vosotros, ahora mismo.',
+         'Cada vez que una compañía arde aquí, el Cronista moja la pluma y empieza otra vez. ¿Nunca os lo habéis preguntado?'],
+    lost:['Me apagasteis una vez. ¿Y qué? El fuego vuelve siempre que alguien escribe la palabra «fuego».',
+          'Ya sé cómo termina esto. Lo he leído. Vosotros no.'],
+    fall:['No... yo nunca quise la corona... yo quería que esto acabara... es el que escribe... el que siempre... escribe...',
+          'Echadla al fuego, si os atrevéis. Pero el fuego... ya no me obedece... a mí...']},
+};
+// páginas perdidas: se desbloquean la primera vez que cae cada jefe y con cada final
+const PAGES={
+  jefe:['I · El capitán','Antes de ser el Señor de la Guerra fue capitán de la guardia del Rey Forjador. Su compañía, la del Primer Acero, fue la primera en reunir las cinco esquirlas. Nadie sabe qué pasó en la Forja. Él volvió solo, con una esquirla en el pecho y sin recordar su propio nombre.'],
+  reylagarto:['II · El barquero','Una esquirla cayó en la barca de un barquero de las Ciénagas. El barro hizo el resto. Dicen que todavía cobra su moneda: una por cada compañía que no vuelve.'],
+  reina:['III · La hija del rey','El Rey Forjador no hizo la corona para gobernar, sino para escribir: quien la lleva escribe la historia, y la historia obedece. Su hija lo descubrió, y se heló el corazón para no oír a la esquirla que le tocó.'],
+  faraon:['IV · El libro sin autor','La corona es más vieja que el rey. El Rey Forjador encontró su forma dibujada en un libro sin autor, con todas las páginas en blanco salvo la primera.'],
+  demonio:['V · El fuego de la Forja','El demonio es el fuego que templó la corona. Nunca la quiso: quería que la historia terminara. Pero cada vez que una compañía arde a sus pies, la Crónica vuelve a empezar.'],
+  fin1:['VI · La primera vez','Una compañía arrojó las cinco esquirlas al fuego y la corona se deshizo. Y aun así, a la mañana siguiente, la primera página del libro volvía a estar en blanco.'],
+  fin2:['VII · El reflejo','En el fuego de la Forja no hay un demonio. Hay un anciano con los dedos manchados de tinta, escribiendo cada paso de cada compañía.'],
+  fin3:['VIII · La última línea','El Cronista era el Rey Forjador, escondido en la tinta de su propio libro. Una compañía le quitó la pluma y escribió el final ella misma. Desde entonces, nadie escribe este libro por encargo.'],
+};
+const PAGE_ORDER=['jefe','reylagarto','reina','faraon','demonio','fin1','fin2','fin3'];
+
+// rumores de taberna: dependen de lo que ha pasado en partidas anteriores
+function rumor(){
+  const hall=readHall(),best=hall[0],L=SAGA.last,fal=L&&L.fallen&&L.fallen.length?L.fallen[(Math.random()*L.fallen.length)|0]:null;
+  const R=[
+    SAGA.bl.reylagarto?`En la taberna dicen que el Rey Lagarto ya guarda ${SAGA.bl.reylagarto>1?SAGA.bl.reylagarto+' cráneos':'un cráneo'} de compañía en sus estantes.`:null,
+    SAGA.bl.jefe?'El Señor de la Guerra ha colgado un estandarte nuevo en su tienda. Nadie se atreve a preguntar de quién era.':null,
+    SAGA.bl.reina?'Los cazadores del norte hablan de estatuas nuevas en el jardín de la Reina del Hielo. Dicen que una de ellas aún sujeta su espada.':null,
+    best&&best.stage>=5?`En la taberna aún brindan por la ${best.company}, que llegó hasta la etapa ${best.stage}.`:null,
+    fal?`Alguien ha grabado el nombre de ${fal} en la mesa del rincón. No volvió.`:null,
+    SAGA.ends?'Dicen que una compañía rompió la corona. Dicen también que nadie recuerda cómo se llamaba.':null,
+    SAGA.runs>=3&&!SAGA.ends?'Un viejo con los dedos manchados de tinta pregunta a todo el mundo su nombre. Y lo apunta en un libro.':null,
+    'Un bardo canta que la Reina del Hielo fue princesa. Nadie le paga por esa canción.',
+    'Han visto humo en el Volcán. El tabernero dice que es la Forja, que nunca se apaga del todo.',
+    'Los mercaderes juran que las esquirlas brillan de noche cuando alguien escribe cerca.',
+    'Un niño ha encontrado una moneda de barquero en el río. Su madre la tiró otra vez al agua, por si acaso.',
+  ].map((t,i)=>[t,i]).filter(x=>x[0]);
+  const pool=R.filter(x=>x[1]!==SAGA.rum),r=(pool.length?pool:R)[(Math.random()*(pool.length||R.length))|0];SAGA.rum=r[1];return r[0]}
+
+// ---------- ilustraciones en pixel art (lienzo de 192×108) ----------
+const STW=192,STH=108,STB=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+// cielo arriba, cielo abajo, montañas, suelo, suelo oscuro
+const STPAL={pradera:['#5d97cf','#cfe7ef','#6f9a7a','#5b8a4a','#3d6532'],cienaga:['#46604f','#a3b48f','#3f5b47','#4a6248','#2c3e2c'],tundra:['#7d9fc6','#eef4fa','#a9bed3','#dfe9f3','#a6bad0'],
+  desierto:['#d9864a','#f6d79c','#c07a4c','#d8b070','#a77a48'],volcan:['#1e0a0c','#8a2a18','#3a2020','#3a2622','#1c100e'],noche:['#0b0d20','#2b2752','#1b2036','#1d2a22','#0e150f'],
+  forja:['#120404','#6a1a0c','#2a100c','#2a140e','#0e0605'],ocaso:['#3a3a78','#f0a868','#6a4a6a','#5b7a42','#34502a']};
+const rgbOf=h=>{const n=parseInt(h.slice(1,7),16);return[n>>16,n>>8&255,n&255]};
+function stBg(g,pal,seed=1,{stars=false,hills=true}={}){
+  const P=STPAL[pal]||STPAL.noche,[a,b,m,gr,gd]=P.map(rgbOf),id=g.createImageData(STW,STH),d=id.data,rnd=srng(seed*977+13);
+  const mix=(c1,c2,t)=>[0,1,2].map(i=>Math.round(c1[i]+(c2[i]-c1[i])*t));
+  const hz=hills?Array.from({length:STW},(_,x)=>Math.round(56+9*Math.sin(x*.045+seed)+5*Math.sin(x*.13+seed*2.3)+2*Math.sin(x*.37+seed))):null;
+  for(let y=0;y<STH;y++)for(let x=0;x<STW;x++){const o=(y*STW+x)*4,bay=STB[(y&3)*4+(x&3)]/16;let c;
+    if(y<78){const lv=Math.min(6,Math.floor(y/78*6+bay));c=mix(a,b,lv/6);if(hz&&y>=hz[x]){const lv2=Math.floor((y-hz[x])/(78-hz[x]+1)*3+bay);c=mix(m,a,Math.max(0,.25-lv2*.08));if(y===hz[x])c=mix(m,b,.35)}}
+    else{const lv=Math.min(3,Math.floor((y-78)/30*3+bay));c=mix(gr,gd,lv/3)}
+    d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255}
+  if(stars)for(let i=0;i<46;i++){const x=rnd()*STW|0,y=rnd()*50|0,o=(y*STW+x)*4,v=150+rnd()*105|0;d[o]=d[o+1]=v;d[o+2]=Math.min(255,v+30)}
+  for(let i=0;i<140;i++){const x=rnd()*STW|0,y=80+rnd()*28|0,o=(y*STW+x)*4,k=rnd()<.5?.82:1.12;for(let j=0;j<3;j++)d[o+j]=Math.min(255,d[o+j]*k)}
+  g.putImageData(id,0,0)}
+function stGlow(g,x,y,r,col,a=.55){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,hexA(col,a));gr.addColorStop(1,hexA(col,0));g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+// la Corona de Acero, dibujada píxel a píxel
+const CROWN=[
+  '....o......o......o....',
+  '...owo....owo....owo...',
+  '...oyo...oyyyo...oyo...',
+  '..oyyyo..oyryo..oyyyo..',
+  '..oyyyyooyyyyyooyyyyo..',
+  '.oyyyyyyyyyyyyyyyyyyyo.',
+  '.oywyyyyyyyyyyyyyyywyo.',
+  '.ossssssssssssssssssso.',
+  '.osgssrssssbssssrssgso.',
+  '.ossssssssssssssssssso.',
+  '.oddddddddddddddddddddo',
+  '..ooooooooooooooooooo..'];
+const CRC={o:'#14141e',w:'#ffffff',y:'#c9d2df',s:'#8d97ab',d:'#4b5368',r:'#d6343e',b:'#3d7fd6',g:'#e3b341'};
+function stCrown(g,cx,cy,sc=2,split=0,rot=0){const W=CROWN[0].length,H=CROWN.length;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const ch=CROWN[y][x];if(ch==='.')continue;
+    let px=cx+(x-W/2)*sc,py=cy+(y-H/2)*sc;if(split){const k=Math.min(4,Math.floor(x/W*5)),dx=(k-2)*split,dy=-Math.abs(k-2)*split*.6-split*.4+(k%2?split*.5:0);px+=dx;py+=dy}
+    g.fillStyle=CRC[ch];g.fillRect(Math.round(px),Math.round(py),sc,sc)}}
+function stSpr(g,key,cx,base,R=2,{flip=false,dark=null,rim=null,lie=false}={}){let c=pxSprite(key,R);
+  if(dark){const s=mk(c.width,c.height),x=s.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=dark;x.fillRect(0,0,s.width,s.height);
+    if(rim){const r=mk(c.width,c.height),y=r.getContext('2d');y.drawImage(c,0,0);y.globalCompositeOperation='source-atop';y.fillStyle=rim;y.fillRect(0,0,r.width,r.height);
+      const o=mk(c.width+2,c.height),z=o.getContext('2d');z.drawImage(r,0,0);z.drawImage(r,2,0);z.drawImage(r,1,-1);z.drawImage(s,1,0);c=o}else c=s}
+  g.save();g.imageSmoothingEnabled=false;g.translate(Math.round(cx),Math.round(base));if(flip)g.scale(-1,1);if(lie){g.rotate(-Math.PI/2);g.drawImage(c,-c.width*.12,Math.round(-c.height/2))}else g.drawImage(c,Math.round(-c.width/2),-c.height);g.restore()}
+// una esquirla suelta de la corona
+function stShard(g,cx,cy){const S=['..o..','.owo.','.oyo.','oyyyo','oyyso','oysso','osssd','.osd.','..o..'];S.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=CRC[ch];g.fillRect(cx-5+x*2,cy-9+y*2,2,2)}}))}
+function stBook(g,cx,cy,glow=true){if(glow)stGlow(g,cx,cy,70,'#ffcf7a',.35);
+  g.fillStyle='#3a2414';g.fillRect(cx-46,cy-20,92,42);
+  for(const s of[-1,1]){for(let i=0;i<40;i++){const h=34-Math.round(Math.abs(Math.sin(i/40*1.4))*2);g.fillStyle=i<3?'#c8b080':'#ecdcb4';g.fillRect(cx+s*(i+1)-(s<0?1:0),cy-17+(34-h),1,h)}
+    g.fillStyle='#8a7050';for(let l=0;l<7;l++){const w=(l===6?18:30)-((l*7)%5);for(let k=0;k<w;k+=2)if((k*13+l*7)%9)g.fillRect(cx+s*(5+k)-(s<0?1:0),cy-11+l*4,1,1)}}
+  g.fillStyle='#5a3a20';g.fillRect(cx-1,cy-18,2,38)}
+function stFire(g,seed,y0=88){const r=srng(seed);for(let y=y0;y<STH;y++)for(let x=0;x<STW;x++){const b=STB[(y&3)*4+(x&3)]/16,t=(y-y0)/(STH-y0)+Math.sin(x*.21+seed)*.08;g.fillStyle=t+b*.3<.35?'#ffd35a':t+b*.3<.65?'#f0782a':'#a8281a';g.fillRect(x,y,1,1)}
+  for(let i=0;i<60;i++){const x=r()*STW|0,y=r()*y0|0;g.fillStyle=r()<.5?'#ffb040':'#ff6a20';g.fillRect(x,y,1,1)}}
+function stPaint(cv,a){const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,STW,STH);const seed=a.seed||7,sq=(run&&run.squad)||[];
+  const company=(R=2,base=104,cx=STW/2)=>{const n=Math.min(sq.length,6),sp=n>4?30:40;sq.slice(0,6).forEach((u,i)=>stSpr(g,sprKey(u),cx+(i-(n-1)/2)*sp,base,R))};
+  switch(a.sc){
+    case'crown':stBg(g,'noche',seed,{stars:true});stGlow(g,96,46,60,'#ffd27a',.5);stCrown(g,96,46,3);break;
+    case'shatter':stBg(g,'noche',seed,{stars:true});for(let k=0;k<5;k++)stGlow(g,96+(k-2)*20,40-Math.abs(k-2)*5,16,'#9fd0ff',.5);stCrown(g,96,48,3,9);break;
+    case'lords':stBg(g,'volcan',seed,{hills:true});stGlow(g,96,70,90,'#ff5a2a',.25);
+      LORDS.forEach((k,i)=>stSpr(g,k,22+i*37,100-(i===4?0:Math.abs(i-2)*3),2,{flip:i>=2,dark:i===4?'#0a0406':null,rim:i===4?'#ff6a2a':null}));break;
+    case'company':stBg(g,a.bio||'pradera',seed);company();break;
+    case'book':stBg(g,'noche',seed,{stars:false,hills:false});g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,0,STW,STH);stBook(g,96,58,!a.dim);if(a.dim){g.fillStyle='rgba(10,4,20,.45)';g.fillRect(0,0,STW,STH)}break;
+    case'region':stBg(g,a.bio,seed,{stars:a.bio==='volcan'});if(a.bio==='volcan')stFire(g,seed,96);company(2,104,76);break;
+    case'boss':stBg(g,a.bio,seed);stGlow(g,130,64,56,a.bio==='tundra'?'#9fd8ff':'#ff4a3a',.35);stSpr(g,a.key,132,104,3,{flip:true});
+      if(sq[0])stSpr(g,sprKey(topHero()||sq[0]),44,104,2);break;
+    case'fall':stBg(g,a.bio,seed);g.fillStyle='rgba(0,0,0,.22)';g.fillRect(0,0,STW,STH);stGlow(g,128,44,26,'#bfe4ff',.7);stShard(g,128,44);
+      stSpr(g,a.key,130,102,2,{lie:true,dark:'rgba(20,10,30,.35)'});if(sq[0])stSpr(g,sprKey(topHero()||sq[0]),50,104,2);break;
+    case'forge':stBg(g,'forja',seed,{hills:true});stFire(g,seed,86);stGlow(g,96,62,70,'#ff7a2a',.45);stCrown(g,96,50,2,a.split||0);if(a.scribe)stSpr(g,'mago',96,92,2,{dark:'#1a0a08',rim:'#ffb04a'});break;
+    case'scribe':stBg(g,'noche',seed,{hills:false});g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,0,STW,STH);stGlow(g,120,60,60,'#ffc86a',.5);stBook(g,70,84,false);
+      stSpr(g,'mago',128,100,3,{dark:'#0c0608',rim:'#ffbf5a'});g.fillStyle='#ffe9a0';g.fillRect(148,66,2,3);break;
+    case'end':stBg(g,'ocaso',seed);stGlow(g,96,30,80,'#ffd27a',.4);company(2,104);break;
+  }}
+
+// ---------- reproductor de escenas ----------
+// pages: [{who,tx,art,btns:[[texto,valor],...]}] → promesa con el valor del botón (o undefined)
+function story(pages){
+  if(!STORY_ON()||!pages.length)return Promise.resolve();
+  return new Promise(res=>{const el=$('#story'),cv=$('#stArt'),who=$('#stWho'),tx=$('#stTx'),bt=$('#stBtns'),hint=$('#stHint');let i=-1,timer=null,full='',done=false;
+    const end=v=>{clearInterval(timer);el.hidden=true;el.onclick=null;$('#stSkip').onclick=null;res(v)};
+    const next=()=>{i++;if(i>=pages.length)return end();const p=pages[i];if(typeof sfx==='function')sfx('page');
+      el.classList.toggle('dark',!!p.dark);stPaint(cv,p.art||{sc:'book'});cv.classList.remove('in');void cv.offsetWidth;cv.classList.add('in');
+      who.textContent=p.who||'';who.hidden=!p.who;tx.className=p.who&&p.who!=='El Cronista'?'say':'narr';full=p.tx;tx.textContent='';done=false;bt.innerHTML='';hint.hidden=true;
+      let k=0;clearInterval(timer);timer=setInterval(()=>{k+=2;tx.textContent=full.slice(0,k);if(k>=full.length)finish()},28)};
+    const finish=()=>{clearInterval(timer);tx.textContent=full;done=true;const p=pages[i];
+      if(p.btns){p.btns.forEach(([t,v],j)=>{const b=document.createElement('button');b.className='btn'+(j?' alt':'');b.textContent=t;b.onclick=e=>{e.stopPropagation();end(v)};bt.appendChild(b)})}else hint.hidden=false};
+    el.onclick=()=>{if(!done)finish();else if(!pages[i].btns)next()};
+    $('#stSkip').onclick=e=>{e.stopPropagation();const lb=pages.findIndex(p=>p.btns);if(lb>i){i=lb-1;next();finish()}else if(pages[i].btns){finish()}else end()};
+    el.hidden=false;next()})}
+const CR='El Cronista';
+
+// ---------- la intro ----------
+function storyIntro(){
+  const P=[],L=SAGA.last;
+  if(!SAGA.runs){
+    P.push({who:CR,art:{sc:'crown'},tx:'Hace cien inviernos, el Rey Forjador templó una corona en el corazón del Volcán. La llamaron la Corona de Acero, y quien la llevaba no gobernaba la tierra: escribía su historia.'});
+    P.push({who:CR,art:{sc:'shatter'},tx:'El día que el rey murió, la corona estalló en cinco esquirlas. Cinco señores las recogieron, y cada uno de ellos se convirtió en un tirano.'});
+    P.push({who:CR,art:{sc:'lords'},tx:'El Señor de la Guerra, en las Praderas. El Rey Lagarto, en las Ciénagas. La Reina del Hielo, en la Tundra. El Faraón no muerto, en el Desierto. Y en el Volcán, algo que ya no tiene nombre.'});
+    P.push({who:CR,art:{sc:'company'},tx:`Yo soy el Cronista. Escribo lo que pasa, nada más. Esta página es para la ${run.company}: ${squadTxt()}. Reunid las cinco esquirlas, llevadlas a la Forja y deshaced la corona.`});
+    P.push({who:CR,art:{sc:'book'},tx:'Una advertencia: este libro recuerda a todos los que lo intentaron. Que vuestros nombres merezcan la tinta.'});
+  }else{
+    let t;
+    if(SAGA.free)t='Ya nadie escribe este libro por encargo. Lo escriben las compañías, cada una a su manera. Y siempre hay una más dispuesta a intentarlo.';
+    else if(L&&L.won)t=`La ${L.co} llevó las cinco esquirlas a la Forja. Lo escribí yo mismo. Y sin embargo, esta mañana, el libro se abrió otra vez por la primera página.`;
+    else if(L&&L.by)t=`La ${L.co} llegó hasta ${RNAME[L.reg]||'muy lejos'}, en la etapa ${L.st}. Allí la esperaba ${FOES[L.by]?lordN(L.by):L.by}. Sus nombres están en el Salón de la Fama, y en ninguna otra parte.`;
+    else if(L)t=`La ${L.co} cayó en ${RNAME[L.reg]||'el camino'}, en la etapa ${L.st}, lejos de cualquier gloria. Así son los caminos.`;
+    else t='Otra página en blanco. Otra compañía. Las esquirlas siguen esperando.';
+    P.push({who:SAGA.free?'La Crónica':CR,art:{sc:'book',dim:!!(L&&!L.won)},tx:t});
+    P.push({who:SAGA.free?'La Crónica':CR,art:{sc:'company',bio:'noche'},tx:rumor()});
+    P.push({who:SAGA.free?'La Crónica':CR,art:{sc:'company'},tx:`Nueva página: la ${run.company}. ${squadTxt()}. ${SAGA.runs>=2&&!SAGA.free?'¿Seréis vosotros quienes terminen esta historia?':'Cinco esquirlas. Una Forja. Adelante.'}`});
+  }
+  SAGA.runs++;sagaSave();return story(P)}
+
+// ---------- al entrar en cada región ----------
+const REG_TX={
+  cienaga:['Las Ciénagas. Aquí el agua no refleja el cielo: refleja lo que temes. En algún lugar del barro, el Rey Lagarto cuenta monedas.','Las Ciénagas, otra vez. El barro recuerda las botas de otras compañías.'],
+  tundra:['La Tundra helada. El viento corta las palabras por la mitad. Dicen que la Reina del Hielo no ha hablado con nadie en cien años.','La Tundra. Bajo la nieve hay estatuas que antes fueron compañías.'],
+  desierto:['El Desierto. Aquí el sol no calienta: juzga. El Faraón no muerto reinaba en estas arenas antes de que existiera la corona.','El Desierto. Las dunas cambian de sitio, pero los huesos siempre son los mismos.'],
+  volcan:['El Volcán. La Forja está arriba, donde la montaña respira fuego. Las cuatro esquirlas tiemblan en vuestras bolsas.','El Volcán. Huele a hierro y a páginas quemadas. La Forja os espera, como espera a todos.'],
+};
+function storyRegion(ri){
+  if(ri>=REGIONS.length){if(ri===REGIONS.length&&run.ended)return story([{who:SAGA.free?'La Crónica':CR,art:{sc:'region',bio:biomeOf(run.stage+1),seed:ri},tx:'Más allá de los mapas. Aquí no hay esquirlas ni coronas: sólo leyendas que nadie ha escrito todavía.'}]);return Promise.resolve()}
+  if(ri<1)return Promise.resolve();
+  const b=REGIONS[ri],first=SAGA.reach<ri;SAGA.reach=Math.max(SAGA.reach,ri);sagaSave();
+  const sh=ri,left=5-ri;
+  return story([{who:CR,art:{sc:'region',bio:b,seed:ri*3+1},tx:REG_TX[b][first?0:1]+` (${sh} ${sh>1?'esquirlas':'esquirla'} en la bolsa; ${left>1?'quedan '+left:'queda una'}.)`}])}
+
+// ---------- jefes ----------
+function bossKeyOf(){const u=B&&B.units.find(u=>u.boss);return u?u.kind:null}
+function storyBossMeet(){
+  const k=bossKeyOf();if(!k||!LORD_TX[k]||B.stage>REGIONS.length*REGION_LEN)return Promise.resolve();
+  const T=LORD_TX[k],prev=SAGA.bk[k];let pool=T.meet;
+  if(prev&&Math.random()<.6)pool=T.won;else if(SAGA.bw[k])pool=T.lost;else if(SAGA.bl[k]&&prev)pool=T.won;
+  return story([{who:FOES[k].name,art:{sc:'boss',bio:B.biome,key:k,seed:B.stage},tx:stFill(pick(pool),{prev})}])}
+function storyBossFall(k,bio,stage){
+  if(!k||!LORD_TX[k]||stage>REGIONS.length*REGION_LEN)return Promise.resolve();
+  const n=LORDS.indexOf(k)+1,newPage=!SAGA.pages[k];SAGA.bw[k]=(SAGA.bw[k]||0)+1;SAGA.pages[k]=1;sagaSave();
+  const P=[{who:FOES[k].name,art:{sc:'fall',bio,key:k,seed:stage},tx:stFill(pick(LORD_TX[k].fall))}];
+  if(n<5)P.push({who:CR,art:{sc:'fall',bio,key:k,seed:stage},tx:`Así cayó ${lordN(k)}, y la ${ORD[n-1]} esquirla pasó a manos de la ${run.company}. ${n===4?'Sólo queda una, y está en el fuego.':`Quedan ${5-n}.`}`+(newPage?` 📜 Nueva página perdida: «${PAGES[k][0]}».`:'')});
+  else if(newPage)P.push({who:CR,art:{sc:'forge',split:9,seed:stage},tx:`La quinta esquirla. 📜 Nueva página perdida: «${PAGES[k][0]}».`});
+  return story(P)}
+
+// ---------- el final (cambia las tres primeras veces) ----------
+function storyEnding(){
+  const h=topHero(),H=h?h.name:'La compañía',co=run.company,f=SAGA.free?3:Math.min(SAGA.ends,2),P=[];
+  const fallen=(run.fallen||[]).map(u=>u.name);
+  if(f===0){
+    P.push({who:CR,art:{sc:'forge',split:10},tx:`La ${co} subió a la Forja con las cinco esquirlas. El calor doblaba el aire. ${H} las sostuvo un momento, y por un instante todas susurraron a la vez una sola palabra: «escribe».`});
+    P.push({who:CR,art:{sc:'forge',split:0},tx:`${H} las arrojó al fuego. El acero gritó como una campana rota, y la Corona de Acero se deshizo para siempre.`});
+    P.push({who:CR,art:{sc:'end'},tx:`Las Praderas volvieron a sembrarse. En las Ciénagas alguien construyó un puente. La ${co} cobró su oro y se lo gastó, como hacen los mercenarios, en una taberna que todavía canta su nombre.`});
+    P.push({who:CR,art:{sc:'book'},tx:'Así termina esta crónica. Escrita, como todas, por mi mano.'});
+    P.push({who:CR,art:{sc:'book',dim:true},dark:true,tx:'...Y sin embargo, cuando fui a cerrar el libro, la primera página volvía a estar en blanco. Y la pluma, otra vez, en mi mano.'});
+  }else if(f===1){
+    P.push({who:CR,art:{sc:'forge',split:10},tx:`Otra vez la Forja. Otra vez cinco esquirlas. La ${co} no lo sabía, pero no era la primera compañía en llegar hasta aquí. Yo sí lo sabía.`});
+    P.push({who:CR,art:{sc:'forge',split:10,scribe:true},tx:`Cuando ${H} se asomó al fuego, no vio llamas. Vio a un anciano inclinado sobre un libro, escribiendo cada uno de sus pasos. El anciano levantó la vista.`});
+    P.push({who:'El anciano del fuego',art:{sc:'scribe'},tx:'«Dádmelas. Sin la corona, mi historia no tiene final. Con ella... por fin podría escribir uno.»'});
+    P.push({who:CR,art:{sc:'forge',split:0},tx:`${H} no se las dio. Las arrojó al fuego, como la compañía anterior. El anciano suspiró. «No importa», dijo. «Siempre hay otra compañía.»`});
+    P.push({who:CR,art:{sc:'book',dim:true},dark:true,tx:'Y la pluma volvió a mojarse en el tintero.'});
+  }else if(f===2){
+    P.push({who:CR,art:{sc:'scribe'},tx:`La tercera vez, la ${co} no miró al fuego. Miró al libro.`});
+    P.push({who:'El Cronista',art:{sc:'scribe'},tx:'«Sí. Yo fui el Rey Forjador. Hice la corona para escribir la historia, y cuando murió mi cuerpo me escondí en ella: en la tinta. Cada compañía que cae me regala otra página. Cada esquirla que me traéis...»'});
+    P.push({who:CR,art:{sc:'scribe'},tx:`${H} le quitó la pluma de la mano. Pesaba como una espada.`});
+    P.push({who:H,art:{sc:'end'},tx:'«Esta historia ya no es tuya, viejo.»'});
+    P.push({who:'La Crónica',art:{sc:'book'},tx:`Y la ${co} escribió la última línea ella misma: «Aquí termina la Crónica de Acero. Lo que venga después, lo escribiremos nosotros».`});
+  }else{
+    P.push({who:'La Crónica',art:{sc:'forge',split:10},tx:`La ${co} subió a la Forja. No había nadie esperando: sólo el fuego, y un libro abierto por una página en blanco.`});
+    P.push({who:'La Crónica',art:{sc:'book'},tx:`${H} escribió en ella el nombre de cada compañero: ${andList(run.squad.map(u=>u.name))}${fallen.length?`. Y también los de quienes no llegaron: ${andList(fallen)}`:''}.`});
+    P.push({who:'La Crónica',art:{sc:'forge',split:0},tx:'Luego echaron las esquirlas al fuego, una a una, como quien apaga velas después de una fiesta.'});
+    P.push({who:'La Crónica',art:{sc:'end'},tx:`Nadie les pagó por ello. Pero en todas las tabernas, desde las Praderas hasta el Volcán, aún se canta la canción de la ${co}.`});
+  }
+  const pg=f>=3?null:'fin'+(f+1),newPage=pg&&!SAGA.pages[pg];if(pg)SAGA.pages[pg]=1;
+  SAGA.ends++;if(f===2)SAGA.free=true;sagaSave();
+  P.push({who:'',art:{sc:'end',seed:3},tx:`${newPage?`📜 Nueva página perdida: «${PAGES[pg][0]}». `:''}La crónica de la ${co} puede terminar aquí... o seguir más allá de los mapas, en las Tierras salvajes, donde no hay esquirlas ni finales: sólo leyendas.`,
+    btns:[['Cerrar la Crónica','close'],['Seguir en las Tierras salvajes','go']]});
+  return story(P)}
+// frase del Cronista para la pantalla de derrota
+function epitaph(byName){const L=[
+  'Otra compañía, otra página. La tinta no se seca nunca.',
+  'Cerré sus nombres con cuidado, como quien cierra los ojos a un amigo.',
+  byName?`${FOES[byName]?lordN(byName,true):byName} limpió su arma y volvió a esperar. Siempre espera.`:'El camino se los tragó sin ruido. Así acaban casi todas las historias.',
+  SAGA.runs>2?'Ya he escrito este final muchas veces. Nunca me acostumbro.':'Mañana se abrirá otra página. Siempre se abre.'];return pick(L)}
+// páginas perdidas (en el Salón de la Fama)
+function pagesHTML(){const n=PAGE_ORDER.filter(k=>SAGA.pages[k]).length;
+  return `<div class="parch chron lostp"><div class="ctitle">📜 Páginas perdidas · ${n}/${PAGE_ORDER.length}</div>${ORN}`+PAGE_ORDER.map(k=>SAGA.pages[k]?`<div class="book"><h4>${PAGES[k][0]}</h4><p>${PAGES[k][1]}</p></div>`:`<div class="book locked"><h4>${PAGES[k][0].split(' · ')[0]} · ???</h4><div style="font-size:14px"><i>${LORDS.includes(k)?'Derrota a '+lordN(k)+' para encontrar esta página.':'Llega al final de la Crónica para encontrar esta página.'}</i></div></div>`).join('')+'</div>'}
+
 // ---------- fin de combate ----------
 function victory(){
   const mult=B.kind==='elite'?1.6:B.kind==='boss'?2.2:1;
@@ -2943,6 +3244,7 @@ function victory(){
   if(B.kind==='boss'){drop=lootLegend();if(GEAR[drop].t===4)chron(`Entre los tesoros de la fortaleza, la compañía encontró ${GEAR[drop].n}, un objeto de leyenda.`)}
   else if(B.kind==='elite')drop=rollGear(Math.min(3,gearTier(B.stage)+(Math.random()<.25?1:0)));
   if(drop)arsenal().push(drop);
+  const bk=B.kind==='boss'?bossKeyOf():null,bBio=B.biome,bSt=B.stage;
   const epis=awardEpithets();
   const fallenNow=run.fallen.filter(f=>f._noted!==true);fallenNow.forEach(f=>f._noted=true);
   run.report=`<b class="gold">Victoria en la etapa ${B.stage}</b>
@@ -2954,13 +3256,28 @@ function victory(){
     ${fallenNow.length?`<span style="color:var(--red)">Caídos: ${fallenNow.map(f=>f.name+' ('+f.cls+')').join(', ')}</span>`:''}
     ${run.squad.some(u=>u.tier<2&&u.lvl>=EVO_LVL[u.tier])?'<span class="gold">¡Hay héroes listos para evolucionar en la próxima taberna!</span>':''}${unlockMsg()}`;
   B=null;show('s-shop');renderShop('camp');$('#s-shop').scrollTop=0;
+  if(bk)(async()=>{await storyBossFall(bk,bBio,bSt);
+    if(bSt===REGIONS.length*REGION_LEN&&!run.ended){run.ended=true;run.won=true;saveGame();const v=await storyEnding();if(v==='close')closeChronicle();else if(STORY_ON())toast('La compañía sigue: más allá esperan las Tierras salvajes')}})();
 }
+// la compañía llegó al final y decide cerrar su crónica
+function closeChronicle(){
+  chron(`Y así, con las cinco esquirlas en el fuego, se cerró la crónica de la ${run.company}.`);
+  SAGA.last={co:run.company,st:run.stage,reg:biomeOf(run.stage),by:null,won:true,fallen:run.fallen.map(u=>u.name)};sagaSave();saveHall();
+  $('#overTitle').textContent='Fin de la Crónica';$('#overTitle').style.color='var(--gold)';
+  $('#overChron').innerHTML=chronHTML(run,false);
+  $('#overLog').innerHTML=`<p>La <b class="gold">${run.company}</b> llevó las cinco esquirlas a la Forja (${DF().n}).</p>
+    <p>Batallas ganadas: <b>${run.battles}</b> · Enemigos derrotados: <b>${run.kills}</b> · Oro ganado: <b>${run.earned}</b></p>
+    <p class="note">Caídos por el camino: ${run.fallen.map(f=>f.name+' el '+f.cls.toLowerCase()+' (Nv '+f.lvl+')').join(', ')||'ninguno'}</p><p>${unlockMsg()}</p>`;
+  B=null;show('s-over');clearSave()}
 function defeat(){
+  let byName=null;if(B&&B.kind==='boss'&&B.stage<=REGIONS.length*REGION_LEN){const k=bossKeyOf();if(k){SAGA.bl[k]=(SAGA.bl[k]||0)+1;SAGA.bk[k]=run.company;byName=k}}
+  SAGA.last={co:run.company,st:run.stage,reg:biomeOf(run.stage),by:byName,won:!!run.won,fallen:run.fallen.map(u=>u.name)};sagaSave();
+  $('#overTitle').textContent='Derrota';$('#overTitle').style.color='';
   chron(`Aquí cayó el último de la ${run.company}. Que su nombre no se olvide.`);saveHall();
   $('#overChron').innerHTML=chronHTML(run,false);
   $('#overLog').innerHTML=`<p>Tu compañía cayó en la <b class="gold">etapa ${run.stage}</b> (${DF().n}).</p>
     <p>Batallas ganadas: <b>${run.battles}</b> · Enemigos derrotados: <b>${run.kills}</b> · Oro ganado: <b>${run.earned}</b></p>
-    <p class="note">Caídos en combate: ${run.fallen.map(f=>f.name+' el '+f.cls.toLowerCase()+' (Nv '+f.lvl+')').join(', ')||'ninguno'}</p><p>${unlockMsg()}</p>`;
+    <p class="note">Caídos en combate: ${run.fallen.map(f=>f.name+' el '+f.cls.toLowerCase()+' (Nv '+f.lvl+')').join(', ')||'ninguno'}</p><p style="font-family:var(--f-book);font-style:italic;font-size:16px">«${epitaph(byName)}» — El Cronista</p><p>${unlockMsg()}</p>`;
   B=null;show('s-over');clearSave();
 }
 
