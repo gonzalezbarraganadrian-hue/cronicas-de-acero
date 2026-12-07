@@ -55,6 +55,33 @@ La Corona de Acero se rompió en cinco esquirlas, y cada una convirtió en tiran
 - **♾ Sin fin:** sin historia ni final. Las regiones no se acaban nunca y, pasada la etapa 50, en cada región nueva los enemigos ganan ataque, defensa y vida. Se guarda el récord de etapa de cada dificultad, y las partidas aparecen en el Salón de la Fama con ♾.
 - **Tres ranuras de guardado.** «Nueva partida» usa la primera ranura libre; si las tres están ocupadas, pregunta cuál sobrescribir. «Partidas guardadas» muestra cada ranura (compañía, modo, dificultad, etapa y fecha) para jugarla o borrarla. «Continuar» abre la partida más reciente. Una partida guardada con una versión anterior pasa sola a la ranura 1.
 
+## Interiores
+
+No todo se libra a campo abierto:
+
+- **Guaridas de los jefes**: cada jefe espera en su trono, al fondo de su propia sala.
+  - Señor de la Guerra: salón de tablas con mesas.
+  - Rey Lagarto: templo hundido con estanques.
+  - Reina del Hielo: palacio de hielo con estatuas.
+  - Faraón: cámara con tabiques y sarcófagos.
+  - Demonio: forja con canales de lava.
+- **🏰 Ruinas**: lugar nuevo del mapa. Es una mazmorra de salas y pasillos con puertas, con el aspecto de la región. Tiene un enemigo más, da +40% de oro y siempre suelta una pieza de equipo.
+- **Asedios**: algunas emboscadas de élite (~38%) consisten en asaltar un fuerte. La muralla tiene portones o una brecha, un adarve para los arqueros y torres en el patio.
+
+Casillas nuevas:
+
+| Casilla | Efecto |
+|---|---|
+| Suelo | Neutro |
+| Alfombra | +1 MOV al empezar sobre ella |
+| Estrado / adarve | Coste 2, DEF +1, EVA +10, acierto +10, +1 alcance a distancia |
+| Puerta | DEF +1, EVA +10 |
+| Columna / mesa / sarcófago… | Infranqueable; quien está pegado a ella gana +10 EVA (cobertura) |
+| Brasero | Infranqueable |
+| Muro | Infranqueable; las flechas y la magia pasan por encima |
+
+Las antorchas y braseros parpadean y las escenas de ataque muestran el salón, la mazmorra o la muralla.
+
 ## Equipo
 
 Hay 99 objetos en tres huecos: arma, armadura y abalorio. Rangos: común, raro, épico y legendario (solo de jefes).
