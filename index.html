@@ -1047,6 +1047,7 @@ const PXM=(pts,d)=>d<0?pts.map(([x,y])=>[24-x,y]):pts;
 const PXS=half=>half.concat(half.slice().reverse().map(([x,y])=>[24-x,y]));
 const pxMk=(x,y,c,v)=>PXR.mark(x,y,c,v,Math.max(1,Math.round(PXR.U()/4)));
 const pxLn=(pts,c,v)=>PXR.stroke(pts,.2,c,{b:v,nl:1});
+function pxTB(x,y,w,h,c,v){const u=PXR.U(),W=Math.max(1,Math.round(w*u)),H=Math.max(1,Math.round(h*u));for(let i=0;i<W;i++)for(let k=0;k<H;k++)PXR.mark(x+i/u,y+k/u,c,v,1)}
 function pxBox(x,y,w,h,c){const X=PXR,u=X.U(),[a,b]=X.ap(x,y),W=Math.max(1,Math.round(w*u)),H=Math.max(1,Math.round(h*u));for(let i=0;i<W;i++)for(let k=0;k<H;k++)X.pix(Math.round(a)+i,Math.round(b)+k,c)}
 const PX_LEA='#6a4426',PX_GOLD='#e3b341';
 // forma de mandíbula por personaje (cuadrada, alargada, afilada o media)
@@ -1179,26 +1180,32 @@ function pxHeadF(L,ex){const X=PXR,{fill,stroke,glow}=X,px=pxBox,TR=PX_TR[L.kind
     for(const x of[9.6,12.4]){fill(PXP([[x,7.4],[x+2.2,7.4],[x+2,9.2],[x+1.1,9.6],[x+.2,9]]),dk,{nl:1});px(x+.8,8.2,.6,.6,E);glow(x+1.1,8.5,1.4,E)}
     fill(PXP([[12,9.8],[12.6,11],[11.4,11]]),dk,{nl:1});for(let i=0;i<5;i++)px(10.2+i*.8,12,.5,1,dk);px(10,12.6,4,.4,bs);
     pxLn([[10,4.4],[10.8,5.4],[10.4,6.2]],bone,-1.4);pxLn([[14.4,4],[13.8,5]],bone,-1.4);pxMk(12,4,bone,1.6)}
-  else{fill(PXP(pxSkull(jaw)),sk,{m:'f'});
-    // sombra bajo los pómulos y brillos de pómulo y barbilla
-    for(const d of[-1,1])fill(PXP([[12+d*3.4,10.6],[12+d*2.1,10.9],[12+d*1.6,12.6],[12+d*2.4,12.8]]),sd,{nl:1});
-    px(9.4,9.6,.6,.6,hi);px(14,9.6,.6,.6,hi);px(11.6,12.8,.8,.5,hi);
+  else{const sf=X.mix(sk,'#6a4058',.24),sf2=X.mix(sk,'#4a2838',.42),sf3=X.mix(sk,'#3a1c28',.6),lt=X.mix(sk,'#fff4e0',.32),earC=!PX_COVER.includes(L.head)&&!ex('ears');
+    if(earC)for(const d of[-1,1]){fill(PXP(PXM([[9,8.6],[8.1,8.4],[7.8,9.6],[8.2,10.9],[9,10.8]],d)),sk,{m:'x'});px(d<0?15.3:8.3,9.3,.4,1,sf2)}
+    fill(PXP(pxSkull(jaw)),sk,{m:'x',b:.15});
+    // planos: mejilla en sombra a la derecha, pómulo y frente con luz a la izquierda
+    fill(PXP([[14.4,9.8],[15.4,9.2],[15.3,10.8],[14.2,12.8],[13.6,12.2],[14.2,11]]),sf,{m:'f',nl:1});
+    fill(PXP([[9.6,10.6],[10.4,11],[10.6,12.6],[9.8,12]]),X.mix(sk,'#6a4058',.14),{m:'f',nl:1});
+    px(9.2,9.9,.9,.35,lt);px(10.2,5.8,1.6,.4,lt);
     if(ex('warpaint')){const wp=X.mix(sk,'#3a6ad0',.65);for(const x of[9.2,13.6])px(x,10.4,1.2,.5,wp),px(x+.4,11,.8,.5,wp);px(11.6,5.8,.8,1.6,wp)}
-    if(TR.braids)for(const x of[9.4,10.6,13.4,14.6])pxMk(x,9.4,X.mix(sk,'#3a6ad0',.7),0);
-    // ojos: cuenca en sombra, blanco, pupila y párpado inferior (brillantes si L.glow; de reptil si tiene cresta)
-    const eyes=[[10.2,1.4],[12.4,1.4]];
-    if(L.head!=='fullhelm'){px(10,8.4,3.8,.6,sd);
-      for(const[x,w]of eyes){if(liz){px(x,8.8,w,.8,E);px(x+w/2-.2,8.8,.4,.8,'#1a1010')}else if(L.glow)px(x,9,w,.6,E);else{px(x,9,w,.6,'#f2ece4');px(x+w*.5-.3+(x<12?.3:-.3),9,.6,.6,E)}
-        pxLn([[x,9.65],[x+w-.2,9.65]],sk,-.6);if(L.glow)glow(x+w/2,9.3,1.3,E)}
+    if(TR.braids)for(const x of[9.4,10.6,13.4,14.6])pxMk(x,10.2,X.mix(sk,'#3a6ad0',.7),0);
+    // ojos: arco superciliar en sombra, línea de pestañas, blanco, iris centrado y brillo (brillantes si L.glow; de reptil si tiene cresta)
+    const eyes=[[10.1,1.4],[12.5,1.4]],HD=X.U()>=3;
+    if(L.head!=='fullhelm'){px(9.8,8.5,1.8,.4,sf);px(12.4,8.5,1.8,.4,sf);
+      for(const[x,w]of eyes){
+        if(liz){px(x,8.8,w,.8,E);px(x+w/2-.2,8.8,.4,.8,'#1a1010')}
+        else if(L.glow){px(x,9,w,.6,E);glow(x+w/2,9.3,1.3,E)}
+        else{px(x-.1,8.8,w+.2,.35,'#2a1a1e');px(x,9.15,w,.55,'#efe8e0');px(x+w/2-.35,9.05,.7,.65,E);if(HD)pxMk(x+w/2-.15,9.1,'#ffffff',2);px(x,9.7,w,.3,sf)}}
       const ang=!!FOES[L.kind];
       if(liz){for(const[x,y]of[[9.6,6],[11,5.4],[13,5.4],[14.4,6],[10.2,7],[13.8,7],[9.4,11.6],[14.6,11.6]])pxMk(x,y,sk,-1)}
-      else if(ang){for(const[x,y,w]of[[9.8,7.8,.8],[10.6,8.1,.8],[11.2,8.4,.6],[12.2,8.4,.6],[12.6,8.1,.8],[13.4,7.8,.8]])px(x,y,w,.55,brow)}
-      else{px(9.9,8,2,.55,brow);px(12.1,8,2,.55,brow)}
-      // nariz y boca
+      else if(ang){for(const[x,y,w]of[[9.8,7.8,.8],[10.6,8.1,.8],[11.2,8.4,.6],[12.2,8.4,.6],[12.6,8.1,.8],[13.4,7.8,.8]])px(x,y,w,.5,brow)}
+      else{for(const[x,y,w]of[[9.7,8.1,.9],[10.6,7.85,1.1],[12.3,7.85,1.1],[13.4,8.1,.9]])px(x,y,w,.45,brow)}
+      // nariz: caballete con luz, lado en sombra, punta y aletas; boca con labio inferior y sombra de barbilla
       if(liz){pxMk(11.2,10.8,sk,-2);pxMk(12.6,10.8,sk,-2);px(9.6,12,4.8,.4,mouthC)}
-      else{px(11.4,9.3,.5,1.6,sd);px(11.6,10.9,1,.5,sd2);px(12.1,9.4,.4,1,hi);
-        px(11,11.8,2,.55,TR.grin?'#f4ecd8':mouthC);if(TR.grin)px(11,11.7,2,.25,mouthC);else px(11.4,12.4,1.2,.4,sd);
-        if(!ex('beard')&&!ex('mask'))pxMk(11.4,12.3,sk,.9)}
+      else{px(11.75,9.3,.4,1.5,lt);px(12.15,9.5,.45,1.4,sf);px(11.3,10.95,1.4,.35,sf2);px(11.4,10.95,.3,.3,sf3);px(12.4,10.95,.3,.3,sf3);px(11.75,10.5,.4,.35,X.mix(sk,'#ffffff',.5));
+        if(TR.grin){px(10.9,11.9,2.2,.5,'#f4ecd8');px(10.9,11.75,2.2,.25,sf3);px(10.7,11.6,.3,.3,sf2)}
+        else{px(11,11.95,2,.3,sf3);px(10.75,11.85,.3,.3,sf2);px(13,11.85,.3,.3,sf2);if(!ex('beard')&&!ex('mask'))px(11.3,12.3,1.4,.3,lt)}
+        if(!ex('beard')&&!ex('mask'))px(11.4,12.8,1.2,.3,sf)}
       if(TR.stubble&&!ex('beard'))for(let y=11.2;y<13.8;y+=.5)for(let x=9;x<15;x+=.5)if(X.hash(x*7|0,y*9|0)<.25)px(x,y,.5,.5,X.mix(sk,hc,.5));
       if(TR.scar)for(let i=0;i<4;i++)px(13+i*.45,7.6+i*.6,.5,.5,'#b85858');
       if(TR.orc){pxLn([[13.4,7.2],[14.2,9.8]],sk,-1.6);pxMk(12.2,10.6,PX_GOLD,1.2);for(const x of[9.6,14.2])pxMk(x,11,sk,-1)}
