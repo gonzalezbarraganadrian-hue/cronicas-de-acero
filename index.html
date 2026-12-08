@@ -116,6 +116,7 @@ canvas.px,canvas.por{image-rendering:pixelated;image-rendering:crisp-edges}
 @keyframes pulse{50%{box-shadow:inset 0 0 0 2px rgba(255,255,255,.4),0 2px 0 rgba(58,36,16,.6),0 0 0 6px rgba(138,29,18,.28)}}
 .itrow{display:flex;align-items:center;gap:10px}.itrow .ic{font-size:22px;width:30px;text-align:center}.ibtn{padding:6px 8px!important;font-size:11px!important}.potbar{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
 .t-normal,.t-tavern,.t-merchant,.t-elite,.t-ruins,.t-rest,.t-treasure,.t-mystery,.t-boss{background:#f3e6c4}
+.t-legend{background:#ffe08a!important;color:#8a4a00!important;box-shadow:0 0 10px #ffd04a}
 .t-normal{color:#2a1808!important}.t-elite{color:#9a1d12!important}.t-ruins{color:#4a3a2a!important}.t-rest{color:#2a6a2a!important}.t-treasure{color:#9a6a08!important}.t-mystery{color:#5a2a80!important}.t-tavern,.t-merchant{color:#2a1808!important}
 .t-boss{color:#9a1d12!important;border:3px double #8a1d12!important;background:#efd9b0!important}
 .rlegend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);margin-bottom:8px}
@@ -151,7 +152,7 @@ canvas.px,canvas.por{image-rendering:pixelated;image-rendering:crisp-edges}
 .sheet{width:100%;max-height:100%;overflow-y:auto;padding:14px;display:grid;gap:10px;align-content:start}
 .glist{display:grid;gap:8px}
 .sndrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}.sndrow input{width:100%;accent-color:#e3b341}
-#evModal,#diffModal{position:fixed;align-items:center}.dfbox{border-color:var(--line)!important}.dfbox h2{color:var(--gold,#e3b341)}.dfb{text-align:left;border-width:2px!important}.dfb small{display:block;font-weight:600;font-size:12px;text-transform:none;letter-spacing:0;opacity:.85;margin-top:3px;color:#dde1f5}.evtbox{max-width:440px;text-align:center;border-color:#7a4ab0!important;box-shadow:0 0 0 2px #2a1a40,0 20px 60px rgba(0,0,0,.6)}
+#evModal,#diffModal,#tipModal{position:fixed;align-items:center}#tipModal{z-index:40}.tipbox{max-width:420px;width:100%;display:grid;gap:10px;padding:16px!important}.tipbox h2{margin:0;font-size:19px;color:#5a2a08}.tipbox .etx{text-align:left;font-size:14.5px;line-height:1.45;color:#2a1808}.tipbox .etx p{margin:0 0 6px}.tiphd{font:800 11px var(--f-body,inherit);letter-spacing:.08em;text-transform:uppercase;color:#8a5a20}.dfbox{border-color:var(--line)!important}.dfbox h2{color:var(--gold,#e3b341)}.dfb{text-align:left;border-width:2px!important}.dfb small{display:block;font-weight:600;font-size:12px;text-transform:none;letter-spacing:0;opacity:.85;margin-top:3px;color:#dde1f5}.evtbox{max-width:440px;text-align:center;border-color:#7a4ab0!important;box-shadow:0 0 0 2px #2a1a40,0 20px 60px rgba(0,0,0,.6)}
 .evtic{font-size:54px;line-height:1;margin:4px auto 0;width:84px;height:84px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#4a2a70,#1a1030 70%);border:2px solid #7a4ab0}
 .evtbox h2{color:#d9b8ff}.evtbox .etx{font-size:14.5px;line-height:1.45;color:#dde1f5}
 .evtbox .eopts{display:grid;gap:8px;text-align:left}.evtbox .eopts .btn small{display:block;font-family:var(--f-body,inherit);font-weight:600;font-size:12px;text-transform:none;letter-spacing:0;opacity:.85;margin-top:2px}
@@ -220,6 +221,7 @@ canvas.px,canvas.por{image-rendering:pixelated;image-rendering:crisp-edges}
 .slotc .row{display:flex;gap:8px}.slotc .row .btn{flex:1;padding:8px 10px}
 .modeSel{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .modeSel button{font-family:var(--f-display);font-weight:700;font-size:13px;padding:10px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--cream);cursor:pointer}
+.steelSel{grid-template-columns:repeat(6,1fr)}.steelSel button{padding:8px 0}
 .modeSel button.on{border-color:var(--gold);background:rgba(227,179,65,.18);color:var(--gold)}
 #story{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:44px max(14px,env(safe-area-inset-left,0px)) 16px;background:radial-gradient(ellipse at 50% 30%,#241a32,#07060c 75%);cursor:pointer;overflow-y:auto}
 #story.dark{background:#000}
@@ -267,6 +269,8 @@ h3{color:#d2bd92}
 .btn:focus-visible{outline:2px solid #f6dc94}
 /* paneles: cuero oscuro con filete dorado */
 .box,.card,.slot,.path,.trow{background:linear-gradient(180deg,rgba(52,36,24,.96),rgba(34,23,15,.96));border-color:#6a4a2a;box-shadow:inset 0 0 0 1px rgba(232,191,98,.12),0 3px 0 rgba(0,0,0,.6),0 8px 18px rgba(0,0,0,.35)}
+/* las ventanas de pergamino (sucesos, leyendas, consejos) conservan su papel */
+.box.parch{background-color:var(--parch);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 40%,#f3e6c4 0%,var(--parch) 55%,var(--parch2) 100%)}
 .chip{background:#3a281a;border-color:#6a4a2a}
 .card canvas,.uinfo canvas,.trow canvas.por,.trow .evo canvas{background:radial-gradient(circle at 50% 65%,#5a4030,#24180f 72%)!important;border-color:#1a0f06}
 .trow canvas.por.foe{background:radial-gradient(circle at 50% 65%,#6a2a22,#22100c 72%)!important}
@@ -419,13 +423,23 @@ h3{color:#d2bd92}
       <button class="btn alt" id="mSave">Guardar partida</button>
       <button class="btn alt" id="mChron">📜 La Crónica</button>
       <button class="btn alt" id="mGuide">Guía</button>
-      <button class="btn alt" id="mAnim">Escenas de combate: Sí</button>
+      <div class="sndrow"><button class="btn alt" id="mAnim">Escenas de cerca: Sí</button><button class="btn alt" id="mSpd">Velocidad: Normal</button></div>
       <div class="sndrow"><button class="btn alt" id="mPal">Paleta: Cálida</button><button class="btn alt" id="mDith">Tramado: Solo terreno</button></div>
       <div class="sndrow"><button class="btn alt" id="mMus">Música: Sí</button><input type="range" id="mMusV" min="0" max="100" aria-label="Volumen de la música"></div>
       <div class="sndrow"><button class="btn alt" id="mSfx">Efectos: Sí</button><input type="range" id="mSfxV" min="0" max="100" aria-label="Volumen de los efectos"></div>
+      <button class="btn alt" id="mTips">Consejos: Sí</button>
       <button class="btn alt" id="mQuit">Guardar y salir al menú principal</button>
       <button class="btn red" id="mAbandon">Salir sin guardar</button>
       <p class="note" id="mNote"></p>
+    </div>
+  </div>
+  <div class="modal" id="tipModal" hidden>
+    <div class="sheet box tipbox parch">
+      <div class="tiphd">💡 <span id="tipN"></span></div>
+      <h2 id="tipT"></h2>
+      <div class="etx" id="tipD"></div>
+      <button class="btn" id="tipOk">Entendido</button>
+      <button class="btn alt" id="tipOff">No mostrar más consejos</button>
     </div>
   </div>
   <div class="modal" id="evModal" hidden>
@@ -442,6 +456,7 @@ h3{color:#d2bd92}
       <h2>Modo de juego</h2>
       <div class="modeSel" id="dfMode"><button data-m="campaign">📜 Campaña</button><button data-m="endless">♾ Sin fin</button><button data-m="daily">📅 Diario</button></div>
       <p class="note" id="dfModeD"></p>
+      <div id="dfSteelBox" hidden><h2>Grado de Acero</h2><div class="modeSel steelSel" id="dfSteel"></div><p class="note" id="dfSteelD"></p></div>
       <h2>Elige la dificultad</h2>
       <div class="eopts" id="dfO"></div>
       <button class="btn alt" id="dfX">Volver</button>
@@ -459,6 +474,7 @@ h3{color:#d2bd92}
     <h2 id="overTitle" style="font-size:26px;color:var(--red);text-align:center;margin-top:20px">Derrota</h2>
     <div class="box log" id="overLog" style="padding:12px"></div>
     <div class="parch chron" id="overChron"></div>
+    <button class="btn alt" id="bShare" hidden>📤 Compartir el reto del día</button>
     <button class="btn" id="bAgain">Nueva partida</button>
   </section>
 </div>
@@ -473,7 +489,28 @@ const $=s=>document.querySelector(s);
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// velocidad de animación (☰): divide esperas, desplazamientos y carteles
+const SPD_OPT=[['normal','Normal',1],['rapida','Rápida',1.6],['turbo','Muy rápida',2.6]];
+let SPD=(()=>{let k='normal';try{k=localStorage.getItem('cda_spd')||k}catch(e){}return (SPD_OPT.find(o=>o[0]===k)||SPD_OPT[0])[2]})();
+const wait=ms=>new Promise(r=>setTimeout(r,ms/SPD));
+// ---------- primera partida guiada: cada consejo sale una sola vez, en el momento en que hace falta ----------
+const TIPS={
+  battle:['El combate','<p>Toca a un <b>héroe azul</b> para ver a dónde puede moverse (casillas azules) y toca una para ir allí.</p><p>Después elige: <b>Atacar</b>, usar su <b>habilidad</b>, beber un <b>objeto</b> o <b>Esperar</b>. Con <b>↶ Volver</b> deshaces el movimiento.</p><p>Toca a un <b>enemigo</b> para ver en rojo hasta dónde llega. Cuando todos tus héroes han actuado, juega el enemigo.</p>'],
+  terrain:['El terreno importa','<p>Bosques, colinas y fortines dan <b>defensa y esquiva</b>; el agua y el pantano frenan. Pegado a una columna o un muro estás <b>a cubierto</b> (+10% de esquiva) y tapan la línea de visión.</p><p>Abajo, en la ficha del héroe, ves qué te da la casilla en la que está.</p>'],
+  map:['El mapa de la región','<p>Elige tu camino hacia el <b>jefe ☠</b>, arriba del todo. Las rutas se cruzan: mira bien antes de avanzar.</p><p>🍺 <b>Tabernas</b>: curación completa, evoluciones y reclutas. ✚ <b>Santuarios</b>: curan un poco. ✸ <b>Élites</b> y 🏰 <b>ruinas</b>: más difíciles, mejor botín. <b>?</b>: un suceso, bueno o malo. ★ <b>Leyenda</b>: un héroe legendario que puede unirse.</p>'],
+  camp:['El campamento','<p>Tras cada victoria acampas aquí. Las heridas <b>no se curan solas del todo</b>: busca tabernas y santuarios.</p><p>Toca un hueco de equipo de un héroe para ponerle un <b>arma, armadura o abalorio</b> del arsenal.</p>'],
+  tavern:['La taberna','<p>Aquí la compañía se <b>cura del todo</b>, se <b>contratan</b> mercenarios (máximo 6) y los héroes de nivel 10 y 20 pueden <b>evolucionar</b>: ganan estadísticas y mejoran su habilidad.</p>'],
+  boss:['Un jefe','<p>Los jefes tienen mucha vida y escolta. Cuando bajan de la <b>mitad de vida</b> montan en <b>cólera</b>: cada uno a su manera (refuerzos, curas, lava…).</p><p>Guarda las habilidades fuertes para ese momento.</p>'],
+  ruins:['Las ruinas','<p>Termina el movimiento sobre un <b>cofre</b> para abrirlo. Cuidado con las <b>trampas</b> ocultas.</p><p>Si ves una <b>reja</b>, busca la <b>palanca</b>: abre la cámara del tesoro y desarma las trampas.</p>'],
+  wx:['El tiempo','<p>🌙 De <b>noche</b> solo ves a los enemigos que están a 3 casillas de tus héroes. 🌫 Con <b>niebla</b>, los ataques a distancia pierden 1 de alcance.</p>'],
+  bond:['Compañeros de armas','<p>Dos héroes que luchan <b>juntos y pegados</b> en varias batallas se hacen <b>compañeros</b> 🤝: cuando están al lado, ganan +1 DEF y +5% de crítico.</p><p>Si uno cae, el otro entra en <b>duelo</b>: más ataque, menos defensa, durante el resto del combate.</p>'],
+};
+let TIP_ON=true,TIP_SEEN={};try{TIP_ON=localStorage.getItem('cda_tipon')!=='off';TIP_SEEN=JSON.parse(localStorage.getItem('cda_tips')||'{}')}catch(e){}
+function tip(k){if(!TIP_ON||TIP_SEEN[k]||!TIPS[k]||window.NO_STORY)return Promise.resolve();TIP_SEEN[k]=1;try{localStorage.setItem('cda_tips',JSON.stringify(TIP_SEEN))}catch(e){}
+  const n=Object.keys(TIPS).filter(x=>TIP_SEEN[x]).length;
+  return new Promise(res=>{const go=()=>{if(!$('#story').hidden||!$('#evModal').hidden||!$('#diffModal').hidden){setTimeout(go,400);return}const M=$('#tipModal');$('#tipN').textContent=`Consejo ${n} de ${Object.keys(TIPS).length}`;$('#tipT').textContent=TIPS[k][0];$('#tipD').innerHTML=TIPS[k][1];M.hidden=false;
+    const close=()=>{M.hidden=true;res()};$('#tipOk').onclick=close;$('#tipOff').onclick=()=>{TIP_ON=false;tipSave();close()}};go()})}
+function tipSave(){try{localStorage.setItem('cda_tipon',TIP_ON?'on':'off')}catch(e){}if(typeof tipLabel==='function')tipLabel()}
 const key=(x,y)=>y*COLS+x;
 const inb=(x,y)=>x>=0&&y>=0&&x<COLS&&y<ROWS;
 const man=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
@@ -581,6 +618,24 @@ const EVO={
               {name:'Gran alquimista',d:{hp:5,atk:2,def:1},abil:'acido2',pas:['herbolario2'],desc:'Ácido cubre un área de 3×3. Destila 2 pociones tras cada victoria.',look:{top:'#1a1a3a',top2:GOLD,cape:'#6a4a8a',hair:'#d0d0d0',orb:'#ffd23a',scale:1.05}}],
 };
 const EVO_LVL=[10,20], EVO_COST=[200,400], MAX_LVL=Infinity;// sin tope de nivel
+// héroes legendarios: aparecen en un lugar raro del mapa (★), con su historia, su aspecto y un abalorio propio
+const LEGENDS={
+  bermudo:{cls:'caballero',reg:'pradera',n:'Bermudo el Viejo León',gear:'sello',bonus:{hp:6,def:1},
+    look:{hair:'#e8e8ec',cape:'#c9a227',top2:'#e3b341',plume:'#c9a227',extras:['beard','scar']},
+    d:'Junto a un puente roto, un caballero canoso afila la espada en silencio. Fue el último guardia del Rey Forjador y lleva treinta años esperando a una compañía que merezca la pena.'},
+  nyx:{cls:'picaro',reg:'cienaga',n:'Nyx, la Sombra del Pantano',gear:'perla',bonus:{eva:5,crit:5},
+    look:{top:'#1a2e26',top2:'#5fae7a',hair:'#cfd8e0',cape:'#10201a',extras:['scar']},
+    d:'Entre los juncos, alguien os ha seguido durante tres días sin que nadie lo notara. Cuando por fin se deja ver, sonríe: «Me aburro. ¿Lleváis algo interesante?»'},
+  ulfa:{cls:'barbaro',reg:'tundra',n:'Ulfa Rompehielos',gear:'mamut',bonus:{hp:8,atk:1},
+    look:{hair:'#eef2f8',top:'#7a9ab8',top2:'#d8e4f0',cape:'#d8e4f0',extras:['warpaint','braids']},
+    d:'Sobre un lago helado, una mujer enorme pesca con las manos desnudas. Dice que partió el hielo de un puñetazo cuando la Reina mató a su clan, y que aún no ha terminado.'},
+  zahir:{cls:'cazador',reg:'desierto',n:'Zahir, Ojo del Sol',gear:'halcon',bonus:{atk:1,crit:5},
+    look:{top:'#c8902a',top2:'#7a3a10',cape:'#e3b341',skin:'#a86a3a',hair:'#1a1410'},
+    d:'En lo alto de una duna, un arquero derriba a un buitre a trescientos pasos sin levantarse. «El Faraón me robó el agua de mi pueblo», dice. «Yo le robaré el sueño.»'},
+  ascua:{cls:'mago',reg:'volcan',n:'Maestra Ascua',gear:'brasa',bonus:{atk:2,hp:4},
+    look:{top:'#7a1a10',top2:'#ffb04a',hair:'#ff6a2a',orb:'#ff8a2a',cape:'#3a0a08'},
+    d:'Una anciana se calienta las manos sobre la lava como quien se calienta junto a una chimenea. Enseñó a la mitad de los magos del reino; a la otra mitad, la echó de clase.'},
+};
 const PAS={saqueo:'Saqueo: +15 oro por cada enemigo que derrota.',saqueo2:'Saqueo: +25 oro por cada enemigo que derrota.',rabia:'Rabia: +3 ATQ con menos de la mitad de vida.',
   aura:'Aura: los aliados que tenga al lado ganan +2 DEF.',filacteria:'Filacteria: revive una vez por batalla con el 50% de vida.',bosque:'Montaraz: el bosque solo le cuesta 1 de movimiento.',
   zoc:'Bastión: los enemigos que llegan a su lado deben detenerse.',resurreccion:'Resurrección: una vez por campaña resucita a un caído (en una taberna).',
@@ -634,6 +689,9 @@ const ACH={
   dificil:{ic:'🔥',n:'A sangre y fuego',d:'Completa la campaña en Difícil o Pesadilla.',ok:()=>STATS.wonHard>=1,rew:{gold:100}},
   sinfin:{ic:'♾',n:'Tierras salvajes',d:'Llega a la etapa 60 en el modo sin fin.',ok:()=>Object.values(bestEndless()).some(v=>v>=60)||(!!run&&isEndless()&&run.stage>=60),rew:{rel:'reloj'}},
   boveda:{ic:'⚙',n:'Ladrón de tumbas',d:'Abre 3 cámaras del tesoro de las ruinas (tira de la palanca para subir la reja).',ok:()=>STATS.vaults>=3,rew:{gold:50}},
+  hermanos:{ic:'🤝',n:'Hermanos de armas',d:'Dos héroes se hacen compañeros tras luchar juntos.',ok:()=>STATS.bonds>=1,rew:{gold:40}},
+  templado:{ic:'⚒',n:'Templado en acero',d:'Gana la campaña en un grado de Acero.',ok:()=>STATS.steelWins>=1,rew:{gold:100}},
+  leyenda:{ic:'★',n:'Leyenda viva',d:'Recluta a un héroe legendario.',ok:()=>STATS.legends>=1,rew:{gold:60}},
   cronista:{ic:'✒',n:'La pluma rota',d:'Derrota al jefe secreto (???).',ok:()=>STATS.b_cronista>=1,rew:{gold:100}},
   diaria:{ic:'📅',n:'Rutina de mercenario',d:'Completa 3 desafíos diarios (llegando a la etapa 10).',ok:()=>STATS.dailies>=3,rew:{gold:50}}};
 const rewTxt=r=>r.rel?`Desbloquea la reliquia ${RELICS[r.rel].ic} ${RELICS[r.rel].n}`:r.gold?`+${r.gold} oro al empezar cada partida`:'Empiezas cada partida con una reliquia al azar';
@@ -1663,9 +1721,9 @@ function sprite(kind,variant='',R=2){
   sprCache.set(k,c);return c;
 }
 // clave de sprite: clase + nivel de evolución (p.ej. 'picaro@2')
-const sprKey=u=>u.kind+(u.tier?'@'+u.tier:'');
-function lookOf(key){const[k,t]=key.split('@');const d=CLASSES[k]||FOES[k];const L=Object.assign({},LOOK0,d.look);
-  for(let i=0;i<(+t||0);i++)Object.assign(L,EVO[k][i].look);L.extras=L.extras||[];L.kind=k;return L}
+const sprKey=u=>(u.legend||u.kind)+(u.tier?'@'+u.tier:'');
+function lookOf(key){let[k,t]=key.split('@');const Lg=LEGENDS[k];if(Lg)k=Lg.cls;const d=CLASSES[k]||FOES[k];const L=Object.assign({},LOOK0,d.look);
+  for(let i=0;i<(+t||0);i++)Object.assign(L,EVO[k][i].look);if(Lg)Object.assign(L,Lg.look,{extras:[...new Set([...(L.extras||[]),...(Lg.look.extras||[])])]});L.extras=L.extras||[];L.kind=k;return L}
 // cuadrúpedos (lobos): mira a la derecha, como los demás sprites
 function beast(g,L){const P=()=>g.beginPath(),c=L.fur;
   P();g.moveTo(5.8,13.4);g.quadraticCurveTo(1.6,11.6,2.2,7.6);g.quadraticCurveTo(4.2,11,7.2,12.4);g.closePath();paint(g,vgrad(g,c,8,14),.45);
@@ -1984,7 +2042,14 @@ const DIFF={
   dificil:{n:'Difícil',ic:'🔥',col:'#e3a341',d:'Sin curación tras el combate. Enemigos de mayor nivel y uno más por batalla, que se endurecen más al final del viaje. Menos oro y curar cuesta más.',gold:900,lvl:1,cnt:1,atk:0,loot:.9,heal:3,camp:0,rest:.5,price:1.2,late:1.25},
   pesadilla:{n:'Pesadilla',ic:'☠',col:'#e0524a',d:'Para veteranos: enemigos más fuertes (+1 nivel, +1 ATQ) y uno más por batalla, que se endurecen aún más al final del viaje. Menos oro, santuarios débiles y todo más caro.',gold:900,lvl:1,cnt:1,atk:1,loot:.8,heal:4,camp:0,rest:.35,price:1.4,late:1.5},
 };
-const DF=()=>DIFF[(run&&run.diff)||'normal'];
+// grados de Acero: al ganar la campaña se desbloquea el siguiente; cada grado suma su regla a las anteriores
+const GRADES=[null,{r:'I',d:'Los jefes tienen un 25% más de vida.'},{r:'II',d:'Los enemigos tienen 1 nivel más.'},{r:'III',d:'El mercader cobra un 25% más y los santuarios curan menos.'},
+  {r:'IV',d:'Los jefes montan en cólera dos veces: también al bajar del 25% de vida.'},{r:'V',d:'Un enemigo más en cada batalla.'}];
+const steelMax=()=>{try{return Math.min(5,+localStorage.getItem('cda_steel')||0)}catch(e){return 0}};
+let NEW_STEEL=(()=>{try{return +localStorage.getItem('cda_steelsel')||0}catch(e){return 0}})();
+function steelWin(){if(isEndless())return;const g=run.steel||0;if(g>=steelMax()&&g<5){try{localStorage.setItem('cda_steel',g+1)}catch(e){}toast(`¡Desbloqueado el grado Acero ${GRADES[g+1].r}!`)}if(g)statAdd('steelWins')}
+const DF=()=>{const D=DIFF[(run&&run.diff)||'normal'],g=(run&&run.steel)||0;if(!g)return D;
+  return Object.assign({},D,{n:D.n+' · Acero '+GRADES[g].r,lvl:D.lvl+(g>=2?1:0),price:D.price*(g>=3?1.25:1),rest:D.rest*(g>=3?.7:1),cnt:D.cnt+(g>=5?1:0),loot:D.loot*(1+.1*g)})};
 // ================= la Crónica =================
 const COMPANIES=['Compañía del Cuervo Negro','Compañía del Lobo Gris','Compañía del Estandarte Roto','Compañía del Yunque','Compañía del Halcón Rojo','Compañía del Sauce Viejo','Compañía del Último Faro','Compañía del Jabalí Dorado','Compañía de la Rosa Negra','Compañía de la Ceniza','Compañía de la Luna Rota','Compañía de la Espina','Compañía de la Torre Caída','Compañía del Cáliz de Hierro','Compañía de los Siete Fuegos','Compañía de la Niebla'];
 const ROMAN=n=>['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][n]||String(n+1);
@@ -2026,12 +2091,12 @@ function openChron(c,live){$('#chronBody').innerHTML=chronHTML(c,live)+'<button 
 const HALL_KEY='cda_hall';
 const readHall=()=>{try{return JSON.parse(localStorage.getItem(HALL_KEY)||'[]')||[]}catch(e){return[]}};
 function saveHall(){if(!run||run.test)return;const slim=u=>({name:u.name,cls:u.cls,epi:u.epi||'',lvl:u.lvl});
-  const h=readHall();h.push({company:run.company||'Compañía sin nombre',diff:run.diff,stage:run.stage,battles:run.battles,kills:run.kills,won:!!run.won,mode:run.mode||'campaign',date:Date.now(),log:(run.log||[]).slice(-120),squad:run.squad.map(slim),fallen:run.fallen.map(slim)});
+  const h=readHall();h.push({company:run.company||'Compañía sin nombre',diff:run.diff,steel:run.steel||0,stage:run.stage,battles:run.battles,kills:run.kills,won:!!run.won,mode:run.mode||'campaign',date:Date.now(),log:(run.log||[]).slice(-120),squad:run.squad.map(slim),fallen:run.fallen.map(slim)});
   h.sort((a,b)=>(b.won?1:0)-(a.won?1:0)||b.stage-a.stage||b.date-a.date);try{localStorage.setItem(HALL_KEY,JSON.stringify(h.slice(0,15)))}catch(e){}}
 function openHall(){const h=readHall(),L=$('#hallList');L.innerHTML='';
   if(!h.length)L.innerHTML='<p style="text-align:center;font-family:var(--f-book);font-size:16px"><i>Todavía no hay leyendas. Cuando una compañía caiga, su crónica quedará aquí para siempre.</i></p>';
   h.forEach((c,i)=>{const b=document.createElement('button');b.className='hallrow';const all=[...c.squad,...c.fallen],best=all.filter(u=>u.epi);
-    b.innerHTML=`<b>${c.won?'👑 ':''}${c.mode==='endless'?'♾ ':''}${i+1}. ${c.company}</b><span style="font-size:13px">${DIFF[c.diff||'normal'].n} · Etapa ${c.stage} · ${c.battles} batallas · ${c.kills} enemigos</span>${best.length?`<span style="font-family:var(--f-book);font-size:14px">${best.slice(0,3).map(u=>u.name+' <span class="epi">«'+u.epi+'»</span>').join(', ')}</span>`:''}<span class="note">${new Date(c.date).toLocaleDateString('es-ES')} · toca para leer su crónica</span>`;
+    b.innerHTML=`<b>${c.won?'👑 ':''}${c.mode==='endless'?'♾ ':''}${i+1}. ${c.company}</b><span style="font-size:13px">${DIFF[c.diff||'normal'].n}${c.steel?' · Acero '+GRADES[c.steel].r:''} · Etapa ${c.stage} · ${c.battles} batallas · ${c.kills} enemigos</span>${best.length?`<span style="font-family:var(--f-book);font-size:14px">${best.slice(0,3).map(u=>u.name+' <span class="epi">«'+u.epi+'»</span>').join(', ')}</span>`:''}<span class="note">${new Date(c.date).toLocaleDateString('es-ES')} · toca para leer su crónica</span>`;
     b.onclick=()=>openChron(c,false);L.appendChild(b)});
   L.insertAdjacentHTML('beforeend',pagesHTML());
   $('#hallModal').hidden=false;if(typeof sfx==='function')sfx('page')}
@@ -2044,7 +2109,7 @@ const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMont
 function dailySeed(tag,day=run&&run.daily){if(!day){Math.random=NATIVE_RND;return}let h=2166136261;for(const c of day+'|'+tag)h=Math.imul(h^c.charCodeAt(0),16777619);Math.random=mulberry(h)}
 const dailyRec=()=>{try{const d=JSON.parse(localStorage.getItem('cda_daily')||'{}');return d.day===dayKey()?d:{day:dayKey(),best:0,tries:0}}catch(e){return{day:dayKey(),best:0,tries:0}}};
 const dailySave=d=>{try{localStorage.setItem('cda_daily',JSON.stringify(d))}catch(e){}};
-function newRun(diff='normal'){const daily=NEW_MODE==='daily'?dayKey():null;dailySeed('co',daily);run={company:pick(COMPANIES),log:[],diff,mode:daily?'endless':NEW_MODE,daily,slot:NEW_SLOT,relics:[],gold:DIFF[diff].gold+achGold(),stage:0,squad:[],fallen:[],kills:0,earned:0,offers:[],first:true,battles:0,items:{}};
+function newRun(diff='normal'){const daily=NEW_MODE==='daily'?dayKey():null;dailySeed('co',daily);run={company:pick(COMPANIES),log:[],diff,steel:!daily&&NEW_MODE==='campaign'?Math.min(NEW_STEEL,steelMax()):0,mode:daily?'endless':NEW_MODE,daily,slot:NEW_SLOT,relics:[],gold:DIFF[diff].gold+achGold(),stage:0,squad:[],fallen:[],kills:0,earned:0,offers:[],first:true,battles:0,items:{}};
   if(ACHD.campana){const pool=Object.keys(RELICS).filter(relOpen);if(pool.length)run.relics.push(pick(pool))}
   if(daily){const d=dailyRec();d.tries++;dailySave(d);dailySeed('tavern')}}
 // ================= objetos (mochila) =================
@@ -2173,6 +2238,12 @@ const GEAR={
   corazon:{s:'amuleto',t:4,b:'demonio',ic:'🌋',n:'Corazón del Volcán',atk:3,hp:10,sp:'regen'},
   martforjador:{s:'arma',c:'maza',t:4,b:'demonio',ic:'⚒️',n:'Martillo del Forjador',atk:6,def:3},
   egida:{s:'armadura',c:'placas',t:4,b:'demonio',ic:'☀️',n:'Égida del Alba',def:5,hp:15},
+  // abalorios de los héroes legendarios (no salen de los jefes)
+  sello:{s:'amuleto',t:4,hl:'bermudo',ic:'🦁',n:'Sello del Viejo León',def:3,hp:10},
+  perla:{s:'amuleto',t:4,hl:'nyx',ic:'🦪',n:'Perla de la Ciénaga',eva:10,crit:6},
+  mamut:{s:'amuleto',t:4,hl:'ulfa',ic:'🦣',n:'Colmillo de mamut',atk:3,hp:8},
+  halcon:{s:'amuleto',t:4,hl:'zahir',ic:'🦅',n:'Ojo de halcón solar',atk:2,crit:10},
+  brasa:{s:'amuleto',t:4,hl:'ascua',ic:'🔥',n:'Brasa eterna',atk:3,sp:'regen'},
 };
 // tipos de arma y armadura · m: nombre en masculino (para «arco raro», «bastón épico»)
 const GTYPE={espada:{n:'Espadas',s:'Espada',ic:'🗡️'},hacha:{n:'Hachas',s:'Hacha',ic:'🪓'},maza:{n:'Mazas',s:'Maza',ic:'🔨'},daga:{n:'Dagas',s:'Daga',ic:'🔪'},lanza:{n:'Lanzas',s:'Lanza',ic:'🔱'},punos:{n:'Puños',s:'Puños',ic:'👊'},arco:{n:'Arcos',s:'Arco',ic:'🏹',m:1},baston:{n:'Bastones',s:'Bastón',ic:'🪄',m:1},
@@ -2210,7 +2281,7 @@ function unequip(u,s){const k=gearOf(u)[s];if(!k)return null;applyGear(u,k,-1);u
 function equip(u,k){const i=arsenal().indexOf(k);if(i<0||!canWear(u,k))return;const s=GEAR[k].s;unequip(u,s);arsenal().splice(arsenal().indexOf(k),1);gearOf(u)[s]=k;applyGear(u,k,1);sfx('build')}
 function rollGear(t,bias=.75,not=[]){const pool=Object.keys(GEAR).filter(k=>GEAR[k].t===t&&!not.includes(k)),use=run&&run.squad?pool.filter(k=>run.squad.some(u=>canWear(u,k))):[];return use.length&&Math.random()<bias?pick(use):pick(pool.length?pool:Object.keys(GEAR).filter(k=>GEAR[k].t===t))}
 // cada jefe guarda sus legendarios: suelta uno que alguien de la compañía pueda usar y que aún no tengáis
-function lootLegend(boss){const own=[...arsenal(),...run.squad.flatMap(u=>Object.values(u.gear||{}))],L=Object.keys(GEAR).filter(k=>GEAR[k].t===4&&!own.includes(k)),ok=k=>run.squad.some(u=>canWear(u,k));
+function lootLegend(boss){const own=[...arsenal(),...run.squad.flatMap(u=>Object.values(u.gear||{}))],L=Object.keys(GEAR).filter(k=>GEAR[k].t===4&&!GEAR[k].hl&&!own.includes(k)),ok=k=>run.squad.some(u=>canWear(u,k));
   const mine=L.filter(k=>GEAR[k].b===boss),c=mine.filter(ok).length?mine.filter(ok):L.filter(ok);return c.length?pick(c):mine.length?pick(mine):L.length?pick(L):rollGear(3)}
 function stockMerchant(){const t=gearTier(run.stage);run.stock=[];for(let i=0;i<4;i++)run.stock.push(rollGear(t,.8,run.stock));run.stock.push(rollGear(Math.min(3,t+1),.8,run.stock))}
 // quién de la compañía puede llevarlo
@@ -2244,7 +2315,8 @@ function makeUnit(kind,team,lvl=1){
   if(team==='p'){for(let i=1;i<lvl;i++)levelUp(u,true)}
   else{const L=lvl-1;u.lvl=lvl;u.mhp=u.hp=Math.round(d.hp*(1+.11*L));u.atk=d.atk+Math.floor(.7*L);u.def=d.def+Math.floor(.35*L)
     // a partir del nivel 18 (≈ región 4) crecen más deprisa: si no, los héroes con evoluciones y equipo los superan de largo (ver tools/simulador)
-    if(lvl>17){const X=lvl-17,f=DF().late||1;u.mhp=u.hp=Math.round(u.mhp*(1+.08*X*f));u.atk+=Math.floor(1.2*X*f);u.def+=Math.floor(.5*X*f)}}
+    if(lvl>17){const X=lvl-17,f=DF().late||1;u.mhp=u.hp=Math.round(u.mhp*(1+.08*X*f));u.atk+=Math.floor(1.2*X*f);u.def+=Math.floor(.5*X*f)}
+    if(d.boss&&run&&run.steel>=1)u.mhp=u.hp=Math.round(u.mhp*1.25)}
   return u;
 }
 function levelUp(u,silent){if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;return}u.lvl++;if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;if(!silent)setTimeout(()=>float(u,'¡NIVEL MÁXIMO!','#ffd23a',9),500)}u.mhp+=3;u.hp+=3;u.atk+=1;if(u.lvl%2===0)u.def+=1;if(!silent){float(u,'¡NIVEL '+u.lvl+'!','#ffd23a',10);sfx('levelup',{d:.3})}}
@@ -2271,7 +2343,7 @@ function drawParade(t){
 function renderRelics(){for(const id of['#relBarM','#relBarS']){const el=$(id);if(!el)continue;const rs=(run&&run.relics)||[];
   el.innerHTML=rs.length?'<span class="lbl">Reliquias</span>'+rs.map(k=>`<button title="${RELICS[k].n}: ${RELICS[k].d}" data-rel="${k}">${RELICS[k].ic}</button>`).join(''):'';
   for(const b of el.querySelectorAll('[data-rel]'))b.onclick=()=>{const k=b.dataset.rel;toast(RELICS[k].n+': '+RELICS[k].d)}}}
-function renderShop(mode){renderRelics();
+function renderShop(mode){renderRelics();if(mode==='tavern')setTimeout(()=>tip('tavern'),400);else if(mode==='camp')setTimeout(()=>tip('camp'),400);
   const start=mode==='start',camp=!start,tav=mode==='tavern'||start,care=mode==='tavern',shop=mode==='merchant';run.screen=mode;run.onMap=false;
   note(care?'Cura, evoluciona y contrata. Luego vuelve al mapa.':shop?'Compra pociones y equipo para la compañía.':start?'Toca una carta para contratar.':'Cura y evoluciona en las tabernas 🍺 del mapa.');
   $('#shopTitle').textContent=start?'La Taberna · '+DF().n:(care?'Taberna':shop?'Mercader':'Campamento')+' · Etapa '+run.stage;
@@ -2407,6 +2479,7 @@ const NODE={
   mystery:{ic:'?',t:'Lugar misterioso',d:'Algo ocurre aquí… puede ser bueno o malo.'},
   ruins:{ic:'🏰',t:'Ruinas',d:'Una mazmorra de salas y pasillos: se lucha entre muros, columnas y puertas, con un enemigo más. +40% de oro y siempre cae una pieza de equipo.'},
   boss:{ic:'☠',t:'Fortaleza del jefe',d:'El jefe de la región y su escolta. Gran botín.'},
+  legend:{ic:'★',t:'Leyenda',d:'Un héroe legendario espera aquí. Puede unirse a la compañía… si lo convencéis.'},
 };
 const LANES=4;
 function pickType(r,NR){
@@ -2432,9 +2505,27 @@ function genRegion1(){
   if(!Object.values(nodes).some(n=>n.type==='merchant')){const r=clamp(Math.round(NR*.5),1,NR-2),row=rows[r].filter(id=>nodes[id].type!=='tavern');if(row.length)nodes[pick(row)].type='merchant'}
   // nunca dos santuarios ni dos tabernas seguidos
   for(const n of Object.values(nodes)){if(n.type==='rest'&&n.next.some(id=>nodes[id].type==='rest'))n.type='treasure';if(n.type==='tavern'&&n.next.some(id=>nodes[id].type==='tavern'))n.type='normal';if(n.type==='merchant'&&n.next.some(id=>nodes[id].type==='merchant'))n.type='normal'}
+  // a veces, un héroe legendario en mitad del camino (como mucho uno por región)
+  if(NR>=6&&Math.random()<.32&&legendFor(start)){const cand=rows.slice(2,NR-2).flat().filter(id=>nodes[id].type==='normal');if(cand.length)nodes[pick(cand)].type='legend'}
   return{start,R:NR,nodes,rows,pos:null,sel:null,trail:[]};
 }
-function openMap(){const fresh=!run.map||run.map.pos==='boss';if(fresh){run.map=genRegion();chron(`La compañía se adentró en ${regionIdx(run.map.start)>=REGIONS.length?'las Tierras salvajes':{pradera:'las Praderas',cienaga:'las Ciénagas',tundra:'la Tundra helada',desierto:'el Desierto',volcan:'el Volcán'}[biomeOf(run.map.start)]}.`,run.map.start)}run.onMap=true;show('s-map');renderMap(true);saveGame();if(fresh)storyRegion(regionIdx(run.map.start))}
+// el legendario de la región (o cualquiera aún libre en las Tierras salvajes)
+function legendFor(st){const own=run.legends||[],free=Object.keys(LEGENDS).filter(k=>!own.includes(k)),reg=biomeOf(st);
+  return regionIdx(st)>=REGIONS.length?free[0]||null:free.find(k=>LEGENDS[k].reg===reg)||null}
+function makeLegend(k){const Lg=LEGENDS[k],lv=Math.max(Math.round(run.stage*.6)+2,Math.max(...run.squad.map(u=>u.lvl),1)+1);
+  const u=makeUnit(Lg.cls,'p',lv);u.legend=k;u.name=Lg.n;const e=EVO[Lg.cls][0],d=e.d||{};u.tier=1;u.cls=e.name;
+  u.mhp+=d.hp||0;u.hp=u.mhp;u.atk+=d.atk||0;u.def+=d.def||0;u.mov+=d.mov||0;u.eva+=d.eva||0;u.crit+=d.crit||0;if(e.mov)u.mov=e.mov;if(e.rng)u.rng=e.rng;if(e.abil)u.abil=e.abil;if(e.abil2)u.abil2=e.abil2;if(e.pas)u.pas=[...e.pas];
+  const b=Lg.bonus;for(const st in b){u[st]+=b[st];if(st==='hp')u.hp+=b[st]}
+  arsenal().push(Lg.gear);equip(u,Lg.gear);u.hp=u.mhp;(run.legends||(run.legends=[])).push(k);return u}
+function joinLegend(k){const u=makeLegend(k);run.squad.push(u);chron(`${u.name} se unió a la compañía. Las tabernas tardarán años en creérselo.`);statAdd('legends');checkAch();return u}
+function legendEvent(camp,n){const k=legendFor(run.stage);if(!k){mystery(camp);return}const Lg=LEGENDS[k],G=GEAR[Lg.gear],full=run.squad.length>=6,cost=220+run.stage*12;
+  const E={ic:'★',t:Lg.n,d:`${Lg.d}<br><span class="note">${CLASSES[Lg.cls].name} legendario · llega evolucionado y con ${G.ic} ${G.n} (${gearTxt(Lg.gear)}).</span>`,o:[
+    {l:'Ganarse su respeto en combate',sub:full?'Compañía llena: si ganáis, os regala su abalorio':'Combate de élite · si ganáis, se une gratis',f:()=>{run.legendJoin=k;return {battle:'elite'}}},
+    {l:'Ofrecerle oro',sub:`${cost} oro · ${full?'compañía llena: os vende su abalorio':'se une a la compañía'}`,c:cost,f:()=>{run.gold-=cost;if(full){arsenal().push(Lg.gear);(run.legends||(run.legends=[])).push(k);return `${Lg.n} cuenta las monedas, os lanza ${G.n.toLowerCase()} y se marcha: «Cuando tengáis sitio, buscadme».`}
+      const u=joinLegend(k);return `<span style="color:#8fe08f">${u.name} se une a la compañía</span>. «Por ese precio, me quedo hasta el final.»`}},
+    {l:'Seguir el camino',f:()=>`${Lg.n} os ve marchar sin decir nada.`}]};
+  showEv(E,camp,true);const cv=document.createElement('canvas');cv.className='px';cv.style.cssText='width:84%;height:84%;margin:8%';drawPortrait(cv,k+'@1','p');$('#evIc').textContent='';$('#evIc').appendChild(cv)}
+function openMap(){setTimeout(()=>tip('map'),300);const fresh=!run.map||run.map.pos==='boss';if(fresh){run.map=genRegion();chron(`La compañía se adentró en ${regionIdx(run.map.start)>=REGIONS.length?'las Tierras salvajes':{pradera:'las Praderas',cienaga:'las Ciénagas',tundra:'la Tundra helada',desierto:'el Desierto',volcan:'el Volcán'}[biomeOf(run.map.start)]}.`,run.map.start)}run.onMap=true;show('s-map');renderMap(true);saveGame();if(fresh)storyRegion(regionIdx(run.map.start))}
 function renderMap(scroll){renderRelics();
   const M=run.map,box=$('#mapBox');
   const avail=M.pos===null?M.rows[0]:M.nodes[M.pos].next;
@@ -2500,6 +2591,7 @@ function travel(n){sfx('travel');
     case'rest':{sfx('heal');const f=Math.min(1,DF().rest*(hasRelic('caliz')?2:1));run.squad.forEach(u=>u.hp=Math.min(u.mhp,u.hp+Math.ceil(u.mhp*f)));camp('Santuario',`La compañía descansa y recupera un ${Math.round(f*100)}% de vida.`)};break;
     case'treasure':{sfx('coins');const g=60+15*run.stage;run.gold+=g;run.earned+=g;const it=Math.random()<.45?rollGear(gearTier(run.stage)):null;if(it)arsenal().push(it);const rl=Math.random()<.35?gainRelic():null;camp('Tesoro',`Encontráis un cofre olvidado: <b class="gold">+${g} oro</b>${it?` y ${gName(it)} (al arsenal)`:''}${rl?`. Dentro, envuelto en tela, hay una reliquia: ${relTxt(rl)} — ${RELICS[rl].d}`:''}.`);break}
     case'mystery':mystery(camp);break;
+    case'legend':legendEvent(camp,n);break;
   }
 }
 function mystery(camp){dailySeed('ev'+run.stage);
@@ -2559,11 +2651,13 @@ function mystery(camp){dailySeed('ev'+run.stage);
       {l:'Liberarlo',sub:'¿Quién sabe?',f:()=>{if(chance(.7)){h2.eva+=5;return `El cachorro lame la mano de ${h2.name} y os sigue un rato. ${grn('+5 esquiva permanente a '+h2.name)}.`}h2.hp=Math.max(1,h2.hp-Math.ceil(h2.mhp*.2));return `¡Su madre aparece furiosa! ${red(h2.name+' pierde un 20% de vida')} antes de huir.`}},
       {l:'Dejarlo',f:()=>'Seguís adelante con mal sabor de boca.'}]},
   ];
-  const E=(run.forceEv&&EV.find(e=>e.t===run.forceEv))||pick(EV),box=$('#evO');run.forceEv=null;
+  const E=(run.forceEv&&EV.find(e=>e.t===run.forceEv))||pick(EV);run.forceEv=null;showEv(E,camp)}
+function showEv(E,camp,leg){const box=$('#evO');
   $('#evIc').textContent=E.ic;$('#evTitle').textContent=E.t;$('#evD').innerHTML=E.d;$('#evG').textContent=`Oro: ${run.gold}`;box.innerHTML='';
   E.o.forEach(o=>{const b=document.createElement('button');const poor=o.c&&run.gold<o.c;b.className='btn'+(o.sub?'':' alt');b.disabled=!!poor;
     b.innerHTML=`${o.l}${o.sub?`<small>${o.sub}${poor?' · no tienes oro':''}</small>`:''}`;
-    b.onclick=()=>{const r=o.f();if(r&&r.battle){$('#evModal').hidden=true;chron('En el camino, figuras armadas salieron de la maleza: ¡emboscada!');run.report='';run.bonus=1.5;startBattle('normal');setTimeout(()=>B&&float(players()[0]||{x:3,y:9},'¡EMBOSCADA!','#e0524a',9),400);return}
+    b.onclick=()=>{const r=o.f();if(r&&r.battle==='elite'){$('#evModal').hidden=true;chron(`La compañía aceptó el reto de ${E.t}.`);run.report='';startBattle('elite');return}
+      if(r&&r.battle){$('#evModal').hidden=true;chron('En el camino, figuras armadas salieron de la maleza: ¡emboscada!');run.report='';run.bonus=1.5;startBattle('normal');setTimeout(()=>B&&float(players()[0]||{x:3,y:9},'¡EMBOSCADA!','#e0524a',9),400);return}
       $('#evD').innerHTML=`<div class="eres">${r}</div>`;$('#evG').textContent=`Oro: ${run.gold}`;box.innerHTML='';
       const c=document.createElement('button');c.className='btn';c.textContent='Continuar';
       c.onclick=()=>{$('#evModal').hidden=true;chron(`${E.t}. ${strip(r)}`);camp(E.t,r)};box.appendChild(c)};
@@ -2743,17 +2837,30 @@ function reach(u,mo){
 }
 const canEnd=(u,k)=>{const o=unitAt(k%COLS,k/COLS|0);return !o||o===u};
 function tilesInRange(x,y,r){const out=[];for(let ty=0;ty<ROWS;ty++)for(let tx=0;tx<COLS;tx++){const d=Math.abs(tx-x)+Math.abs(ty-y);if(d>=r[0]&&d<=r[1])out.push([tx,ty])}return out}
-function atkOf(a){let v=a.atk+(a.potA||0);if(a.team==='p'&&!a.summon&&hasRelic('estandarte'))v+=1;if(has(a,'rabia')&&a.hp<a.mhp/2)v+=3;if(a.bear)v+=4;
+// vínculos: dos héroes que luchan juntos se hacen compañeros; si uno cae, el otro entra en duelo
+const bondNear=(u,x=u.x,y=u.y)=>!!(B&&u.bond&&u.team==='p'&&B.units.some(o=>o.id===u.bond&&!o.dead&&o.team==='p'&&Math.abs(o.x-x)+Math.abs(o.y-y)===1));
+const grief=u=>!!(B&&B.grief&&B.grief.includes(u.id));
+const bondMate=u=>u.bond?run.squad.find(o=>o.id===u.bond)||null:null;
+function bondTrack(){if(!B||!run)return;const H=B.units.filter(u=>u.team==='p'&&!u.summon&&!u.dead);B.adj=B.adj||[];
+  for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++)if(Math.abs(H[i].x-H[j].x)+Math.abs(H[i].y-H[j].y)===1){const k=Math.min(H[i].id,H[j].id)+'-'+Math.max(H[i].id,H[j].id);if(!B.adj.includes(k))B.adj.push(k)}}
+// al ganar: cada pareja que combatió pegada suma una batalla juntos; a la tercera, se hacen compañeros
+function bondVictory(){const out=[];if(!B||!B.adj)return out;const bx=run.bondXP||(run.bondXP={});
+  for(const k of B.adj){const[a,b]=k.split('-').map(Number),A=run.squad.find(u=>u.id===a),Bb=run.squad.find(u=>u.id===b);if(!A||!Bb)continue;
+    bx[k]=(bx[k]||0)+1;if(bx[k]>=3&&!bondMate(A)&&!bondMate(Bb)){A.bond=Bb.id;Bb.bond=A.id;statAdd('bonds');out.push(`🤝 ${A.name} y ${Bb.name} son ahora compañeros de armas.`);chron(`Tras tres batallas codo con codo, ${A.name} y ${Bb.name} se juraron cubrirse las espaldas.`)}}
+  return out}
+async function bondGrief(d){if(!B||d.team!=='p'||d.summon||!d.bond)return;const m=B.units.find(o=>o.id===d.bond&&!o.dead&&o.team==='p');if(!m)return;
+  (B.grief||(B.grief=[])).push(m.id);float(m,'💔 ¡'+d.name+'!','#ff9a9a',8);chron(`${m.name} vio caer a ${d.name} y juró vengarlo.`);await wait(450)}
+function atkOf(a){let v=a.atk+(a.potA||0);if(grief(a))v+=3;if(a.team==='p'&&!a.summon&&hasRelic('estandarte'))v+=1;if(has(a,'rabia')&&a.hp<a.mhp/2)v+=3;if(a.bear)v+=4;
   if(B&&B.units.some(o=>o!==a&&!o.dead&&o.team===a.team&&has(o,'mando')&&man(o,a)<=2))v+=2;return v}
 function defBonus(d,x,y){let v=0;if(!B)return 0;const near=B.units.filter(o=>o!==d&&!o.dead&&o.team===d.team&&Math.abs(o.x-x)+Math.abs(o.y-y)===1);
-  if(near.some(o=>has(o,'aura')))v+=2;if(has(d,'falange'))v+=Math.min(3,near.length);if(has(d,'resistencia')&&d.hp<d.mhp/2)v+=4;if(d.bear)v+=3;if(d.potD)v+=d.potD;if(d.team==='p'&&!d.summon&&hasRelic('piedra'))v+=1;return v}
+  if(near.some(o=>has(o,'aura')))v+=2;if(has(d,'falange'))v+=Math.min(3,near.length);if(has(d,'resistencia')&&d.hp<d.mhp/2)v+=4;if(d.bear)v+=3;if(d.potD)v+=d.potD;if(d.team==='p'&&!d.summon&&hasRelic('piedra'))v+=1;if(bondNear(d,x,y))v+=1;if(grief(d))v-=2;return v}
 function forecast(a,d,o={},dx=d.x,dy=d.y){
   const tt=terrAt(dx,dy);
   let def=d.def+tt.def+(d.shield||0)+defBonus(d,dx,dy);
   const magic=o.magic??a.magic;if(magic)def=Math.floor(def/2);if(o.ignoreDef)def=0;
   const dmg=Math.max(1,Math.round(atkOf(a)*(o.mult||1))-def);
   const hit=o.sure?100:clamp(92+(terrAt(a.x,a.y).hit||0)-d.eva-tt.avo-coverAt(dx,dy)-(d.team==='p'&&!d.summon&&hasRelic('pluma')?5:0),10,100);
-  const crit=clamp(a.crit+(o.critBonus||0)+(a.team==='p'&&!a.summon&&hasRelic('diente')?10:0),0,100);
+  const crit=clamp(a.crit+(o.critBonus||0)+(a.team==='p'&&!a.summon&&hasRelic('diente')?10:0)+(bondNear(a)?5:0),0,100);
   return{dmg,hit,crit};
 }
 // línea de visión: en interiores y asedios, muros y columnas tapan los ataques a distancia.
@@ -2770,11 +2877,11 @@ const canHit=(a,d,dist=man(a,d))=>{const r=rngOf(a);return a.atk>0&&(a.team!=='p
 
 // ---------- animación ----------
 const tweens=[];
-function tween(obj,props,ms){return new Promise(res=>{const from={};for(const k in props)from[k]=obj[k];tweens.push({obj,from,props,ms,t0:performance.now(),res})})}
+function tween(obj,props,ms){return new Promise(res=>{const from={};for(const k in props)from[k]=obj[k];tweens.push({obj,from,props,ms:ms/SPD,t0:performance.now(),res})})}
 function stepTweens(now){for(let i=tweens.length-1;i>=0;i--){const tw=tweens[i];const p=clamp((now-tw.t0)/tw.ms,0,1);const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;for(const k in tw.props)tw.obj[k]=tw.from[k]+(tw.props[k]-tw.from[k])*e;if(p>=1){tweens.splice(i,1);tw.res()}}}
 function float(u,text,color,size=8){B&&B.floats.push({x:u.x*T+12,y:u.y*T+4,text,color,size,t0:performance.now(),dur:1000})}
 function burst(x,y,color,n=10){for(let i=0;i<n;i++){const a=FXR()*Math.PI*2,s=.4+FXR()*1.2;B.fx.push({x:x*T+12,y:y*T+12,vx:Math.cos(a)*s,vy:Math.sin(a)*s-.6,c:color,life:400+FXR()*300,t0:performance.now()})}}
-function banner(text,color){sndBanner(text);B.banner={text,color,t0:performance.now(),dur:1100};return wait(1100)}
+function banner(text,color){sndBanner(text);B.banner={text,color,t0:performance.now(),dur:1100/SPD};return wait(1100)}
 
 async function moveAlong(u,res,k){
   const path=[];let c=k;while(c!==-1){path.unshift(c);c=res.get(c).prev}
@@ -2782,6 +2889,8 @@ async function moveAlong(u,res,k){
   for(let i=1;i<path.length;i++){const x=path[i]%COLS,y=path[i]/COLS|0,dx=x-path[i-1]%COLS;if(dx)u.face=dx;camFollow(x,y);if(B)sfx('step',{ter:B.m[y][x]});await tween(u,{px:x*T,py:y*T,step:i},105)}
   u.walk=false;u.step=0;
   u.x=k%COLS;u.y=k/COLS|0;u.px=u.x*T;u.py=u.y*T;
+  // cofres, palancas y trampas no se pueden deshacer
+  if(u.team==='p'&&B&&B.origin&&('jyv'.includes(B.m[u.y][u.x])||(B.traps&&B.traps.includes(k)&&!B.sprung.includes(k))))B.origin.ev=true;
   if(u.team==='p'&&!u.summon&&B){if(B.m[u.y][u.x]==='j')await openChest(u);else if(B.m[u.y][u.x]==='y')await openChest(u,true);else if(B.m[u.y][u.x]==='v')await pullLever(u);if(B.traps&&B.traps.includes(k)&&!B.sprung.includes(k))await springTrap(u,k)}
 }
 async function pullLever(u){B.m[u.y][u.x]='u';let n=0;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(B.m[y][x]==='q'){B.m[y][x]='p';n++;burst(x,y,'#c8c8d0',14)}
@@ -2844,7 +2953,7 @@ async function strike(a,d,o={}){
 }
 async function projectile(a,d,col){const p={x:a.x*T+12,y:a.y*T+10,c:col};B.proj=p;await tween(p,{x:d.x*T+12,y:d.y*T+10},150);B.proj=null}
 async function attack(a,d,o={}){
-  if(a.dead||d.dead)return;
+  if(a.dead||d.dead)return;if(bondNear(a))float(a,'🤝','#9fe0ff',6);
   if(!ANIM_ON||SC.on)camFollow((a.x+d.x)/2,(a.y+d.y)/2);
   const sc=await sceneOpen(a,d);
   await strike(a,d,o);
@@ -2899,7 +3008,7 @@ async function kill(d,by){
   d.dead=true;sfx(d.team==='e'||d.summon?'die_e':'die_p');burst(d.x,d.y,d.team==='p'?'#4aa3ff':'#e0524a',14);
   await tween(d,{alpha:0},380);
   if(d.team==='e'){if(by){stat(by,'k');if(d.boss){stat(by,'bk');B.bossBy=by}}B.kills++;run.kills++;statAdd('kills');if(by&&by.team==='p'){gainXP(by,30+(d.boss?60:0));const lo=(has(by,'saqueo2')?25:has(by,'saqueo')?15:0)+(gSp(by,'oro')?10:0);if(lo){B.loot+=lo;float(by,'+'+lo+' oro','#e3b341')}}}
-  else if(!d.summon){run.fallen.push(d);run.squad=run.squad.filter(s=>s!==d);for(const sl in (d.gear||{}))unequip(d,sl)}
+  else if(!d.summon){run.fallen.push(d);run.squad=run.squad.filter(s=>s!==d);for(const sl in (d.gear||{}))unequip(d,sl);await bondGrief(d)}
 }
 
 // ---------- furia de los jefes (al bajar de la mitad de vida) ----------
@@ -2922,7 +3031,7 @@ const PHASE2={
 async function lavaRise(n=3){const fl=floorTiles((x,y)=>y<ROWS-2&&DIRS.some(([dx,dy])=>inb(x+dx,y+dy)&&B.m[y+dy][x+dx]==='l')&&!(unitAt(x,y)&&unitAt(x,y).team==='p')).sort(()=>Math.random()-.5).slice(0,n);
   if(!fl.length)return;retile(fl,'l');sfx('explode');B.shake=performance.now()+250;await wait(450)}
 PHASE2.cronista={t:'¡LA TINTA SE DERRAMA!',q:'Si no hay caídos, los escribiré yo.',run:async u=>{u.atk+=2;float(u,'+2 ATQ','#9fb0ff',8);u.hp=Math.min(u.mhp,u.hp+Math.round(u.mhp*.15));await spawnFoes(['cultista','cultista'],freeNear(u.x,u.y,2),u.lvl-2)}};
-async function bossCheck(){if(!B)return;const u=B.units.find(o=>o.boss&&!o.dead);if(!u||u.ph2||u.hp>u.mhp/2)return;u.ph2=true;const P=PHASE2[u.kind];if(!P)return;
+async function bossCheck(){if(!B)return;const u=B.units.find(o=>o.boss&&!o.dead);if(!u)return;const again=run.steel>=4&&u.ph2&&!u.ph3&&u.hp<=u.mhp/4;if(!again&&(u.ph2||u.hp>u.mhp/2))return;if(again)u.ph3=true;else u.ph2=true;const P=PHASE2[u.kind];if(!P)return;
   await camTo(u.x,u.y);if(!B)return;B.shake=performance.now()+500;sfx('explode');u.flash=performance.now()+400;burst(u.x,u.y,'#ff7a2a',22);
   float(u,'«'+P.q+'»','#ffd8a0',6);await banner(P.t,'#ff7a2a');if(!B)return;await P.run(u);chron(`${u.name} montó en cólera: ${P.t.replace(/[¡!]/g,'').toLowerCase()}.`);updateHud()}
 
@@ -2930,7 +3039,8 @@ async function bossCheck(){if(!B)return;const u=B.units.find(o=>o.boss&&!o.dead)
 async function playerPhase(first){
   B.phase='busy';B.mode='idle';B.sel=null;
   for(const u of players()){u.acted=!!u.summon;u.shield=0;if(!first){u.cd=Math.max(0,u.cd-1);u.cd2=Math.max(0,(u.cd2||0)-1);if(u.bear)u.bear--}}
-  if(first){updateHud();await banner((B.th?themeOf(B.th,B.biome).n:BIOMES[B.biome].name).toUpperCase()+(B.wx==='noche'?' · NOCHE':B.wx==='niebla'?' · NIEBLA':''),'#e3b341');if(!B)return;B.cam.ty=camMax();if(B.kind==='boss'){await storyBossMeet();if(!B)return}}
+  if(first){updateHud();await banner((B.th?themeOf(B.th,B.biome).n:BIOMES[B.biome].name).toUpperCase()+(B.wx==='noche'?' · NOCHE':B.wx==='niebla'?' · NIEBLA':''),'#e3b341');if(!B)return;B.cam.ty=camMax();if(B.kind==='boss'){await storyBossMeet();if(!B)return}
+    await tip('battle');if(B&&B.th==='mazmorra')await tip('ruins');if(B&&B.kind==='boss')await tip('boss');if(B&&B.wx)await tip('wx');if(B&&run.battles>=1)await tip('terrain');if(!B)return}
   else if(!players().some(u=>u.py+12>=B.cam.y&&u.py+12<=B.cam.y+VHZ()&&u.px+12>=B.cam.x&&u.px+12<=B.cam.x+VWZ())){const h=heroes()[0];if(h)camFollow(h.x,h.y,true)}
   await terrainTick('p');if(await checkEnd())return;
   if(!first){let sang=false;for(const b of players().filter(q=>has(q,'balada')))for(const q of players())if(!q.summon&&q.hp<q.mhp&&man(b,q)<=2){const h=Math.min(4,q.mhp-q.hp);q.hp+=h;float(q,'+'+h+' ♪','#ffe680',7);sang=true}if(sang)await wait(500)}
@@ -3068,7 +3178,7 @@ async function onTap(x,y){
   }
   if(B.mode==='move'){
     if(B.reach.has(k)&&canEnd(B.sel,k)){
-      const s=B.sel;B.origin={x:s.x,y:s.y};B.phase='busy';
+      const s=B.sel;B.origin={x:s.x,y:s.y,face:s.face,ev:false};B.undo=null;B.phase='busy';
       await moveAlong(s,B.reach,k);B.phase='player';B.mode='action';B.reach=null;renderPanel();return;
     }
   }
@@ -3104,7 +3214,7 @@ async function execute(){
   await finishUnit(u);
 }
 async function finishUnit(u){
-  u.acted=true;B.sel=null;B.mode='idle';B.pending=null;B.targets=[];B.origin=null;B.post=false;B.reach=null;
+  bondTrack();B.undo=null;u.acted=true;B.sel=null;B.mode='idle';B.pending=null;B.targets=[];B.origin=null;B.post=false;B.reach=null;
   if(await checkEnd())return;
   B.phase='player';renderPanel();updateHud();
   if(!players().some(p=>!p.acted)){await wait(250);endTurn()}
@@ -3120,6 +3230,7 @@ function unitBlock(u){
     <div class="hpbar"><i style="width:${u.hp/u.mhp*100}%;background:${hpCol(u)}"></i></div>
     <div class="line"><b>${u.hp}/${u.mhp}</b> PV · ATQ <b>${u.atk}</b> · DEF <b>${u.def}${u.shield?'+'+u.shield:''}</b> · MOV <b>${u.mov}${mvB?'+'+mvB:''}</b> · ALC <b>${rng}</b></div>
     <div class="line"><b>${tName(B.m[u.y][u.x])}</b>${tt.def?` · DEF <b>${sg(tt.def)}</b>`:''}${tt.avo?` · EVA <b>${sg(tt.avo)}%</b>`:''}${tt.hit?` · Acierto <b>+${tt.hit}%</b>`:''}${coverAt(u.x,u.y)?` · <b style="color:#9fc8ff">a cubierto +${coverAt(u.x,u.y)}% EVA</b>`:''}${tt.heal?' · cura 20%':''}${tt.dmg?` · <b style="color:#ff9a4a">pierde ${tt.dmg*100}% PV/turno</b>`:''}${u.rooted?' · <b style="color:#8ad04a">Atrapado</b>':''}${u.bear?' · <b style="color:#e0a060">Forma de oso</b>':''}${u.potA?' · <b style="color:#ff9a4a">+4 ATQ</b>':''}${u.potD?' · <b style="color:#9fc8ff">+4 DEF</b>':''}${ab?` · ${ab}`:''}</div>
+    ${u.team==='p'&&bondMate(u)?`<div class="line">🤝 Compañero de <b>${bondMate(u).name}</b>${bondNear(u)?' · <b style="color:#9fe0ff">a su lado: +1 DEF, +5% crít.</b>':''}</div>`:''}${grief(u)?'<div class="line" style="color:#ff9a9a">💔 De duelo: +3 ATQ, −2 DEF hasta el final del combate</div>':''}
     ${u.team==='p'&&!u.summon?`<div class="xpbar"><i style="width:${u.lvl>=MAX_LVL?100:u.xp}%${u.lvl>=MAX_LVL?';background:#e3b341':''}"></i></div>`:''}
   </div></div>`;
 }
@@ -3133,7 +3244,11 @@ function renderPanel(){
     const left=players().filter(p=>!p.acted).length;
     h=`<p class="hint">Toca un guerrero azul para ver a dónde puede moverse. Toca un enemigo para ver su alcance en rojo. Arrastra el mapa para verlo entero.</p>${B.wx==='noche'?'<p class="line">🌙 <b>Noche</b>: solo ves a los enemigos a 3 casillas de tus héroes.</p>':B.wx==='niebla'?'<p class="line">🌫 <b>Niebla</b>: los ataques a distancia pierden 1 de alcance.</p>':''}
        <p class="line">Te quedan <b>${left}</b> guerreros por mover · Enemigos: <b>${enemies().filter(e=>!e.obj).length}</b></p>`;
-    p.innerHTML=h;return;
+    const ud=B.undo;if(ud&&!ud.u.dead)h+=`<div class="actions"><button class="btn alt" id="aUndo">↶ Deshacer: ${ud.u.name} vuelve a moverse</button></div>`;
+    p.innerHTML=h;
+    if(ud&&!ud.u.dead)$('#aUndo').onclick=()=>{const u=ud.u;B.undo=null;if(unitAt(ud.x,ud.y)&&unitAt(ud.x,ud.y)!==u){toast('Su casilla de partida ya está ocupada');renderPanel();return}
+      Object.assign(u,{x:ud.x,y:ud.y,px:ud.x*T,py:ud.y*T,face:ud.face,acted:false});B.sel=u;B.origin=null;B.mode='move';B.reach=reach(u);sfx('select');renderPanel()};
+    return;
   }
   h=unitBlock(u);
   if(B.sel&&B.mode==='move'&&B.post)h+=`<p class="hint">Golpe y fuga: toca una casilla azul para retirarte (hasta 3) o quédate.</p><div class="actions"><button class="btn" id="aStay">Quedarse</button></div>`;
@@ -3142,7 +3257,7 @@ function renderPanel(){
     const canAtk=enemies().some(e=>canHit(u,e));
     const abs=[u.abil,u.abil2].filter(Boolean).map(k=>{const c=cdOf(u,k);return `<button class="btn alt" data-ab="${k}" ${canUse(u,k)?'':'disabled'}>${ABIL[k].name}${c?' ('+c+')':''}</button>`}).join('');
     h+=`<div class="actions"><button class="btn red" id="aAtk" ${canAtk?'':'disabled'}>Atacar</button>${abs}
-      ${invCount()?`<button class="btn alt" id="aItem">Objeto (${invCount()})</button>`:''}<button class="btn" id="aWait">Esperar</button><button class="btn alt" id="aBack">Volver</button></div>`;
+      ${invCount()?`<button class="btn alt" id="aItem">Objeto (${invCount()})</button>`:''}<button class="btn" id="aWait">Esperar</button><button class="btn alt" id="aBack" ${B.origin&&B.origin.ev?'disabled':''}>↶ Volver</button></div>${B.origin&&B.origin.ev?'<p class="line">Ya ha abierto o pisado algo: este movimiento no se puede deshacer.</p>':''}`;
   }
   if(B.sel&&B.mode==='item'){
     h+=`<p class="hint">Elige un objeto de la mochila. Usarlo gasta la acción de ${u.name}.</p><div class="actions">${Object.entries(inv()).map(([k,n])=>{const it=ITEMS[k];return `<button class="btn alt ibtn" data-it="${k}" ${it.ok(u)?'':'disabled'} title="${it.desc}">${it.ic} ${it.name.replace('Poción de ','')} ×${n}</button>`}).join('')}<button class="btn alt ibtn" id="aCancel">Cancelar</button></div>`;
@@ -3170,8 +3285,8 @@ function renderPanel(){
   p.querySelectorAll('[data-it]').forEach(el=>el.onclick=async()=>{B.phase='busy';B.mode='busy';renderPanel();const r=useItem(el.dataset.it,u);
     if(r){burst(u.x,u.y,r.col,14);float(u,r.txt,r.col,8);await wait(650)}await finishUnit(u)});
   on('#aStay',()=>finishUnit(u));
-  on('#aWait',()=>finishUnit(u));
-  on('#aBack',()=>{const o=B.origin;if(o){u.x=o.x;u.y=o.y;u.px=o.x*T;u.py=o.y*T}B.mode='move';B.reach=reach(u);renderPanel()});
+  on('#aWait',async()=>{const o=B.origin,und=o&&o.ev?null:{u,x:o?o.x:u.x,y:o?o.y:u.y,face:o?o.face:u.face};await finishUnit(u);if(B&&B.phase==='player'&&und){B.undo=und;renderPanel()}});
+  on('#aBack',()=>{const o=B.origin;if(o&&o.ev)return;if(o){u.x=o.x;u.y=o.y;u.px=o.x*T;u.py=o.y*T;u.face=o.face}B.origin=null;B.mode='move';B.reach=reach(u);renderPanel()});
   on('#aGo',()=>execute());
   on('#aCancel',()=>{B.mode='action';B.targets=[];B.pending=null;renderPanel()});
 }
@@ -3632,8 +3747,10 @@ function drawScene(now){
   g.font='700 11px Nunito, system-ui, sans-serif';g.textAlign='right';g.textBaseline='top';g.fillStyle=`rgba(255,255,255,${SC.speed>1.5?.35:.6})`;g.fillText(SC.speed>1.5?'»» acelerando':'Toca para acelerar',W-10,10);
   if(SC.flash>0){g.fillStyle=`rgba(255,255,255,${SC.flash})`;g.fillRect(0,0,W,H)}
 }
-function animLabel(){$('#mAnim').textContent='Escenas de combate: '+(ANIM_ON?'Sí':'No')}
+function animLabel(){$('#mAnim').textContent='Escenas de cerca: '+(ANIM_ON?'Sí':'No')}
 animLabel();
+function tipLabel(){$('#mTips').textContent='Consejos: '+(TIP_ON?'Sí':'No')}tipLabel();
+$('#mTips').onclick=()=>{TIP_ON=!TIP_ON;if(TIP_ON){TIP_SEEN={};try{localStorage.setItem('cda_tips','{}')}catch(e){}toast('Los consejos volverán a salir desde el principio')}tipSave()};
 $('#mAnim').onclick=()=>{ANIM_ON=!ANIM_ON;try{localStorage.setItem('cda_anim',ANIM_ON?'on':'off')}catch(e){}animLabel()};
 
 // =====================================================================
@@ -3965,7 +4082,8 @@ function victory(){
   const relic=B.kind==='boss'||(B.kind==='ruins'&&Math.random()<.3)||(B.kind==='elite'&&Math.random()<.12)?gainRelic():null;
   checkAch();
   const bk=B.kind==='boss'?bossKeyOf():null,bBio=B.biome,bSt=B.stage;
-  const epis=awardEpithets();
+  const epis=awardEpithets();const bondsNew=bondVictory();epis.push(...bondsNew);if(bondsNew.length)setTimeout(()=>tip('bond'),600);
+  if(run.legendJoin){const k=run.legendJoin,Lg=LEGENDS[k];run.legendJoin=null;if(run.squad.length<6){const u=joinLegend(k);epis.push(`${u.name} envaina el arma: «Me habéis convencido». ¡Se une a la compañía!`)}else{arsenal().push(Lg.gear);(run.legends||(run.legends=[])).push(k);epis.push(`${Lg.n} os regala ${GEAR[Lg.gear].n.toLowerCase()} (al arsenal).`)}}
   const fallenNow=run.fallen.filter(f=>f._noted!==true);fallenNow.forEach(f=>f._noted=true);
   run.report=`<b class="gold">Victoria en la etapa ${B.stage}</b>
     <span>Botín: ${base} oro${B.loot?` + ${B.loot} de saqueo`:''} · Enemigos derrotados: ${B.kills} · Turnos: ${B.turn}</span>
@@ -3984,7 +4102,7 @@ function victory(){
         const c=await story([{who:CR,art:{sc:'scribe'},dark:true,tx:`Ni un solo caído. En mil años, ninguna compañía me había dejado sin páginas que escribir. La tinta tiembla en el tintero...`},
           {who:'El Cronista',art:{sc:'scribe'},tx:'«Bajad a la Forja una vez más, compañía perfecta. Si no me dais un final, lo escribiré yo.» (Si caéis ante él, la campaña seguirá contando como ganada.)',btns:[['Enfrentarse al Cronista','fight'],['Dejarlo estar','skip']]}],true);
         if(c==='fight'){run.secret=true;saveGame();startBattle('boss');return}}
-      run.secret=false;run.ended=true;run.won=true;statAdd('won');if(['dificil','pesadilla'].includes(run.diff))statAdd('wonHard');checkAch();saveGame();
+      run.secret=false;run.ended=true;run.won=true;statAdd('won');steelWin();if(['dificil','pesadilla'].includes(run.diff))statAdd('wonHard');checkAch();saveGame();
       if(bk==='cronista'&&!SAGA.free){SAGA.free=true;SAGA.pages.fin3=1;sagaSave()}
       const v=await storyEnding();if(v==='close')closeChronicle();else if(STORY_ON())toast('La compañía sigue: más allá esperan las Tierras salvajes')}})();
 }
@@ -4004,15 +4122,33 @@ function defeat(){
   if(!isEndless()&&B&&B.kind==='boss'&&B.stage<=REGIONS.length*REGION_LEN){const k=bossKeyOf();if(k){SAGA.bl[k]=(SAGA.bl[k]||0)+1;SAGA.bk[k]=run.company;byName=k}}
   if(!isEndless()){SAGA.last={co:run.company,st:run.stage,reg:biomeOf(run.stage),by:byName,won:!!run.won,fallen:run.fallen.map(u=>u.name)};sagaSave()}
   // caer ante el jefe secreto no borra la campaña: la corona ya estaba rota
-  const sec=run.secret&&!run.won&&!isEndless();if(sec){run.won=true;run.ended=true;statAdd('won');if(['dificil','pesadilla'].includes(run.diff))statAdd('wonHard');checkAch();SAGA.last.won=true;sagaSave()}
+  const sec=run.secret&&!run.won&&!isEndless();if(sec){run.won=true;run.ended=true;statAdd('won');steelWin();if(['dificil','pesadilla'].includes(run.diff))statAdd('wonHard');checkAch();SAGA.last.won=true;sagaSave()}
   $('#overTitle').textContent=sec?'Victoria amarga':'Derrota';$('#overTitle').style.color=sec?'var(--gold)':'';
   chron(`Aquí cayó el último de la ${run.company}. Que su nombre no se olvide.`);saveHall();
   $('#overChron').innerHTML=chronHTML(run,false);
   $('#overLog').innerHTML=`<p>${sec?'Rompisteis la corona, pero el Cronista os tachó del libro. ':''}Tu compañía cayó en la <b class="gold">etapa ${run.stage}</b> (${DF().n}${isEndless()?' · ♾ Sin fin':''}).${rec?' <b class="gold">¡Nuevo récord!</b>':''}</p>
     <p>Batallas ganadas: <b>${run.battles}</b> · Enemigos derrotados: <b>${run.kills}</b> · Oro ganado: <b>${run.earned}</b></p>
     <p class="note">Caídos en combate: ${run.fallen.map(f=>f.name+' el '+f.cls.toLowerCase()+' (Nv '+f.lvl+')').join(', ')||'ninguno'}</p><p style="font-family:var(--f-book);font-style:italic;font-size:16px">«${sec?pick(LORD_TX.cronista.won):epitaph(byName)}» — El Cronista</p><p>${unlockMsg()}</p>`;
+  shareRun=run.daily&&!run.test?{day:run.daily,stage:run.stage,kills:run.kills,battles:run.battles,co:run.company,diff:run.diff,best:dailyRec().best,
+    units:[...run.squad,...run.fallen].map(u=>({k:sprKey(u),n:u.name,dead:run.fallen.includes(u)}))}:null;
+  $('#bShare').hidden=!shareRun;
   B=null;show('s-over');clearSave();
 }
+// ---------- compartir el reto diario: texto (y una imagen si el móvil la acepta) ----------
+let shareRun=null;
+const REG_IC={pradera:'🌿',cienaga:'🐸',tundra:'❄️',desierto:'🏜️',volcan:'🌋'};
+function shareText(r){const ri=regionIdx(Math.max(1,r.stage)),bar=REGIONS.map((k,i)=>i<ri?REG_IC[k]:i===ri?'⚔️':'⬛').join('')+(ri>=REGIONS.length?' ♾️':'');
+  const dead=r.units.filter(u=>u.dead).length;
+  return `Crónicas de Acero · Reto del ${r.day.split('-').reverse().join('/')}\n${bar}\nEtapa ${r.stage} · ${r.battles} batallas · ${r.kills} enemigos · ${dead} caído${dead===1?'':'s'}\nLa ${r.co}`}
+function shareImage(r){const S=4,W=640,H=300,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2a1d14');gr.addColorStop(1,'#120c08');g.fillStyle=gr;g.fillRect(0,0,W,H);g.strokeStyle='#e3b341';g.lineWidth=4;g.strokeRect(8,8,W-16,H-16);
+  g.fillStyle='#e3b341';g.textAlign='center';g.font='bold 30px Georgia,serif';g.fillText('Crónicas de Acero',W/2,52);g.fillStyle='#f0e0c0';g.font='20px Georgia,serif';g.fillText('Reto del '+r.day.split('-').reverse().join('/')+' · etapa '+r.stage,W/2,84);
+  const n=Math.min(r.units.length,8),sw=24*S,x0=W/2-n*(sw+4)/2;r.units.slice(0,8).forEach((u,i)=>{g.globalAlpha=u.dead?.35:1;try{g.drawImage(pxSprite(u.k,S),x0+i*(sw+4),100)}catch(e){}g.globalAlpha=1;if(u.dead){g.font='22px serif';g.fillText('✝',x0+i*(sw+4)+sw/2,124)}});
+  g.fillStyle='#c8b89a';g.font='18px Georgia,serif';g.fillText(`${r.battles} batallas · ${r.kills} enemigos · la ${r.co}`,W/2,H-28);return cv}
+$('#bShare').onclick=async()=>{const r=shareRun;if(!r)return;const text=shareText(r);
+  try{if(navigator.share){let files=null;try{const blob=await new Promise(res=>shareImage(r).toBlob(res,'image/png'));const f=new File([blob],'cronicas-reto-'+r.day+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))files=[f]}catch(e){}
+    await navigator.share(files?{text,files}:{text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text);toast('Resultado copiado: pégalo donde quieras')}catch(e){window.prompt('Copia tu resultado:',text)}};
 
 // ---------- guía ----------
 const HERO_INFO={
@@ -4168,7 +4304,7 @@ function openSlots(mode){const L=$('#slotList');L.innerHTML='';$('#slotH').textC
   $('#slotNote').textContent=mode==='new'?'Las tres ranuras están ocupadas. Elige cuál sobrescribir.':'Tres ranuras: cada partida se guarda en la suya.';
   for(const{i,d}of allSlots()){const c=document.createElement('div');c.className='slotc'+(d?'':' empty');const r=d&&d.run;
     if(r){const dt=new Date(d.t||Date.now());c.innerHTML=`<span class="sl">Ranura ${i}</span><b>${r.mode==='endless'?'♾ ':'📜 '}${r.company||'Compañía'}</b>
-      <span style="font-size:13px">${r.daily?'Diario '+r.daily:r.mode==='endless'?'Sin fin':'Campaña'} · ${DIFF[r.diff||'normal'].n} · Etapa ${r.stage} · ${biomeName(Math.max(1,r.stage))}${d.battle?' · en combate':''}</span>
+      <span style="font-size:13px">${r.daily?'Diario '+r.daily:r.mode==='endless'?'Sin fin':'Campaña'} · ${DIFF[r.diff||'normal'].n}${r.steel?' · Acero '+GRADES[r.steel].r:''} · Etapa ${r.stage} · ${biomeName(Math.max(1,r.stage))}${d.battle?' · en combate':''}</span>
       <span class="note">${(r.squad||[]).length} héroes · ${r.gold} oro · ${dt.toLocaleDateString()} ${dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span><div class="row"></div>`;
       const row=c.querySelector('.row');
       if(mode==='new'){const b=document.createElement('button');b.className='btn';b.textContent='Sobrescribir';b.onclick=()=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Toca otra vez: se borrará';return}$('#slotModal').hidden=true;NEW_SLOT=i;openDiff()};row.appendChild(b)}
@@ -4211,7 +4347,11 @@ function modeUI(){for(const b of document.querySelectorAll('#dfMode button'))b.c
 for(const b of document.querySelectorAll('#dfMode button'))b.onclick=()=>{NEW_MODE=b.dataset.m;try{localStorage.setItem('cda_mode',NEW_MODE)}catch(e){}sfx('click');openDiff()};
 // «Nueva partida»: usa la primera ranura libre; si están las tres ocupadas, pregunta cuál sobrescribir
 $('#bNew').onclick=()=>{const free=allSlots().find(x=>!x.d);if(free){NEW_SLOT=free.i;openDiff()}else openSlots('new')};
-function openDiff(){modeUI();const box=$('#dfO');box.innerHTML='';
+function steelUI(){const mx=steelMax(),box=$('#dfSteelBox');box.hidden=NEW_MODE!=='campaign'||!mx;if(box.hidden)return;NEW_STEEL=Math.min(NEW_STEEL,mx);
+  const S=$('#dfSteel');S.innerHTML='';for(let g=0;g<=5;g++){const b=document.createElement('button');b.textContent=g?GRADES[g].r:'—';b.disabled=g>mx;b.classList.toggle('on',g===NEW_STEEL);
+    b.onclick=()=>{NEW_STEEL=g;try{localStorage.setItem('cda_steelsel',g)}catch(e){}sfx('click');steelUI()};S.appendChild(b)}
+  $('#dfSteelD').innerHTML=NEW_STEEL?`Reglas acumuladas: ${GRADES.slice(1,NEW_STEEL+1).map(x=>`<b>${x.r}</b> ${x.d}`).join(' ')} <b class="gold">+${NEW_STEEL*10}% de oro.</b>`:'Sin reglas extra. Gana la campaña en un grado para desbloquear el siguiente (hasta Acero V).'}
+function openDiff(){modeUI();steelUI();const box=$('#dfO');box.innerHTML='';
   for(const k in DIFF){if(NEW_MODE==='daily'&&k!=='normal')continue;const D=DIFF[k],b=document.createElement('button');b.className='btn alt dfb';b.style.borderColor=D.col;
     b.innerHTML=`<span style="color:${D.col}">${D.ic} ${D.n}</span><small>${D.d}</small>`;
     b.onclick=()=>{$('#diffModal').hidden=true;try{localStorage.removeItem(slotKey(NEW_SLOT))}catch(e){}newRun(k);refreshTitle();show('s-shop');renderShop('start')};box.appendChild(b)}
@@ -4457,6 +4597,8 @@ const PXL={pal:{calida:'Cálida',terrosa:'Terrosa'},dith:{terreno:'Solo terreno'
 function pxLabel(){$('#mPal').textContent='Paleta: '+PXL.pal[PXO.pal];$('#mDith').textContent='Tramado: '+PXL.dith[PXO.dith]}
 function pxChange(k){const o=Object.keys(PXL[k]);PXO[k]=o[(o.indexOf(PXO[k])+1)%o.length];pxSave();pxReset();paradeGround=null;for(const t in thumbCache)delete thumbCache[t];
   pxLabel();if(B&&!$('#s-battle').hidden&&B.sel)renderPanel()}
+function spdLabel(){$('#mSpd').textContent='Velocidad: '+(SPD_OPT.find(o=>o[2]===SPD)||SPD_OPT[0])[1]}
+$('#mSpd').onclick=()=>{const i=(SPD_OPT.findIndex(o=>o[2]===SPD)+1)%SPD_OPT.length;SPD=SPD_OPT[i][2];try{localStorage.setItem('cda_spd',SPD_OPT[i][0])}catch(e){}spdLabel()};spdLabel();
 $('#mPal').onclick=()=>pxChange('pal');$('#mDith').onclick=()=>pxChange('dith');pxLabel();
 $('#mMus').onclick=()=>{AU.mOn=!AU.mOn;auSave();auApply();sndLabel()};
 $('#mSfx').onclick=()=>{AU.sOn=!AU.sOn;auSave();auApply();sndLabel()};

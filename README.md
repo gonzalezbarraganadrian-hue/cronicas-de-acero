@@ -17,6 +17,10 @@ Roguelike táctico por turnos para móvil, con gráficos pixel art.
 ## Cómo jugar
 
 Abre `index.html` en el navegador (también en el móvil). No necesita instalación.
+- **Primera partida guiada:** nueve consejos cortos que salen una sola vez, justo cuando hacen falta (primer combate, terreno, mapa, campamento, taberna, primer jefe, ruinas, noche y niebla, compañeros). Se apagan con «No mostrar más consejos» o desde ☰ → Consejos (al volver a encenderlos empiezan de nuevo).
+- **Deshacer:** tras mover a un héroe, «↶ Volver» lo devuelve a su casilla; y si ya le diste a «Esperar», aparece «↶ Deshacer» para que vuelva a moverse. No se puede deshacer si al moverse abrió un cofre, accionó una palanca o pisó una trampa.
+- **Velocidad de animación** en ☰: Normal, Rápida o Muy rápida (acelera movimientos, carteles y turnos enemigos).
+- **Compañeros de armas:** dos héroes que acaban turnos pegados en 3 batallas ganadas se hacen compañeros 🤝 (cada héroe, uno). Cuando están juntos ganan +1 DEF y +5% de crítico. Si uno cae, el otro entra en **duelo** 💔: +3 ATQ y −2 DEF hasta el final del combate. La ficha del héroe lo indica.
 - Cuatro dificultades: **Fácil** (recupera un 20% de vida tras cada victoria, enemigos más débiles, más oro), **Normal** (solo te curas en tabernas, santuarios y con pociones), **Difícil** y **Pesadilla** (enemigos de más nivel y más numerosos, menos oro, curar y las pociones cuestan más, santuarios más débiles).
 
 - Modo pruebas oculto: toca 5 veces el título para activarlo (oro, pociones, niveles, saltar de etapa, forzar lugares del mapa o eventos, ganar combates). Las partidas tocadas quedan marcadas como PRUEBA y no cuentan para desbloqueos. Para el juego final basta con poner `DEV_ENABLED=false` o borrar el bloque «MODO PRUEBAS» al final de `index.html`.
@@ -56,6 +60,8 @@ La Corona de Acero se rompió en cinco esquirlas, y cada una convirtió en tiran
 - **📜 Campaña:** la historia de la Corona de Acero, con escenas, jefes que hablan y un final en la etapa 50 (después se puede seguir en las Tierras salvajes).
 - **♾ Sin fin:** sin historia ni final. Las regiones no se acaban nunca y, pasada la etapa 50, en cada región nueva los enemigos ganan ataque, defensa y vida. Se guarda el récord de etapa de cada dificultad, y las partidas aparecen en el Salón de la Fama con ♾.
 - **📅 Diario:** un desafío por día con la misma semilla para todos: la misma compañía, los mismos reclutas, mapas y enemigos (en Normal y sin final). Las tiradas de combate usan solo la semilla del día: los efectos visuales, el sonido y las frases tienen su propio azar, así que mirar una animación o hacer un ataque de cerca no cambia lo que sale después. Guarda la mejor etapa del día y los intentos.
+- **⚒ Grados de Acero:** al ganar la campaña se desbloquea el siguiente grado (hasta Acero V), que se elige al empezar una campaña. Las reglas se suman: I, jefes con +25% de vida; II, enemigos de 1 nivel más; III, mercader un 25% más caro y santuarios más débiles; IV, los jefes montan en cólera dos veces (también al bajar del 25%); V, un enemigo más por batalla. Cada grado da +10% de oro y queda anotado en el Salón.
+- **📤 Compartir el reto diario:** al caer en el diario, un botón comparte (o copia) el resultado: fecha, regiones superadas, etapa, batallas, enemigos y caídos, con una imagen de la compañía si el móvil la acepta.
 - **↺ Reiniciar la historia** (pantalla de título, hay que tocar dos veces): olvida las crónicas pasadas y la historia vuelve a empezar desde el principio.
 - **Tres ranuras de guardado.** «Nueva partida» usa la primera ranura libre; si las tres están ocupadas, pregunta cuál sobrescribir. «Partidas guardadas» muestra cada ranura (compañía, modo, dificultad, etapa y fecha) para jugarla o borrarla. «Continuar» abre la partida más reciente. Una partida guardada con una versión anterior pasa sola a la ranura 1.
 
@@ -69,6 +75,7 @@ No todo se libra a campo abierto:
   - Reina del Hielo: palacio de hielo con estatuas.
   - Faraón: cámara con tabiques y sarcófagos.
   - Demonio: forja con canales de lava.
+- **★ Leyenda**: lugar raro del mapa (como mucho uno por región). Espera un héroe legendario de esa región, con historia, aspecto y abalorio propios, que llega ya evolucionado: **Bermudo el Viejo León** (caballero, Praderas), **Nyx, la Sombra del Pantano** (pícaro, Ciénagas), **Ulfa Rompehielos** (bárbara, Tundra), **Zahir, Ojo del Sol** (cazador, Desierto) y **Maestra Ascua** (maga, Volcán). Se une si le ganáis un combate de élite o si le pagáis; con la compañía llena, os deja su abalorio.
 - **🏰 Ruinas**: lugar nuevo del mapa. Es una mazmorra de salas y pasillos con puertas, con el aspecto de la región. Tiene un enemigo más, da +40% de oro y siempre suelta una pieza de equipo (y a veces una reliquia). Esconde **cofres** (oro, pociones, equipo o una reliquia: termina el movimiento encima) y **trampas** ocultas que hieren e inmovilizan al héroe que las pisa. Muchas ruinas guardan además una **bóveda**: una sala cerrada por una **reja** (no se puede cruzar ni ver a través) con un **cofre del tesoro** dentro. Para abrirla hay que llegar a la **palanca**, que levanta todas las rejas y desarma las trampas que queden; el cofre del tesoro da equipo de un nivel superior, mucho oro y a veces una reliquia.
 - **Asedios**: algunas emboscadas de élite (~38%) consisten en asaltar un fuerte. La muralla tiene **portones** que hay que derribar a golpes (o una brecha), un adarve para los arqueros y torres en el patio. Los portones no cuentan para la victoria.
 
@@ -124,7 +131,7 @@ Las **reliquias** duran toda la partida (máximo una de cada). Salen siempre de 
 | 🗿 Tótem del último aliento | El primer héroe que caería en cada combate aguanta con 1 PV | Los cinco señores |
 | ⏳ Reloj de arena roto | Los enemigos empiezan con un 10% menos de vida | Tierras salvajes |
 
-Los **logros** (16, en la pestaña «Logros» de la guía) se guardan en el dispositivo y dan premios permanentes: desbloquear reliquias, oro extra al empezar cada partida o, al completar la campaña, empezar cada partida con una reliquia al azar. Entre ellos, **La bóveda** (abre 3 cofres del tesoro, +50 de oro) y un logro oculto por derrotar al jefe secreto (+100 de oro).
+Los **logros** (19, en la pestaña «Logros» de la guía) se guardan en el dispositivo y dan premios permanentes: desbloquear reliquias, oro extra al empezar cada partida o, al completar la campaña, empezar cada partida con una reliquia al azar. Entre ellos, **Ladrón de tumbas** (abre 3 cámaras del tesoro, +50 de oro), **Hermanos de armas** (forma una pareja de compañeros, +40), **Leyenda viva** (recluta a un héroe legendario, +60), **Templado en acero** (gana la campaña en un grado de Acero, +100) y un logro oculto por derrotar al jefe secreto (+100 de oro).
 
 ## Equipo
 
