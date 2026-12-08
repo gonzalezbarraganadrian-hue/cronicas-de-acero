@@ -1,4 +1,17 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Crónicas de Acero</title>
+<meta name="theme-color" content="#140d07">
+<meta name="description" content="Roguelike táctico por turnos: recluta una compañía de mercenarios y cruza tierras hostiles.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crónicas">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=IM+Fell+English:ital@0;1&family=Nunito:wght@400;600;700;800;900&display=swap">
@@ -79,7 +92,7 @@ canvas.px,canvas.por{image-rendering:pixelated;image-rendering:crisp-edges}
 #zoomBtns{position:absolute;left:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
 #zoomBtns button{width:34px;height:34px;padding:0;border-radius:9px;border:2px solid rgba(255,255,255,.28);background:rgba(8,10,22,.62);color:#fff;font:900 20px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
 #zoomBtns button:disabled{opacity:.3}
-#panel{min-height:158px;padding:8px;display:flex;flex-direction:column;gap:8px}
+#panel{min-height:158px;box-sizing:border-box;overflow-y:auto;flex:none;padding:8px;display:flex;flex-direction:column;gap:8px}
 .uinfo{display:flex;gap:8px;align-items:center}
 .uinfo canvas{width:56px;height:56px;flex:none;background:radial-gradient(circle at 50% 70%,#2f3760,#151a2c 70%);border:2px solid var(--line)}
 .uinfo .nm{font-family:var(--f-display);font-size:13px;font-weight:700}
@@ -152,8 +165,9 @@ canvas.px,canvas.por{image-rendering:pixelated;image-rendering:crisp-edges}
 .sheet{width:100%;max-height:100%;overflow-y:auto;padding:14px;display:grid;gap:10px;align-content:start}
 .glist{display:grid;gap:8px}
 .sndrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}.sndrow input{width:100%;accent-color:#e3b341}
-#evModal,#diffModal,#tipModal{position:fixed;align-items:center}#tipModal{z-index:40}.chat{display:grid;gap:3px;margin:6px 0;padding:8px 10px;border-left:3px solid #e3833a;background:rgba(227,131,58,.08);border-radius:6px;font-style:italic}.chat b{font-style:normal;color:#f0a060}
-body.big #panel,body.big .modal .sheet,body.big #s-shop .box,body.big #s-over .box,body.big #story .stbox{zoom:1.14}
+#evModal,#diffModal,#tipModal,#xferModal{position:fixed;align-items:center}#tipModal{z-index:40}.chat{display:grid;gap:3px;margin:6px 0;padding:8px 10px;border-left:3px solid #e3833a;background:rgba(227,131,58,.08);border-radius:6px;font-style:italic}.chat b{font-style:normal;color:#f0a060}
+body.big #panel .hint{font-size:15px}body.big #panel .line,body.big #panel .fc,body.big #panel .actions .btn{font-size:14px}body.big #panel .nm{font-size:15px}
+body.big .modal .sheet,body.big #s-shop .box,body.big #s-over .box,body.big #story .stbox{zoom:1.14}
 .tipbox{max-width:420px;width:100%;display:grid;gap:10px;padding:16px!important}.tipbox h2{margin:0;font-size:19px;color:#5a2a08}.tipbox .etx{text-align:left;font-size:14.5px;line-height:1.45;color:#2a1808}.tipbox .etx p{margin:0 0 6px}.tiphd{font:800 11px var(--f-body,inherit);letter-spacing:.08em;text-transform:uppercase;color:#8a5a20}.dfbox{border-color:var(--line)!important}.dfbox h2{color:var(--gold,#e3b341)}.dfb{text-align:left;border-width:2px!important}.dfb small{display:block;font-weight:600;font-size:12px;text-transform:none;letter-spacing:0;opacity:.85;margin-top:3px;color:#dde1f5}.evtbox{max-width:440px;text-align:center;border-color:#7a4ab0!important;box-shadow:0 0 0 2px #2a1a40,0 20px 60px rgba(0,0,0,.6)}
 .evtic{font-size:54px;line-height:1;margin:4px auto 0;width:84px;height:84px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#4a2a70,#1a1030 70%);border:2px solid #7a4ab0}
 .evtbox h2{color:#d9b8ff}.evtbox .etx{font-size:14.5px;line-height:1.45;color:#dde1f5}
@@ -304,6 +318,8 @@ h3{color:#d2bd92}
 .scroll .howto b.gold{color:#8a1d12!important}
 .evtbox:not(.parch){border-color:#a8782a!important}.evtbox:not(.parch) h2{color:var(--gold)!important}
 .scroll .orn{width:60%;height:12px;color:#6a4a22}
+#swBar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;display:flex;gap:8px;align-items:center;background:#140d07;border:2px solid var(--gold-dk);border-radius:12px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.6);font-size:13px;color:var(--cream);width:max-content;max-width:calc(100vw - 32px)}
+#swBar .btn{padding:7px 10px;font-size:12px}
 </style>
 
 <div id="app">
@@ -358,6 +374,8 @@ h3{color:#d2bd92}
     <button class="btn alt" id="bSlots" hidden>📂 Partidas guardadas</button>
     <button class="btn alt" id="bGuideT">Guía</button>
     <button class="btn alt" id="bHall">🏛 Salón de la Fama</button>
+    <button class="btn alt" id="bXfer" style="font-size:13px;opacity:.85">📦 Copia de seguridad</button>
+    <button class="btn alt" id="bInstall" style="font-size:13px" hidden>📲 Instalar como app</button>
     <button class="btn alt" id="bSnd">🔊 Sonido: Sí</button>
     <button class="btn alt" id="bReset" style="font-size:13px;opacity:.8">↺ Reiniciar la historia</button>
     <div class="howto">
@@ -466,10 +484,12 @@ h3{color:#d2bd92}
     </div>
   </div>
   <div class="modal" id="slotModal" hidden><div class="sheet box evtbox dfbox"><h2 id="slotH">Partidas guardadas</h2><p class="note" id="slotNote"></p><div id="slotList" style="display:grid;gap:10px"></div><button class="btn alt" id="slotX">Volver</button></div></div>
+  <div class="modal" id="xferModal" hidden><div class="sheet box evtbox dfbox"><h2>📦 Copia de seguridad</h2><p class="note">Guarda en un archivo (o en un código) <b>todo</b> lo de este dispositivo: las tres partidas, la Crónica, el Salón de la Fama, logros, desbloqueos, récords y opciones. Sirve para pasarlo a otro móvil o navegador.</p><div class="sndrow"><button class="btn" id="xDown">⬇ Descargar archivo</button><button class="btn alt" id="xCopy">📋 Copiar código</button></div><h2>Recuperar</h2><div class="sndrow"><button class="btn alt" id="xFile">📂 Abrir archivo</button><button class="btn alt" id="xPasteB">📋 Pegar código</button></div><input type="file" id="xIn" accept=".json,.txt,application/json,text/plain" hidden><textarea id="xTxt" rows="4" placeholder="Pega aquí el código (empieza por CDA1:)" hidden style="width:100%;font:12px monospace;border-radius:8px;padding:8px"></textarea><button class="btn" id="xLoad" hidden>Recuperar desde el código</button><p class="note" id="xNote"></p><button class="btn alt" id="xX">Volver</button></div></div>
   <div class="modal" id="gearModal" hidden><div class="sheet parch" id="gearBody"></div></div>
   <div class="modal" id="chronModal" hidden><div class="sheet parch chron" id="chronBody"></div></div>
   <div class="modal" id="hallModal" hidden><div class="sheet parch" style="display:grid;gap:10px"><h2 style="text-align:center">🏛 Salón de la Fama</h2><div id="hallList" style="display:grid;gap:8px"></div><button class="btn alt" id="hallX">Cerrar</button></div></div>
   <div id="toast" hidden></div>
+  <div id="swBar" hidden><span>✨ Hay una versión nueva</span><button class="btn" id="swGo">Actualizar</button><button class="btn alt" id="swNo">Luego</button></div>
   <div id="story" hidden><button id="stSkip">Saltar ⏭</button><div class="stbox"><canvas id="stArt" class="px" width="192" height="108"></canvas>
     <div class="parch stText"><div id="stWho"></div><p id="stTx"></p><div id="stBtns"></div><div id="stHint" hidden>toca para continuar ▸</div></div></div></div>
 
@@ -2669,7 +2689,7 @@ const RIVAL_CO=['los Cuervos de Hierro','la Mano Negra','los Lobos de Ceniza','l
 const RIVAL_BOSS=[['Garra','barbaro'],['Sibila la Fría','mago'],['Mordo el Tuerto','pirata'],['Vesna Doblefilo','lancero'],['Ébano','picaro']];
 const RIVAL_MERC=['barbaro','pirata','cazador','lancero','picaro','monje','mago','clerigo','caballero'];
 function rivalOf(){if(!run.rival){const b=pick(RIVAL_BOSS);run.rival={co:pick(RIVAL_CO),boss:b[0],cls:b[1],met:0,kills:[],fled:0,state:'active',lastReg:-1}}return run.rival}
-function rivalDue(n){if(run.daily)return false;if(run.forceRival)return true;const R=rivalOf();if(R.state!=='active'||run.stage<4)return false;
+function rivalDue(n){if(run.daily)return false;if(run.forceRival)return true;const R=rivalOf();if(R.state!=='active'||regionIdx(run.stage)<1)return false;
   const ri=regionIdx(run.stage);if(R.lastReg===ri||(n.type!=='normal'&&n.type!=='elite'))return false;return Math.random()<(n.type==='elite'?.45:.22)}
 function makeMerc(k,lvl){const u=makeUnit(k,'p',lvl);Object.assign(u,{team:'e',rv:true,abil:null,abil2:null,pas:[],heals:k==='clerigo'});return u}
 function spawnRival(lvl){const R=rivalOf(),old=B.units.filter(u=>u.team==='e'&&!u.obj&&!u.boss),spots=old.map(u=>[u.x,u.y]);B.units=B.units.filter(u=>!old.includes(u));
@@ -2922,7 +2942,7 @@ function startBattle(kind){
   while(list.length<count)list.push(pick(pool));
   list.forEach((k,i)=>{const sp=eSpots[i];if(!sp)return;const u=makeUnit(k,'e',lvl);u.atk+=DF().atk;if(isEndless()&&wild){const w=regionIdx(s)-REGIONS.length+1;u.atk+=w;u.def+=w>>1;u.mhp=u.hp=Math.round(u.mhp*(1+.08*w))}u.x=sp[0];u.y=sp[1];u.px=u.x*T;u.py=u.y*T;B.units.push(u)});
   if(run.rivalNow){run.rivalNow=false;spawnRival(lvl)}
-  if(!B.rival){const foes=B.units.filter(u=>u.team==='e'&&!u.boss&&!u.obj);const ri=regionIdx(s),nC=(wrule('campeones')?2:0)+(kind==='elite'?2:kind==='ruins'&&ri>=1?1:!th&&kind==='normal'&&ri>=2&&Math.random()<.3?1:0);
+  if(!B.rival){const foes=B.units.filter(u=>u.team==='e'&&!u.boss&&!u.obj);const ri=regionIdx(s),nC=(wrule('campeones')?2:0)+(kind==='elite'?(ri===0?1:2):kind==='ruins'&&ri>=1?1:!th&&kind==='normal'&&ri>=2&&Math.random()<.3?1:0);
     foes.sort(()=>Math.random()-.5).slice(0,nC).forEach((u,i)=>makeChampion(u,kind==='elite'&&ri>=2&&i===0?2:1))}
   if(th==='asedio')for(let x=0;x<COLS;x++)if(m[5][x]==='p'&&!unitAt(x,5)){const hp=16+s*2;B.units.push({id:uid++,kind:'porton',team:'e',cls:'Portón',name:'Portón',obj:true,lvl,xp:0,mhp:hp,hp,atk:0,def:1+Math.floor(s/10),mov:0,rng:[0,0],eva:-40,crit:0,
     magic:false,heals:false,boss:false,abil:null,abil2:null,cd:0,cd2:0,tier:0,pas:[],x,y:5,px:x*T,py:5*T,ox:0,oy:0,alpha:1,flash:0,acted:true,shield:0,rooted:0,dead:false,face:1})}
@@ -3457,13 +3477,16 @@ async function camTo(x,y){if(!B||!B.cam)return;camFollow(x,y);const t0=performan
 function fitBoard(){
   const sc=$('#s-battle'),cs=getComputedStyle(sc);
   const aw=sc.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-8;
-  const ah=sc.clientHeight-16-$('.hud').offsetHeight-Math.max(158,$('#panel').offsetHeight)-16-8;
+  const P=$('#panel');P.style.maxHeight='';const pmin=document.body.classList.contains('big')?196:158;
+  const ah=sc.clientHeight-16-$('.hud').offsetHeight-Math.max(pmin,P.offsetHeight)-16-8;
   const s=Math.max(.5,Math.min(aw/(COLS*T),64/T,ah/(T*Math.min(ROWS,9))));
   // el lienzo se dibuja a la resolución exacta de la pantalla (sin reescalar) para que el pixel art se vea nítido
   const dpr=window.devicePixelRatio||1,nk=Math.max(1,Math.floor(s*dpr*2)/2),css=nk/dpr;
   VIEW_H=Math.min(ROWS*T,Math.max(T*6,Math.floor(ah/css)));
   board.style.width=(COLS*T*css)+'px';board.style.height=(Math.round(VIEW_H*nk)/dpr)+'px';
   if(nk!==K||board.width!==COLS*T*nk||board.height!==Math.round(VIEW_H*nk)){K=nk;board.width=COLS*T*K;board.height=Math.round(VIEW_H*K)}
+  // el panel no puede crecer más que el hueco que queda: si no cabe, se desplaza por dentro
+  P.style.maxHeight=Math.max(120,sc.clientHeight-16-$('.hud').offsetHeight-$('#boardBox').offsetHeight-6-16)+'px';
   ZOOM=snapZoom(ZOOM);zoomUI();
   if(B&&B.cam){const c=B.cam;c.y=clamp(c.y,0,camMax());c.ty=clamp(c.ty,0,camMax());c.x=clamp(c.x||0,0,camMaxX());c.tx=clamp(c.tx||0,0,camMaxX())}
 }
@@ -3907,7 +3930,7 @@ function drawScene(now){
 function animLabel(){$('#mAnim').textContent='Escenas de cerca: '+(ANIM_ON?'Sí':'No')}
 animLabel();
 function optLabel(){$('#mVib').textContent='Vibración: '+(OPT.vib?'Sí':'No');$('#mBig').textContent='Texto: '+(OPT.big?'Grande':'Normal');$('#mCb').textContent='Daltónicos: '+(OPT.cb?'Sí':'No')}
-$('#mVib').onclick=()=>{OPT.vib=!OPT.vib;optSave();buzz(40)};$('#mBig').onclick=()=>{OPT.big=!OPT.big;optSave()};$('#mCb').onclick=()=>{OPT.cb=!OPT.cb;optSave()};optApply();
+$('#mVib').onclick=()=>{OPT.vib=!OPT.vib;optSave();buzz(40)};$('#mBig').onclick=()=>{OPT.big=!OPT.big;optSave();if(B&&!$('#s-battle').hidden)fitBoard()};$('#mCb').onclick=()=>{OPT.cb=!OPT.cb;optSave()};optApply();
 function tipLabel(){$('#mTips').textContent='Consejos: '+(TIP_ON?'Sí':'No')}tipLabel();
 $('#mTips').onclick=()=>{TIP_ON=!TIP_ON;if(TIP_ON){TIP_SEEN={};try{localStorage.setItem('cda_tips','{}')}catch(e){}toast('Los consejos volverán a salir desde el principio')}tipSave()};
 $('#mAnim').onclick=()=>{ANIM_ON=!ANIM_ON;try{localStorage.setItem('cda_anim',ANIM_ON?'on':'off')}catch(e){}animLabel()};
@@ -4479,6 +4502,43 @@ function openSlots(mode){const L=$('#slotList');L.innerHTML='';$('#slotH').textC
     L.appendChild(c)}
   $('#slotModal').hidden=false;sfx('page')}
 $('#slotX').onclick=()=>$('#slotModal').hidden=true;
+// ---------- copia de seguridad: exportar e importar todo lo guardado (claves cda_*) ----------
+function backupData(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('cda_'))data[k]=localStorage.getItem(k)}return{app:'cronicas-de-acero',v:1,t:Date.now(),data}}
+const b64e=str=>{const u=new TextEncoder().encode(str);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const b64d=b=>new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0)));
+function backupCode(){return 'CDA1:'+b64e(JSON.stringify(backupData()))}
+function parseBackup(txt){txt=(txt||'').trim();let o;if(txt.startsWith('CDA1:'))o=JSON.parse(b64d(txt.slice(5).replace(/\s+/g,'')));else o=JSON.parse(txt);
+  if(!o||o.app!=='cronicas-de-acero'||!o.data||typeof o.data!=='object')throw new Error('No es una copia de Crónicas de Acero');return o}
+function restoreBackup(o){const n=Object.keys(o.data).filter(k=>k.startsWith('cda_')).length;
+  if(!confirm(`Esto sustituirá todo lo guardado en este dispositivo (partidas, Crónica, logros…) por la copia del ${new Date(o.t).toLocaleString('es-ES')}. ¿Seguir?`))return;
+  const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('cda_'))old.push(k)}
+  try{old.forEach(k=>localStorage.removeItem(k));for(const k in o.data)if(k.startsWith('cda_'))localStorage.setItem(k,o.data[k])}catch(e){$('#xNote').textContent='No se pudo guardar: el navegador no deja espacio.';return}
+  $('#xNote').textContent=`Recuperadas ${n} entradas. Recargando…`;setTimeout(()=>location.reload(),700)}
+$('#bXfer').onclick=()=>{$('#xNote').textContent='';$('#xTxt').hidden=$('#xLoad').hidden=true;$('#xferModal').hidden=false};
+$('#xX').onclick=()=>$('#xferModal').hidden=true;
+// ---------- app instalable: service worker (sin conexión), aviso de versión nueva y botón de instalar ----------
+(function(){
+  let deferred=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#bInstall').hidden=false});
+  addEventListener('appinstalled',()=>{deferred=null;$('#bInstall').hidden=true;toast('Instalada. Ya puedes abrirla desde el inicio')});
+  $('#bInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('#bInstall').hidden=true};
+  if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)||window.top!==window)return;
+  let reloading=false;
+  const offer=w=>{if(!w||!navigator.serviceWorker.controller)return;$('#swBar').hidden=false;
+    $('#swGo').onclick=()=>{$('#swBar').hidden=true;w.postMessage('skipWaiting')};$('#swNo').onclick=()=>$('#swBar').hidden=true};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading)return;reloading=true;location.reload()});
+  addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(reg=>{
+    if(reg.waiting)offer(reg.waiting);
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed')offer(w)})});
+    setInterval(()=>reg.update().catch(()=>{}),30*60*1000);
+  }).catch(()=>{})});
+})();
+$('#xDown').onclick=()=>{const blob=new Blob([JSON.stringify(backupData())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cronicas-de-acero-'+dayKey()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('#xNote').textContent='Archivo descargado. Guárdalo donde quieras.'};
+$('#xCopy').onclick=async()=>{const c=backupCode();try{await navigator.clipboard.writeText(c);$('#xNote').textContent=`Código copiado (${Math.round(c.length/1024)} KB). Pégalo en una nota o mándatelo.`}catch(e){$('#xTxt').hidden=false;$('#xTxt').value=c;$('#xTxt').select();$('#xNote').textContent='Copia el código de la caja.'}};
+$('#xFile').onclick=()=>$('#xIn').click();
+$('#xIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{restoreBackup(parseBackup(await f.text()))}catch(err){$('#xNote').textContent='Ese archivo no es una copia válida.'}};
+$('#xPasteB').onclick=()=>{$('#xTxt').hidden=false;$('#xLoad').hidden=false;$('#xTxt').value='';$('#xTxt').focus()};
+$('#xLoad').onclick=()=>{try{restoreBackup(parseBackup($('#xTxt').value))}catch(err){$('#xNote').textContent='Ese código no es válido o está incompleto.'}};
 $('#bSlots').onclick=()=>openSlots('load');
 function openMenu(){sfx('page');sndLabel();
   const ok=canSaveNow();$('#mSave').disabled=!ok;$('#mQuit').textContent=ok?'Guardar y salir al menú principal':'Salir al menú principal';
