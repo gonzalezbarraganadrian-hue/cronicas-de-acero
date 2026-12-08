@@ -668,7 +668,7 @@ const FOES={
   reylagarto:{name:'Rey Lagarto',reg:'cienaga',boss:true,hp:60,atk:13,def:5,mov:4,rng:[1,1],eva:10,crit:10,amph:true,regen:true,
     look:{...LIZ,head:'crown',cape:'#2a5a4a',scale:1.16,weapon:'halberd',off:'shield',shield:'#2a5a4a'}},
   // --- Tundra helada ---
-  lobonieve:{name:'Lobo de las nieves',reg:'tundra',hp:18,atk:7,def:1,mov:6,rng:[1,1],eva:20,crit:10,look:{beast:true,fur:'#e8eef6',fur2:'#ffffff',eyes:'#40c0ff'}},
+  lobonieve:{name:'Lobo de las nieves',reg:'tundra',hp:18,atk:7,def:1,mov:6,rng:[1,1],eva:20,crit:10,look:{beast:true,fur:'#e8eef6',fur2:'#ffffff',eyes:'#40c0ff',frost:true}},
   saqueador:{name:'Saqueador norteño',reg:'tundra',hp:24,atk:10,def:2,mov:4,rng:[1,1],eva:5,crit:15,
     look:{skin:'#e8c0a0',hair:'#e0c070',top:'#7a6a5a',top2:'#4a3a2a',pants:'#5a4a3a',boots:'#3a2a1a',head:'helmet',helm:'#9aa4b4',horns:true,extras:['beard'],weapon:'axe',off:'shield',shield:'#6a3a1a',emblem:'#c8c8d0'}},
   hechicera:{name:'Hechicera de hielo',reg:'tundra',hp:16,atk:8,def:1,mov:4,rng:[1,2],eva:10,crit:5,magic:true,freeze:true,look:ICEW},
@@ -1179,7 +1179,7 @@ function pxHeadF(L,ex){const X=PXR,{fill,stroke,glow}=X,px=pxBox,TR=PX_TR[L.kind
   if(L.skeleton){const bone=sk,dk='#1e1a2b',bs=X.dk(bone,.75);
     fill(PXP(PXS([[12,3.2],[9.8,3.4],[8.6,5],[8.4,8.6],[9.2,10.6],[10.2,11],[10.4,13.4],[12,13.6]]).slice(0,-1)),bone,{m:'x'});
     for(const d of[-1,1])fill(PXP(PXM([[8.6,9.8],[10,10.6],[10.2,11.2],[9.2,10.8]],d)),bs,{nl:1});
-    for(const x of[9.6,12.4]){fill(PXP([[x,7.4],[x+2.2,7.4],[x+2,9.2],[x+1.1,9.6],[x+.2,9]]),dk,{nl:1});px(x+.8,8.2,.6,.6,E);glow(x+1.1,8.5,1.4,E)}
+    for(const x of[9.6,12.4]){fill(PXP([[x,7.4],[x+2.2,7.4],[x+2,9.2],[x+1.1,9.6],[x+.2,9]]),dk,{nl:1});if(L.expr!=='dead'){px(x+.8,8.2,.6,L.expr==='hurt'?.3:.6,E);glow(x+1.1,8.5,1.4,E)}}
     fill(PXP([[12,9.8],[12.6,11],[11.4,11]]),dk,{nl:1});for(let i=0;i<5;i++)px(10.2+i*.8,12,.5,1,dk);px(10,12.6,4,.4,bs);
     pxLn([[10,4.4],[10.8,5.4],[10.4,6.2]],bone,-1.4);pxLn([[14.4,4],[13.8,5]],bone,-1.4);pxMk(12,4,bone,1.6)}
   else{const sf=X.mix(sk,'#6a4058',.24),sf2=X.mix(sk,'#4a2838',.42),sf3=X.mix(sk,'#3a1c28',.6),lt=X.mix(sk,'#fff4e0',.32),earC=!PX_COVER.includes(L.head)&&!ex('ears');
@@ -1194,18 +1194,24 @@ function pxHeadF(L,ex){const X=PXR,{fill,stroke,glow}=X,px=pxBox,TR=PX_TR[L.kind
     // ojos: arco superciliar en sombra, línea de pestañas, blanco, iris centrado y brillo (brillantes si L.glow; de reptil si tiene cresta)
     const eyes=[[10.35,1.1],[12.55,1.1]],HD=X.U()>=3;
     if(L.head!=='fullhelm'){px(9.8,8.5,1.8,.4,sf);px(12.4,8.5,1.8,.4,sf);
+      const XP=L.expr,lid='#2a1a1e';
       for(const[x,w]of eyes){
-        if(liz){px(x,8.8,w,.8,E);px(x+w/2-.2,8.8,.4,.8,'#1a1010')}
+        if(XP==='dead'){pxLn([[x,8.9],[x+w,9.7]],lid,0);pxLn([[x,9.7],[x+w,8.9]],lid,0)}
+        else if(XP==='hurt'){px(x-.1,9.25,w+.2,.3,lid);px(x<12?x+w-.2:x-.1,9,.3,.3,lid)}
+        else if(liz){px(x,8.8,w,.8,E);px(x+w/2-.2,8.8,.4,.8,'#1a1010')}
         else if(L.glow){px(x,9,w,.6,E);glow(x+w/2,9.3,1.3,E)}
-        else{px(x-.05,8.85,w+.1,.3,'#2a1a1e');px(x,9.15,w,.45,'#efe8e0');px(x+w/2-.25,9.1,.5,.55,E);if(HD)pxMk(x+w/2-.1,9.12,'#ffffff',2);px(x,9.7,w,.3,sf)}}
-      const ang=!!FOES[L.kind];
+        else if(XP==='atk'){px(x-.05,8.95,w+.1,.3,lid);px(x,9.25,w,.3,'#efe8e0');px(x+w/2-.25,9.2,.5,.4,E);px(x,9.55,w,.3,sf)}
+        else{px(x-.05,8.85,w+.1,.3,lid);px(x,9.15,w,.45,'#efe8e0');px(x+w/2-.25,9.1,.5,.55,E);if(HD)pxMk(x+w/2-.1,9.12,'#ffffff',2);px(x,9.7,w,.3,sf)}}
+      const ang=!!FOES[L.kind]||XP==='atk';
       if(liz){for(const[x,y]of[[9.6,6],[11,5.4],[13,5.4],[14.4,6],[10.2,7],[13.8,7],[9.4,11.6],[14.6,11.6]])pxMk(x,y,sk,-1)}
       else if(ang){for(const[x,y,w]of[[9.8,7.8,.8],[10.6,8.1,.8],[11.2,8.4,.6],[12.2,8.4,.6],[12.6,8.1,.8],[13.4,7.8,.8]])px(x,y,w,.5,brow)}
+      else if(XP==='hurt'){for(const[x,y,w]of[[9.7,8.45,.9],[10.6,7.75,1.1],[12.3,7.75,1.1],[13.4,8.45,.9]])px(x,y,w,.45,brow)}
       else{for(const[x,y,w]of[[9.7,8.1,.9],[10.6,7.85,1.1],[12.3,7.85,1.1],[13.4,8.1,.9]])px(x,y,w,.45,brow)}
       // nariz: caballete con luz, lado en sombra, punta y aletas; boca con labio inferior y sombra de barbilla
       if(liz){pxMk(11.2,10.8,sk,-2);pxMk(12.6,10.8,sk,-2);px(9.6,12,4.8,.4,mouthC)}
       else{px(11.75,9.3,.4,1.5,lt);px(12.15,9.5,.45,1.4,sf);px(11.3,10.95,1.4,.35,sf2);px(11.4,10.95,.3,.3,sf3);px(12.4,10.95,.3,.3,sf3);px(11.75,10.5,.4,.35,X.mix(sk,'#ffffff',.5));
-        if(TR.grin){px(10.9,11.9,2.2,.5,'#f4ecd8');px(10.9,11.75,2.2,.25,sf3);px(10.7,11.6,.3,.3,sf2)}
+        if(XP)pxMouth(XP,sf3);
+        else if(TR.grin){px(10.9,11.9,2.2,.5,'#f4ecd8');px(10.9,11.75,2.2,.25,sf3);px(10.7,11.6,.3,.3,sf2)}
         else{px(11,11.95,2,.3,sf3);px(10.75,11.85,.3,.3,sf2);px(13,11.85,.3,.3,sf2);if(!ex('beard')&&!ex('mask'))px(11.3,12.3,1.4,.3,lt)}
         if(!ex('beard')&&!ex('mask'))px(11.4,12.8,1.2,.3,sf)}
       if(TR.stubble&&!ex('beard'))for(let y=11.2;y<13.8;y+=.5)for(let x=9;x<15;x+=.5)if(X.hash(x*7|0,y*9|0)<.25)px(x,y,.5,.5,X.mix(sk,hc,.5));
@@ -1217,7 +1223,7 @@ function pxHeadF(L,ex){const X=PXR,{fill,stroke,glow}=X,px=pxBox,TR=PX_TR[L.kind
   // barba con bigote (y trenzas con anillas en el bárbaro)
   if(ex('beard')){fill(PXP([[8.8,9.6],[9.6,11],[11,11.2],[12,10.8],[13,11.2],[14.4,11],[15.2,9.6],[15.2,12.4],[14,15],[12,17.4],[10,15],[8.8,12.4]]),hc,{m:'y',n:.35});
     for(const[x,y]of[[10.2,12.6],[12,14],[13.8,12.6],[11,15],[13,15]])stroke([[x,y],[x+.2,y+1.2]],.4,hc,{b:-1,nl:1});
-    px(10.4,11.2,3.2,.6,X.dk(hc,.8));px(11.4,11.9,1.2,.4,mouthC);
+    px(10.4,11.2,3.2,.6,X.dk(hc,.8));if(L.expr)pxMouth(L.expr,mouthC);else px(11.4,11.9,1.2,.4,mouthC);
     if(TR.braids)for(const x of[10.6,13.4]){fill(PXP([[x-.35,15],[x+.35,15],[x+.35,16.4],[x-.35,16.4]]),hc,{m:'x'});fill(PXP([[x-.4,15.6],[x+.4,15.6],[x+.4,16],[x-.4,16]]),PX_GOLD,{m:'s',nl:1})}
     if(L.head==='wizhat'){pxLn([[11.4,14],[12,16.2]],hc,1.6);X.ell(12.1,16.6,.4,.4,PX_GOLD,{nl:1})}}
   if(ex('mask'))fill(PXP([[8.9,10],[15.1,10],[15,11.2],[14,12.8],[12.8,13.6],[11.2,13.6],[10,12.8],[9,11.2]]),L.mask,{m:'y'});
@@ -1237,6 +1243,11 @@ function pxHeadF(L,ex){const X=PXR,{fill,stroke,glow}=X,px=pxBox,TR=PX_TR[L.kind
   if(ex('helmwings'))for(const d of[-1,1])fill(X.pth().m(12+d*4.4,6.4).b(12+d*7,5.6,12+d*8.8,2.4,12+d*8.4,.2).b(12+d*7.4,2.2,12+d*6,3.6,12+d*4.2,4.6),'#ffffff',{m:'x'});
   if(L.horns)for(const d of[-1,1])fill(PXP([[12+d*3.8,5.6],[12+d*6.4,4.8],[12+d*7.8,2.6],[12+d*7.6,-.6],[12+d*6.6,1.8],[12+d*5.2,3.4],[12+d*3.4,4]]),'#efe6cf',{m:'x'})}
 // penacho de pluma anguloso
+// boca según la expresión: grito al atacar, dientes apretados de dolor, boca abierta al caer
+function pxMouth(xp,dark){const px=pxBox;
+  if(xp==='atk'){px(10.9,11.75,2.2,.9,'#3a1418');px(11.1,11.75,1.8,.25,'#f4ecd8');px(11.3,12.45,1.4,.2,'#a04050')}
+  else if(xp==='hurt'){px(10.7,11.8,2.6,.5,'#f4ecd8');px(10.7,11.65,2.6,.2,dark);px(10.7,12.3,2.6,.2,dark);px(10.7,12.02,2.6,.1,'#b8aca0')}
+  else px(11.5,11.85,1,.55,'#3a1418')}
 function pxPlume(L,x,y){if(!L.plume)return;PXR.fill(PXP([[x-.4,y],[x-.6,y-1.6],[x+.6,y-3.2],[x+3.4,y-4],[x+5.6,y-3.2],[x+3.2,y-2.6],[x+1.6,y-1.4],[x+.6,y]]),L.plume,{m:'y',n:.35})}
 // --- tocados ---
 function pxHat(L,ex){const X=PXR,{fill,stroke,dot,ell,rr,pth}=X,px=pxBox,hl=c=>X.mix(c,'#ffffff',.5);
@@ -1321,35 +1332,72 @@ function pxShield(L){const X=PXR,b=L.bigShield?1.2:1;X.save();X.tr(6.6,17);X.scl
   X.fill(X.pth().m(-2.8,-3.6).l(2.8,-3.6).l(2.8,-.2).q(2.6,2.8,0,4.4).q(-2.6,2.8,-2.8,-.2),L.shield,{m:'p'});
   X.stroke(X.pth().m(-2.1,-2.9).l(2.1,-2.9).l(2.1,-.3).q(1.9,2,0,3.4).q(-1.9,2,-2.1,-.3).l(-2.1,-2.9),.4,L.emblem,{nl:1});
   X.rr(-.45,-2.4,.9,4.6,.2,L.emblem,{m:'f',nl:1,b:.2});X.rr(-1.6,-1.2,3.2,.9,.2,L.emblem,{m:'f',nl:1,b:.2});X.mark(-1.6,-2.4,L.shield,1.3,1);X.restore()}
-// cuadrúpedos (lobos)
-function pxBeast(L,R=2){const X=PXR,{ell,rr,pth,fill,stroke,dot,glow}=X,c=L.fur;X.begin(24*R,(24+OFF)*R,[R,0,0,R,0,OFF*R]);
-  fill(pth().m(5.8,13.4).q(1.6,11.6,2.2,7.6).q(4.2,11,7.2,12.4),c,{m:'y',n:.4});
-  for(const[x,dk]of[[6.6,1],[14.8,1],[8.8,0],[16.8,0]])rr(x,15.4,1.9,6,.9,c,{b:dk?-.6:0});
-  ell(11.6,14.2,6.6,3.7,c,{n:.35});ell(15,15.4,2.4,1.8,L.fur2,{nl:1,b:-.2});
-  for(let i=0;i<5;i++)stroke([[7+i*2,12],[7.6+i*2,13.4]],.4,c,{b:-1,nl:1});
-  for(const dx of[-1.3,1])fill(pth().m(16.3+dx,8.6).l(16.9+dx,4.8).l(18.6+dx,8.2),c,{b:-.2});
-  ell(17.6,10.6,3.5,3.1,c);fill(pth().m(19.6,9.8).q(23.6,10.4,22.8,12.2).q(20.8,13.4,18.8,12.6),L.fur2,{m:'y'});
-  dot(22.3,10.5,'#1e1a2b');dot(18.4,9.4,L.eyes);glow(18.7,9.8,1.4,L.eyes);
-  for(const x of[20,21.2])dot(x-.2,12.4,'#fffbe8',1);
+// cuadrúpedos (lobos), de perfil y con formas angulosas
+const pxOct=(cx,cy,r)=>{const k=r*.42;return[[cx-k,cy-r],[cx+k,cy-r],[cx+r,cy-k],[cx+r,cy+k],[cx+k,cy+r],[cx-k,cy+r],[cx-r,cy+k],[cx-r,cy-k]]};
+function pxBeast(L,R=2){const X=PXR,{fill,glow}=X,c=L.fur,c2=L.fur2,E=L.eyes||'#ffcc33',px=pxBox;X.begin(24*R,(24+OFF)*R,[R,0,0,R,0,OFF*R]);
+  const ex=L.expr;
+  // cola y patas del lado lejano
+  fill(PXP([[6.4,13.2],[3.6,12.6],[1.6,9.4],[2.8,9.6],[4.4,11.2],[6.8,12.2]]),c,{m:'y',n:.4});pxLn([[2.4,10],[4.6,12]],c,-1);
+  fill(PXP([[7.8,15],[9.2,15],[9,19],[9.8,21.4],[8.2,21.4],[7.8,19]]),c,{b:-.6});fill(PXP([[15.4,15],[16.8,15],[16.6,21.4],[15.2,21.4]]),c,{b:-.6});
+  // cuerpo, pecho claro y crin del cuello
+  fill(PXP([[6.4,12.6],[9,11.6],[13,11.8],[15.6,11],[17.4,12.4],[17.6,15],[16.4,16.6],[12,16.6],[9.2,17],[7,16.4],[6,14.6]]),c,{m:'x',n:.35});
+  fill(PXP([[15.4,13.6],[17.6,13.4],[17.6,15],[16.4,16.6],[13,16.6],[14.4,15.4]]),c2,{m:'f',nl:1});
+  const fv=L.frost?-.45:-1;for(let i=0;i<5;i++)pxLn([[7.4+i*1.7,12.2],[8+i*1.7,13.6]],c,fv);for(let i=0;i<4;i++)pxLn([[9+i*1.8,15.8],[9.6+i*1.8,16.6]],c,fv*.8);
+  fill(PXP([[14.4,11.4],[15.8,8.6],[17.6,8],[18.6,10.8],[18,13.4],[15.6,13]]),c,{m:'x',n:.3});for(const[x,y]of[[15.6,10],[16.4,11.6],[17.2,9.6]])pxLn([[x,y],[x-.4,y+1.2]],c,-1);
+  // patas del lado cercano con zarpas
+  fill(PXP([[6.8,14.8],[9.4,14.6],[9.6,17.4],[8.8,19.2],[9.8,21.6],[7.6,21.6],[7.4,19],[6.6,17]]),c,{m:'x'});
+  fill(PXP([[13.8,15],[15.6,15],[15.4,21.6],[13.6,21.6]]),c,{m:'x'});
+  for(const x of[7.8,8.6,9.4,13.8,14.6])px(x,21.6,.4,.4,'#1e1a2b');pxLn([[8,19],[8.8,19]],c,-1);pxLn([[13.8,18.6],[15.4,18.6]],c,-1);
+  // cabeza: cráneo en cuña, hocico claro, orejas, ojo rasgado y colmillos
+  fill(PXP([[18.4,7.8],[19.6,4.8],[20.6,7.8]]),c,{b:-.5});
+  fill(PXP([[16.2,9.2],[17.4,7.6],[19.6,7.4],[20.8,8.6],[23.2,9.6],[23.4,11],[22.2,11.6],[20,12.2],[18,12],[16.6,11]]),c,{m:'x'});
+  fill(PXP([[17,8],[17.6,4.6],[19.2,7.6]]),c,{m:'x'});px(17.7,6,.4,1.2,'#c87a7a');
+  fill(PXP([[19.8,9.8],[23.2,9.6],[23.4,11],[22.2,11.6],[20,12.2]]),c2,{m:'y'});pxLn([[20.2,11.2],[23,10.8]],c2,-1.4);
+  px(22.8,9.4,.8,.7,'#1e1a2b');px(22.9,9.5,.3,.3,'#6a6a7a');
+  if(ex==='dead'){pxLn([[19,8.6],[20.2,9.4]],'#1e1a2b',0);pxLn([[19,9.4],[20.2,8.6]],'#1e1a2b',0)}
+  else{px(19.2,8.6,1.1,.5,E);px(19.8,8.6,.4,.5,'#1e1a2b');px(18.9,8.1,1.5,.35,X.dk(c,.5));if(ex!=='hurt')glow(19.7,8.9,1.4,E);else px(19.2,8.6,1.1,.25,X.dk(c,.5))}
+  const op=ex==='atk'||ex==='hurt';px(20.6,op?12:11.6,.35,.6,'#fffbe8');px(21.6,op?12:11.6,.35,.6,'#fffbe8');
+  if(op){fill(PXP([[20.2,11.8],[22.4,11.6],[21.8,12.8],[20.4,12.8]]),'#7a2a30',{m:'f',nl:1});px(20.6,12.5,.35,.4,'#fffbe8')}
+  if(L.frost)for(const[x,y]of[[8,12.4],[12,12],[16.4,9],[10.4,16.6],[19,7.6]])pxMk(x,y,'#ffffff',2);
   return X.resolve()}
-function pxMachine(cat,R=2){const X=PXR,{ell,rr,pth,fill,stroke,dot,save,restore,tr,rot}=X;X.begin(24*R,(24+OFF)*R,[R,0,0,R,0,OFF*R]);
-  rr(5,16.8,14,4.6,1.4,'#8a6038',{m:'y'});for(const x of[7,11,15])stroke([[x,17],[x,21.2]],.4,'#8a6038',{b:-1,nl:1});
-  for(const x of[7,17]){ell(x,21.4,1.7,1.7,'#5a4030');dot(x-.3,21.1,'#c8a070',1)}
-  if(!cat){rr(11,10.6,2,6.8,.6,'#6a4a2a');rr(6,9.6,12,2.2,1,'#9aa4b4',{m:'y'});stroke(pth().m(4.6,11).q(12,4.6,19.4,11),.7,'#c08848');stroke([[4.8,11],[19.2,11]],.25,'#f1ead8',{raw:1});
-    rr(11.75,6.2,.5,4.6,.2,'#c08848',{m:'f'});fill(pth().m(12,4.2).l(12.9,6.4).l(11.1,6.4),'#dfe6ee')}
-  else{stroke([[8,17.2],[12,9.6],[16,17.2]],.8,'#8a6038');save();tr(12,10.4);rot(-.75);rr(-.6,-9,1.2,12,.5,'#a07848');fill(pth().arc(0,-9,2.2,0,PI),'#5a4030');ell(0,-9.6,1.6,1.6,'#8a8a90');restore();ell(12,10.4,.9,.9,'#e3b341')}
+// balista y catapulta de madera con herrajes
+function pxMachine(cat,R=2){const X=PXR,{fill,stroke,save,restore,tr,rot,glow}=X,px=pxBox,W='#8a6038',IR='#5a5a64';X.begin(24*R,(24+OFF)*R,[R,0,0,R,0,OFF*R]);
+  fill(PXP([[4.6,16.6],[19.4,16.6],[18.8,20.6],[5.2,20.6]]),W,{m:'y'});for(const x of[8.2,12,15.8])pxLn([[x,16.8],[x,20.4]],W,-1.2);
+  for(const x of[5.4,18])fill(PXP([[x,16.4],[x+.8,16.4],[x+.8,20.8],[x,20.8]]),IR,{m:'x'});for(const x of[5.6,18.2])for(const y of[17.4,19.6])pxMk(x,y,IR,1.8);
+  for(const x of[7,17]){fill(PXP(pxOct(x,21.2,1.8)),'#5a4030',{m:'p'});for(const a of[0,1,2,3]){const t=a*PI/4;pxLn([[x-Math.cos(t)*1.4,21.2-Math.sin(t)*1.4],[x+Math.cos(t)*1.4,21.2+Math.sin(t)*1.4]],'#5a4030',-1)}fill(PXP(pxOct(x,21.2,.5)),IR,{m:'s'})}
+  if(!cat){// balista: soporte, cureña, arco de láminas, cuerda y virote
+    fill(PXP([[10.8,16.8],[13.2,16.8],[12.8,11.6],[11.2,11.6]]),'#6a4a2a',{m:'x'});
+    fill(PXP([[5.4,10.6],[18.6,10.6],[18.6,12.2],[5.4,12.2]]),W,{m:'y'});pxLn([[5.6,11.4],[18.4,11.4]],W,-1);
+    for(const d of[-1,1]){fill(PXP(PXM([[11.4,10.8],[8.6,9.6],[5.8,9.8],[4.2,11.2],[4.6,11.8],[6.2,10.8],[8.8,10.8],[11.4,11.8]],d)),'#c08848',{m:'y'});pxMk(d<0?18.6:5.4,10,IR,1.8)}
+    stroke([[4.4,11.4],[12,13.4],[19.6,11.4]],.2,'#f1ead8',{raw:1});
+    fill(PXP([[11.7,13.2],[12.3,13.2],[12.3,6.4],[11.7,6.4]]),'#c08848',{m:'f'});fill(PXP([[11.2,6.6],[12,4],[12.8,6.6]]),'#dfe6ee',{m:'s'});
+    for(const x of[11.4,12.6])px(x-.2,12.6,.4,.8,'#e8e0c8')}
+  else{// catapulta: caballete en A, brazo con cuchara y piedra
+    for(const d of[-1,1])fill(PXP(PXM([[7.4,16.8],[8.6,16.8],[12.4,9.8],[11.6,9.4]],d)),W,{m:'x'});pxLn([[9,14],[15,14]],W,-1);fill(PXP([[8.8,13.6],[15.2,13.6],[15.2,14.6],[8.8,14.6]]),W,{m:'y'});
+    save();tr(12,10.4);rot(-.75);fill(PXP([[-.6,2.6],[.6,2.6],[.6,-8.4],[-.6,-8.4]]),'#a07848',{m:'x'});
+    fill(PXP([[-2.2,-8.4],[2.2,-8.4],[1.6,-10.2],[-1.6,-10.2]]),'#5a4030',{m:'y'});fill(PXP(pxOct(0,-10.4,1.6)),'#8a8a90',{m:'p'});pxMk(-.6,-11,'#ffffff',1.2);
+    for(const y of[-2,-5])fill(PXP([[-.8,y],[.8,y],[.8,y+.6],[-.8,y+.6]]),IR,{m:'f'});restore();
+    fill(PXP(pxOct(12,10.4,1)),PX_GOLD,{m:'s'})}
   return X.resolve()}
-function pxGate(R=2){const X=PXR,{rr,stroke,dot,fill,pth}=X;X.begin(24*R,(24+OFF)*R,[R,0,0,R,0,OFF*R]);
-  fill(pth().m(1,22).l(1,6).q(12,-3,23,6).l(23,22),'#6a4424',{m:'x'});for(const x of[6,12,18])stroke([[x,3.4],[x,22]],.35,'#3e2814',{nl:1});
-  for(const y of[9,16])rr(1,y,22,1.6,.4,'#4a4a54',{m:'y'});for(const x of[3.5,9,15,20.5])for(const y of[9.8,16.8])dot(x,y,'#c8c8d0',1);
-  rr(10.4,12,3.2,3.2,1.6,'#8a8a94');rr(11.4,13,1.2,1.2,.6,'#2a2a30');return X.resolve()}
+// portón de asedio: arco apuntado de sillares, hojas de tablones con herrajes y aldaba
+function pxGate(R=2){const X=PXR,{fill}=X,px=pxBox,ST='#8a8a94',WD='#6a4424',IR='#4a4a54';X.begin(24*R,(24+OFF)*R,[R,0,0,R,0,OFF*R]);
+  fill(PXP([[.4,22.4],[.4,6],[3,2.4],[8,-.6],[12,-1.6],[16,-.6],[21,2.4],[23.6,6],[23.6,22.4]]),ST,{m:'x'});
+  for(const[x,y]of[[2,9],[2,13],[2,17],[2,21],[22,9],[22,13],[22,17],[22,21],[4.4,4.6],[19.6,4.6],[8.6,1.6],[15.4,1.6],[12,.4]])pxLn([[x-1.4,y],[x+1.4,y]],ST,-1);
+  fill(PXP([[2.8,22.4],[2.8,7],[5,3.8],[9,1.6],[12,1],[15,1.6],[19,3.8],[21.2,7],[21.2,22.4]]),WD,{m:'x'});
+  for(const x of[6.6,10.2,13.8,17.4])pxLn([[x,2.2+Math.abs(x-12)*.3],[x,22.2]],WD,-1.3);pxLn([[12,1],[12,22.4]],WD,-2);
+  for(const y of[8,15.6])fill(PXP([[2.8,y],[21.2,y],[21.2,y+1.4],[2.8,y+1.4]]),IR,{m:'y'});
+  for(const x of[4,7.6,11.2,12.8,16.4,20])for(const y of[8.4,16])pxMk(x,y,IR,2);
+  for(const d of[-1,1]){const x=12+d*2.2;fill(PXP(pxOct(x,12.4,1.3)),'#8a8a94',{m:'s'});fill(PXP(pxOct(x,12.4,.6)),WD,{m:'f',nl:1})}
+  return X.resolve()}
 // cachés de sprites en pixel art: el normal (2 px por unidad) y el de retrato (4 px por unidad)
 const pxCache=new Map(),pxPoseCache=new Map(),PXPAD=10;
 function pxSprite(key,R=2){const k=key+'#'+R;if(pxCache.has(k))return pxCache.get(k);
   let c;if(key==='porton')c=pxGate(R);else if(key==='torreta'||key==='catapulta')c=pxMachine(key==='catapulta',R);else{const L=lookOf(key);c=L.beast?pxBeast(L,R):pxChar(L,R)}
   pxCache.set(k,c);return c}
-function pxPose(L,arm,wr,R=2){const q=v=>Math.round((v||0)*8)/8,key=JSON.stringify([L.kind,L.top,L.skin,L.weapon,L.head,L.hair,L.cape,L.helm,L.extras,L.scale,L.shield,L.orb,L.hood]),k=key+q(arm)+'|'+q(wr)+'#'+R;
-  if(pxPoseCache.has(k))return pxPoseCache.get(k);if(pxPoseCache.size>500)pxPoseCache.clear();const c=pxChar(L,R,q(arm),q(wr),PXPAD);pxPoseCache.set(k,c);return c}
+function pxPose(L,arm,wr,R=2,xp=''){const q=v=>Math.round((v||0)*8)/8,key=JSON.stringify([xp,L.kind,L.top,L.skin,L.weapon,L.head,L.hair,L.cape,L.helm,L.extras,L.scale,L.shield,L.orb,L.hood]),k=key+q(arm)+'|'+q(wr)+'#'+R;
+  if(pxPoseCache.has(k))return pxPoseCache.get(k);if(pxPoseCache.size>500)pxPoseCache.clear();const c=pxChar(xp?Object.assign({},L,{expr:xp}):L,R,q(arm),q(wr),PXPAD);pxPoseCache.set(k,c);return c}
+// lobos con expresión (dolor, ataque o caído)
+const pxBeastCache=new Map();function pxBeastX(L,R,xp){const k=L.kind+'|'+R+'|'+xp;if(!pxBeastCache.has(k))pxBeastCache.set(k,pxBeast(Object.assign({},L,{expr:xp}),R));return pxBeastCache.get(k)}
 // terreno: el mapa se pinta a 2 px por unidad y se reduce a tonos escalonados (con tramado), como pixel art
 function pxQuant(c,prop){const X=PXR,g=c.getContext('2d'),W=c.width,H=c.height,id=g.getImageData(0,0,W,H),d=id.data,DA=PXO.dith==='nada'?0:.85,op=new Uint8Array(W*H);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;let a=d[i+3];if(!a)continue;
@@ -3203,7 +3251,9 @@ function render(now){
       if(u.dead)g.scale(1,.3+.7*u.alpha);
       g.scale(f*(1-br*.6),1+br);
       g.imageSmoothingEnabled=false;
-      if((u.arm||u.wr)&&!L.beast&&!L.mach&&variant!=='white')g.drawImage(pxPose(L,u.arm,u.wr,SR),-12-PXPAD,-22.4-OFF-PXPAD,24+2*PXPAD,24+OFF+2*PXPAD);
+      const xp=variant==='white'||L.mach?'':u.dead?'dead':u.flash&&u.flash>now-650?'hurt':(u.arm||u.wr)?'atk':'';
+      if(L.beast&&xp)g.drawImage(pxBeastX(L,SR,xp),-12,-22.4-OFF,24,24+OFF);
+      else if((u.arm||u.wr||xp)&&!L.beast&&!L.mach&&variant!=='white')g.drawImage(pxPose(L,u.arm,u.wr,SR,xp),-12-PXPAD,-22.4-OFF-PXPAD,24+2*PXPAD,24+OFF+2*PXPAD);
       else g.drawImage(sprite(sprKey(u),variant,SR),-12,-22.4-OFF,24,24+OFF);
       g.imageSmoothingEnabled=true;
       g.restore();
@@ -3423,7 +3473,7 @@ function sSparks(x,y,col,n,up){for(let i=0;i<n;i++){const a=up?-PI/2+(Math.rando
 const orbCol=A=>A.L&&A.L.orb||'#c58bff';
 async function sceneStrike(a,d,r){
   const A=SC.R.u===a?SC.R:SC.L,Dd=A===SC.R?SC.L:SC.R,dir=A.face,S=SC.S,GY=SC.GY,now=()=>performance.now();
-  A.z=2;Dd.z=1;
+  A.z=2;Dd.z=1;A.expr='atk';
   const sk=atkKind(a,r.ranged,r.magic);
   const L=A.L,kind=A.mach?'shot':r.magic?'magic':r.ranged?(L.weapon==='bow'?'arrow':L.off==='pistol'?'bullet':'throw'):L.beast?'pounce':'melee';
   if(r.crit){SC.text={t:'¡CRÍTICO!',c:'#ffd23a',t0:now(),dur:sw(800)};A.flash=.8;tween(A,{flash:0},sw(380));SC.flash=.35;tween(SC,{flash:0},sw(300));await sWait(420)}
@@ -3451,7 +3501,7 @@ async function sceneStrike(a,d,r){
     if(kind==='magic')SC.fx.push({k:'ring',x:Dd.x,y:hy,c:col,t0:now(),dur:sw(420)});
   }
   if(r.hit){
-    sndImpact(sk,true,r.crit);if(r.froze)sfx('freeze',{d:.3});Dd.flash=1;tween(Dd,{flash:0},sw(260));
+    sndImpact(sk,true,r.crit);if(r.froze)sfx('freeze',{d:.3});Dd.flash=1;Dd.expr='hurt';tween(Dd,{flash:0},sw(260));
     SC.shake=now()+sw(r.crit?420:240);SC.shakeAmp=r.crit?1.7:1;
     sSparks(Dd.x-dir*S*2,hy,r.crit?'#ffd23a':kind==='magic'?orbCol(A):'#ffffff',r.crit?28:15);
     sFloat(Dd.x,GY-S*25,String(r.dmg),r.crit?'#ffd23a':'#ffffff',r.crit?46:34);
@@ -3464,12 +3514,12 @@ async function sceneStrike(a,d,r){
     await tween(Dd,{x:bx+dir*S*7,dy:S*3,lean:-.1},sw(140));await tween(Dd,{x:bx,dy:0,lean:0},sw(230));
   }
   await sWait(150);
-  const back=tween(A,{x:A.home,arm:0,wr:0,lean:0,dy:0,sq:0},sw(kind==='melee'||kind==='pounce'?280:200));
-  if(r.dies){await back;
+  const back=tween(A,{x:A.home,arm:0,wr:0,lean:0,dy:0,sq:0},sw(kind==='melee'||kind==='pounce'?280:200));A.expr='';
+  if(r.dies){Dd.expr='dead';await back;
     for(let i=0;i<3;i++){Dd.flash=1;await sWait(70);Dd.flash=0;await sWait(70)}
     sSparks(Dd.x,GY-S*10,Dd.u.team==='p'?'#9fd0ff':'#ffb0a0',30,true);
     await tween(Dd,{alpha:0,sq:.3},sw(460))}
-  else await back;
+  else{await back;await sWait(120);Dd.expr=''}
   A.z=1;
 }
 function drawActor(g,A){
@@ -3477,7 +3527,7 @@ function drawActor(g,A){
   if(!A.cv||A.cv.width!==cw){A.cv=mk(cw,ch)}
   const c=A.cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cw,ch);
   c.setTransform(D,0,0,D,0,0);c.translate(32*S,40*S);c.rotate(A.lean*A.face);c.scale(A.face*S*(1+A.sq*.5),S*(1-A.sq));c.translate(-12,-22.4);c.lineJoin='round';c.lineCap='round';
-  c.imageSmoothingEnabled=false;if(A.mach||A.L.beast)c.drawImage(A.mach?pxSprite(A.u.kind==='porton'?'porton':A.cat?'catapulta':'torreta',4):(A.pxb||(A.pxb=pxBeast(A.L,4))),0,-OFF,24,24+OFF);else c.drawImage(pxPose(A.L,A.arm,A.wr,4),-PXPAD,-OFF-PXPAD,24+2*PXPAD,24+OFF+2*PXPAD)
+  c.imageSmoothingEnabled=false;if(A.mach||A.L.beast)c.drawImage(A.mach?pxSprite(A.u.kind==='porton'?'porton':A.cat?'catapulta':'torreta',4):pxBeastX(A.L,4,A.expr||''),0,-OFF,24,24+OFF);else c.drawImage(pxPose(A.L,A.arm,A.wr,4,A.expr||''),-PXPAD,-OFF-PXPAD,24+2*PXPAD,24+OFF+2*PXPAD)
   if(A.flash>0){c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=`rgba(255,255,255,${A.flash})`;c.fillRect(0,0,cw,ch);c.globalCompositeOperation='source-over'}
   const y=SC.GY-A.dy;
   g.save();g.globalAlpha=A.alpha*.4;g.fillStyle='#000';g.beginPath();g.ellipse(A.x,SC.GY+S*.6,S*9*(1-A.dy/(S*30)),S*2.2,0,0,2*PI);g.fill();g.restore();
