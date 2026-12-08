@@ -634,6 +634,7 @@ const ACH={
   dificil:{ic:'🔥',n:'A sangre y fuego',d:'Completa la campaña en Difícil o Pesadilla.',ok:()=>STATS.wonHard>=1,rew:{gold:100}},
   sinfin:{ic:'♾',n:'Tierras salvajes',d:'Llega a la etapa 60 en el modo sin fin.',ok:()=>Object.values(bestEndless()).some(v=>v>=60)||(!!run&&isEndless()&&run.stage>=60),rew:{rel:'reloj'}},
   boveda:{ic:'⚙',n:'Ladrón de tumbas',d:'Abre 3 cámaras del tesoro de las ruinas (tira de la palanca para subir la reja).',ok:()=>STATS.vaults>=3,rew:{gold:50}},
+  cronista:{ic:'✒',n:'La pluma rota',d:'Derrota al jefe secreto (???).',ok:()=>STATS.b_cronista>=1,rew:{gold:100}},
   diaria:{ic:'📅',n:'Rutina de mercenario',d:'Completa 3 desafíos diarios (llegando a la etapa 10).',ok:()=>STATS.dailies>=3,rew:{gold:50}}};
 const rewTxt=r=>r.rel?`Desbloquea la reliquia ${RELICS[r.rel].ic} ${RELICS[r.rel].n}`:r.gold?`+${r.gold} oro al empezar cada partida`:'Empiezas cada partida con una reliquia al azar';
 function checkAch(){if(run&&run.test)return;let n=0;for(const k in ACH){if(ACHD[k])continue;let ok=false;try{ok=ACH[k].ok()}catch(e){}if(!ok)continue;ACHD[k]=Date.now();n++;
@@ -694,6 +695,9 @@ const FOES={
     look:{skin:'#4a3a3a',eyes:'#ffa020',glow:true,hairStyle:'bald',top:'#4a3a3a',top2:'#2a2020',bare:true,pants:'#3a2a2a',boots:'#2a1a1a',extras:['cracks'],scale:1.2}},
   demonio:{name:'Demonio de fuego',reg:'volcan',boss:true,hp:70,atk:15,def:6,mov:4,rng:[1,1],eva:5,crit:10,ignis:true,
     look:{skin:'#a02020',eyes:'#ffe040',glow:true,hairStyle:'bald',horns:true,top:'#3a1a1a',top2:'#ff8a20',armor:true,pants:'#2a1010',boots:'#1a0a0a',cape:'#3a0a0a',extras:['cracks'],weapon:'axeBig',scale:1.2}},
+  // jefe secreto: solo aparece al final de la campaña si la compañía no ha perdido a nadie
+  cronista:{name:'El Cronista',reg:'volcan',boss:true,secret:true,hp:95,atk:16,def:5,mov:4,rng:[1,2],eva:10,crit:10,magic:true,ignis:true,
+    look:{skin:'#d8c8b0',eyes:'#60a0ff',glow:true,hair:'#ececf0',hairStyle:'long',head:'crown',top:'#1e1a2e',top2:'#e3b341',robe:true,cape:'#3a1a4a',pants:'#1e1a2e',boots:'#1a1420',extras:['beard'],weapon:'staff',orb:'#7a50ff',scale:1.2}},
 };
 const FOE_FLAGS=['freeze','regen','amph','ignis'];
 // ================= habilidades =================
@@ -1055,7 +1059,7 @@ function pxBox(x,y,w,h,c){const X=PXR,u=X.U(),[a,b]=X.ap(x,y),W=Math.max(1,Math.
 const PX_LEA='#6a4426',PX_GOLD='#e3b341';
 // forma de mandíbula por personaje (cuadrada, alargada, afilada o media)
 const PX_JAW={caballero:'sq',barbaro:'sq',paladin:'sq',lancero:'sq',orco:'sq',pirata:'sq',espartano:'sq',samurai:'sq',jefe:'sq',saqueador:'sq',yeti:'sq',golem:'sq',demonio:'sq',monje:'sq',
-  mago:'long',brujo:'long',druida:'long',alquimista:'long',cultista:'long',faraon:'long',momia:'long',chaman:'long',ingeniero:'long',
+  mago:'long',cronista:'long',brujo:'long',druida:'long',alquimista:'long',cultista:'long',faraon:'long',momia:'long',chaman:'long',ingeniero:'long',
   picaro:'pt',goblin:'pt',arquero:'pt',diablillo:'pt',hechicera:'pt',bruja:'pt',reina:'pt',valquiria:'pt'};
 // rasgos de carácter: barba de pocos días, cicatriz, sonrisa torcida, ropa rota, remiendos, tahalí, trenzas...
 const PX_TR={barbaro:{stubble:1,scar:1,braids:1},bandido:{stubble:1,scar:1,patch:1},saqueador:{stubble:1,scar:1},jefe:{scar:1,stubble:1},orco:{stubble:1,grin:1,orc:1},
@@ -1736,7 +1740,7 @@ const TERR={
 };
 const TERR_ORDER=['g','r','f','m','t','h','w','s','n','i','a','l','o','k','e','p','j','v','q','y','c','b','x'];
 // ambientaciones de interior
-const LAIR_TH={jefe:'fortin',reylagarto:'templo',reina:'palacio',faraon:'piramide',demonio:'forja'};
+const LAIR_TH={jefe:'fortin',reylagarto:'templo',reina:'palacio',faraon:'piramide',demonio:'forja',cronista:'forja'};
 const THEMES={
   fortin:{n:'Salón del Señor de la Guerra',pat:'plank',fl:'#9a6a3e',wl:'#8a8076',wt:'#aaa196',cp:'#9a2a22',ds:'#b08a5a',lt:['rgba(255,180,100,.06)','rgba(30,14,6,.36)']},
   templo:{n:'Templo hundido',pat:'flag',moss:1,fl:'#7c8670',wl:'#56624e',wt:'#86927a',cp:'#2a6a5a',ds:'#9aa48a',lt:['rgba(180,240,200,.05)','rgba(6,26,22,.38)']},
@@ -2685,7 +2689,7 @@ function genSiege1(biome){
 
 function startBattle(kind){
   dailySeed('b'+(run.stage)+kind);const s=run.stage;COLS=10;ROWS=(regionIdx(s)===0?14:16)+(kind==='boss'?2:0);
-  const biome=biomeOf(run.stage),bossK=kind==='boss'?Object.keys(FOES).find(k=>FOES[k].boss&&FOES[k].reg===biome):null;
+  const biome=biomeOf(run.stage),bossK=kind==='boss'?(run.secret?'cronista':Object.keys(FOES).find(k=>FOES[k].boss&&!FOES[k].secret&&FOES[k].reg===biome)):null;
   const th=kind==='boss'?(LAIR_TH[bossK]||'fortin'):kind==='ruins'?'mazmorra':kind==='elite'&&Math.random()<.38?'asedio':null;
   let m,v;if(th==='asedio')({m,v}=genSiege(biome));else if(th){m=th==='mazmorra'?genDungeon(biome):genLair(th);v=m.map(r=>r.map(()=>R(0,2)))}else({m,v}=genMap(biome));
   B={m,v,biome,th,seed:Math.random()*1e6|0,map:null,mapK:0,units:[],turn:1,phase:'busy',sel:null,mode:'idle',reach:null,targets:[],pending:null,abilMode:false,floats:[],fx:[],banner:null,loot:0,kills:0,kind,stage:s,origin:null,shake:0,inspect:null,threat:null,cam:{y:0,ty:0}};
@@ -2917,6 +2921,7 @@ const PHASE2={
 };
 async function lavaRise(n=3){const fl=floorTiles((x,y)=>y<ROWS-2&&DIRS.some(([dx,dy])=>inb(x+dx,y+dy)&&B.m[y+dy][x+dx]==='l')&&!(unitAt(x,y)&&unitAt(x,y).team==='p')).sort(()=>Math.random()-.5).slice(0,n);
   if(!fl.length)return;retile(fl,'l');sfx('explode');B.shake=performance.now()+250;await wait(450)}
+PHASE2.cronista={t:'¡LA TINTA SE DERRAMA!',q:'Si no hay caídos, los escribiré yo.',run:async u=>{u.atk+=2;float(u,'+2 ATQ','#9fb0ff',8);u.hp=Math.min(u.mhp,u.hp+Math.round(u.mhp*.15));await spawnFoes(['cultista','cultista'],freeNear(u.x,u.y,2),u.lvl-2)}};
 async function bossCheck(){if(!B)return;const u=B.units.find(o=>o.boss&&!o.dead);if(!u||u.ph2||u.hp>u.mhp/2)return;u.ph2=true;const P=PHASE2[u.kind];if(!P)return;
   await camTo(u.x,u.y);if(!B)return;B.shake=performance.now()+500;sfx('explode');u.flash=performance.now()+400;burst(u.x,u.y,'#ff7a2a',22);
   float(u,'«'+P.q+'»','#ffd8a0',6);await banner(P.t,'#ff7a2a');if(!B)return;await P.run(u);chron(`${u.name} montó en cólera: ${P.t.replace(/[¡!]/g,'').toLowerCase()}.`);updateHud()}
@@ -3700,6 +3705,11 @@ const LORD_TX={
           'Ya sé cómo termina esto. Lo he leído. Vosotros no.'],
     fall:['No... yo nunca quise la corona... yo quería que esto acabara... es el que escribe... el que siempre... escribe...',
           'Echadla al fuego, si os atrevéis. Pero el fuego... ya no me obedece... a mí...']},
+  cronista:{
+    meet:['Ni un solo caído. Ni una página. ¿Sabéis lo que es un libro sin muertos? Un libro que nadie lee. Si no me dais un final, lo escribiré yo... con vuestra sangre.',
+          'Os he seguido desde la primera taberna. Cada paso, cada golpe. Y no me habéis dejado ni una lápida que contar. Bajad las armas... o bajaré yo la pluma.'],
+    won:['Ah, la compañía perfecta. Siempre llega una. Siempre la tacho.'],lost:['Ya me rompisteis la pluma una vez. Tengo más.'],
+    fall:['No... la tinta... se seca... ¿quién... escribirá... ahora?','Escribidlo vosotros, entonces. Pero que sea... una buena historia.']},
 };
 // páginas perdidas: se desbloquean la primera vez que cae cada jefe y con cada final
 const PAGES={
@@ -3712,7 +3722,8 @@ const PAGES={
   fin2:['VII · El reflejo','En el fuego de la Forja no hay un demonio. Hay un anciano con los dedos manchados de tinta, escribiendo cada paso de cada compañía.'],
   fin3:['VIII · La última línea','El Cronista era el Rey Forjador, escondido en la tinta de su propio libro. Una compañía le quitó la pluma y escribió el final ella misma. Desde entonces, nadie escribe este libro por encargo.'],
 };
-const PAGE_ORDER=['jefe','reylagarto','reina','faraon','demonio','fin1','fin2','fin3'];
+PAGES.secreto=['IX · La pluma rota','Una compañía llegó a la Forja sin un solo caído. El Cronista no tenía páginas que escribir, así que bajó a escribirlas él mismo. Perdió. Su pluma, partida en dos, sigue clavada en la mesa de la Forja.'];
+const PAGE_ORDER=['jefe','reylagarto','reina','faraon','demonio','fin1','fin2','fin3','secreto'];
 
 // rumores de taberna: dependen de lo que ha pasado en partidas anteriores
 function rumor(){
@@ -3873,6 +3884,9 @@ function storyBossMeet(){if(isEndless()){const k=bossKeyOf();if(!k||!WILD_TX[k])
   if(prev&&FXR()<.6)pool=T.won;else if(SAGA.bw[k])pool=T.lost;else if(SAGA.bl[k]&&prev)pool=T.won;
   return story([{who:FOES[k].name,art:{sc:'boss',bio:B.biome,key:k,seed:B.stage},tx:stFill(pick(pool),{prev})}])}
 function storyBossFall(k,bio,stage){if(isEndless())return Promise.resolve();
+  if(k==='cronista'){const newPage=!SAGA.pages.secreto;SAGA.pages.secreto=1;sagaSave();
+    return story([{who:'El Cronista',art:{sc:'fall',bio,key:k,seed:stage},tx:pick(LORD_TX.cronista.fall)},
+      {who:CR,art:{sc:'scribe'},tx:`La pluma se partió en dos. Por primera vez en mil años, nadie escribía. La ${run.company} había llegado entera hasta el final.`+(newPage?` 📜 Nueva página perdida: «${PAGES.secreto[0]}».`:'')}])}
   if(!k||!LORD_TX[k]||stage>REGIONS.length*REGION_LEN)return Promise.resolve();
   const n=LORDS.indexOf(k)+1,newPage=!SAGA.pages[k];SAGA.bw[k]=(SAGA.bw[k]||0)+1;SAGA.pages[k]=1;sagaSave();
   const P=[{who:FOES[k].name,art:{sc:'fall',bio,key:k,seed:stage},tx:stFill(pick(LORD_TX[k].fall))}];
@@ -3964,7 +3978,15 @@ function victory(){
     ${run.squad.some(u=>u.tier<2&&u.lvl>=EVO_LVL[u.tier])?'<span class="gold">¡Hay héroes listos para evolucionar en la próxima taberna!</span>':''}${unlockMsg()}`;
   B=null;show('s-shop');renderShop('camp');$('#s-shop').scrollTop=0;
   if(bk)(async()=>{await storyBossFall(bk,bBio,bSt);
-    if(bSt===REGIONS.length*REGION_LEN&&!run.ended&&!isEndless()){run.ended=true;run.won=true;statAdd('won');if(['dificil','pesadilla'].includes(run.diff))statAdd('wonHard');checkAch();saveGame();const v=await storyEnding();if(v==='close')closeChronicle();else if(STORY_ON())toast('La compañía sigue: más allá esperan las Tierras salvajes')}})();
+    if(bSt===REGIONS.length*REGION_LEN&&!run.ended&&!isEndless()){
+      // jefe secreto: sólo para la compañía que llega a la Forja sin un solo caído
+      if(bk!=='cronista'&&!run.fallen.length&&!run.secretSeen){run.secretSeen=true;saveGame();
+        const c=await story([{who:CR,art:{sc:'scribe'},dark:true,tx:`Ni un solo caído. En mil años, ninguna compañía me había dejado sin páginas que escribir. La tinta tiembla en el tintero...`},
+          {who:'El Cronista',art:{sc:'scribe'},tx:'«Bajad a la Forja una vez más, compañía perfecta. Si no me dais un final, lo escribiré yo.» (Si caéis ante él, la campaña seguirá contando como ganada.)',btns:[['Enfrentarse al Cronista','fight'],['Dejarlo estar','skip']]}],true);
+        if(c==='fight'){run.secret=true;saveGame();startBattle('boss');return}}
+      run.secret=false;run.ended=true;run.won=true;statAdd('won');if(['dificil','pesadilla'].includes(run.diff))statAdd('wonHard');checkAch();saveGame();
+      if(bk==='cronista'&&!SAGA.free){SAGA.free=true;SAGA.pages.fin3=1;sagaSave()}
+      const v=await storyEnding();if(v==='close')closeChronicle();else if(STORY_ON())toast('La compañía sigue: más allá esperan las Tierras salvajes')}})();
 }
 // la compañía llegó al final y decide cerrar su crónica
 function closeChronicle(){
@@ -3981,12 +4003,14 @@ function defeat(){
   if(isEndless()&&!run.test&&!run.daily){const be=bestEndless();if(run.stage>(be[run.diff]||0)){rec=true;be[run.diff]=run.stage;try{localStorage.setItem('cda_best',JSON.stringify(be))}catch(e){}}checkAch()}
   if(!isEndless()&&B&&B.kind==='boss'&&B.stage<=REGIONS.length*REGION_LEN){const k=bossKeyOf();if(k){SAGA.bl[k]=(SAGA.bl[k]||0)+1;SAGA.bk[k]=run.company;byName=k}}
   if(!isEndless()){SAGA.last={co:run.company,st:run.stage,reg:biomeOf(run.stage),by:byName,won:!!run.won,fallen:run.fallen.map(u=>u.name)};sagaSave()}
-  $('#overTitle').textContent='Derrota';$('#overTitle').style.color='';
+  // caer ante el jefe secreto no borra la campaña: la corona ya estaba rota
+  const sec=run.secret&&!run.won&&!isEndless();if(sec){run.won=true;run.ended=true;statAdd('won');if(['dificil','pesadilla'].includes(run.diff))statAdd('wonHard');checkAch();SAGA.last.won=true;sagaSave()}
+  $('#overTitle').textContent=sec?'Victoria amarga':'Derrota';$('#overTitle').style.color=sec?'var(--gold)':'';
   chron(`Aquí cayó el último de la ${run.company}. Que su nombre no se olvide.`);saveHall();
   $('#overChron').innerHTML=chronHTML(run,false);
-  $('#overLog').innerHTML=`<p>Tu compañía cayó en la <b class="gold">etapa ${run.stage}</b> (${DF().n}${isEndless()?' · ♾ Sin fin':''}).${rec?' <b class="gold">¡Nuevo récord!</b>':''}</p>
+  $('#overLog').innerHTML=`<p>${sec?'Rompisteis la corona, pero el Cronista os tachó del libro. ':''}Tu compañía cayó en la <b class="gold">etapa ${run.stage}</b> (${DF().n}${isEndless()?' · ♾ Sin fin':''}).${rec?' <b class="gold">¡Nuevo récord!</b>':''}</p>
     <p>Batallas ganadas: <b>${run.battles}</b> · Enemigos derrotados: <b>${run.kills}</b> · Oro ganado: <b>${run.earned}</b></p>
-    <p class="note">Caídos en combate: ${run.fallen.map(f=>f.name+' el '+f.cls.toLowerCase()+' (Nv '+f.lvl+')').join(', ')||'ninguno'}</p><p style="font-family:var(--f-book);font-style:italic;font-size:16px">«${epitaph(byName)}» — El Cronista</p><p>${unlockMsg()}</p>`;
+    <p class="note">Caídos en combate: ${run.fallen.map(f=>f.name+' el '+f.cls.toLowerCase()+' (Nv '+f.lvl+')').join(', ')||'ninguno'}</p><p style="font-family:var(--f-book);font-style:italic;font-size:16px">«${sec?pick(LORD_TX.cronista.won):epitaph(byName)}» — El Cronista</p><p>${unlockMsg()}</p>`;
   B=null;show('s-over');clearSave();
 }
 
@@ -4037,6 +4061,7 @@ const FOE_INFO={
   diablillo:'Pequeño demonio esquivo con magia. Camina sobre la lava sin quemarse.',
   golem:'Muy lento, pero con muchísima vida y defensa. Inmune a la lava.',
   demonio:'Jefe del Volcán: el enemigo más fuerte. Inmune a la lava; no luches junto a ella.',
+  cronista:'Jefe secreto de la Forja: el Rey Forjador escondido en la tinta de su libro. Ataca con magia a 1–2 casillas y, al montar en cólera, escribe cultistas a su lado.',
 };
 const GNOTE={
   reliquias:'Las <b>reliquias</b> duran toda la partida. Salen de jefes, ruinas, tesoros, cofres y algunos sucesos. Las que tienen 🔒 se desbloquean con logros.',
@@ -4091,8 +4116,8 @@ function renderGuide(tab){
       const ic=document.createElement('div');ic.className='gico';ic.textContent=c?GTYPE[c].ic:'📿';
       L.appendChild(guideRow(ic,`<div class="tn">${c?(sl==='arma'?GTYPE[c].n:'Armadura de '+GTYPE[c].n.toLowerCase()):'Abalorios'}</div><div class="sub">${who}</div>`+
         ks.map(k=>`<p><b class="r${GEAR[k].t}">${GEAR[k].ic} ${GEAR[k].n}</b> · ${gearTxt(k)}${GEAR[k].b?` <span class="note">(${FOES[GEAR[k].b].name})</span>`:''}</p>`).join('')))}}
-  if(tab==='enemigos')for(const k in FOES){const f=FOES[k],desc=FOE_INFO[k],b=BIOMES[f.reg];
-    const when=b.name+(f.boss?' · jefe (etapa '+(b.from+REGION_LEN-1)+')':f.late?' · desde la etapa '+(b.from+REGION_LEN/2):' · desde la etapa '+b.from);
+  if(tab==='enemigos')for(const k in FOES){const f=FOES[k],desc=FOE_INFO[k],b=BIOMES[f.reg];if(f.secret&&!STATS['b_'+k]){const sc=portraitCanvas('cronista','e');sc.style.filter='brightness(0) opacity(.55)';L.appendChild(guideRow(sc,`<div class="tn">???</div><div class="sub">Jefe secreto</div><p>Dicen que solo se deja ver en la Forja ante una compañía que no ha perdido a nadie por el camino.</p>`));continue}
+    const when=b.name+(f.secret?' · jefe secreto de la Forja':f.boss?' · jefe (etapa '+(b.from+REGION_LEN-1)+')':f.late?' · desde la etapa '+(b.from+REGION_LEN/2):' · desde la etapa '+b.from);
     const tags=statTags(f);if(f.magic)tags.push(['no','Mágico']);if(f.heals)tags.push(['up','Cura a aliados']);if(f.boss)tags.push(['dn','Jefe']);
     if(f.freeze)tags.push(['no','Congela']);if(f.regen)tags.push(['no','Se regenera']);if(f.amph)tags.push(['no','Anfibio']);if(f.ignis)tags.push(['no','Inmune a la lava']);
     L.appendChild(guideRow(portraitCanvas(k,'e'),`<div class="tn">${f.name}</div><div class="sub">${when}</div>${tagHtml(tags)}<p>${desc}</p>`))}
