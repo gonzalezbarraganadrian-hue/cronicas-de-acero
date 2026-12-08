@@ -4533,7 +4533,11 @@ $('#xX').onclick=()=>$('#xferModal').hidden=true;
     setInterval(()=>reg.update().catch(()=>{}),30*60*1000);
   }).catch(()=>{})});
 })();
-$('#xDown').onclick=()=>{const blob=new Blob([JSON.stringify(backupData())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cronicas-de-acero-'+dayKey()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('#xNote').textContent='Archivo descargado. Guárdalo donde quieras.'};
+// dentro del visor de Claude las descargas pasan por su capacidad «downloads»; fuera, enlace normal
+let DLNS=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>DLNS=d).catch(()=>{})}catch(e){}
+$('#xDown').onclick=async()=>{const fn='cronicas-de-acero-'+dayKey()+'.json',json=JSON.stringify(backupData());
+  if(DLNS){try{await DLNS.save({filename:fn,data:json});$('#xNote').textContent='Archivo guardado.'}catch(e){$('#xNote').textContent=e&&e.code==='declined'?'Descarga cancelada.':'Aquí no se puede descargar: usa «Copiar código».'}return}
+  const blob=new Blob([json],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('#xNote').textContent='Archivo descargado. Guárdalo donde quieras.'};
 $('#xCopy').onclick=async()=>{const c=backupCode();try{await navigator.clipboard.writeText(c);$('#xNote').textContent=`Código copiado (${Math.round(c.length/1024)} KB). Pégalo en una nota o mándatelo.`}catch(e){$('#xTxt').hidden=false;$('#xTxt').value=c;$('#xTxt').select();$('#xNote').textContent='Copia el código de la caja.'}};
 $('#xFile').onclick=()=>$('#xIn').click();
 $('#xIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{restoreBackup(parseBackup(await f.text()))}catch(err){$('#xNote').textContent='Ese archivo no es una copia válida.'}};
