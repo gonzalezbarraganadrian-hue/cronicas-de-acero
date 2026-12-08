@@ -467,6 +467,8 @@ h3{color:#d2bd92}
 "use strict";
 // ================= utilidades =================
 const T=24;let COLS=10, ROWS=14, VIEW_H=ROWS*T;
+// azar solo para efectos (partículas, temblores, sonido y textos de ambiente): nunca lo siembra el reto diario
+const FXR=Math.random;
 const $=s=>document.querySelector(s);
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -631,6 +633,7 @@ const ACH={
   campana:{ic:'📜',n:'Fin de la crónica',d:'Completa la campaña.',ok:()=>STATS.won>=1,rew:{legado:1}},
   dificil:{ic:'🔥',n:'A sangre y fuego',d:'Completa la campaña en Difícil o Pesadilla.',ok:()=>STATS.wonHard>=1,rew:{gold:100}},
   sinfin:{ic:'♾',n:'Tierras salvajes',d:'Llega a la etapa 60 en el modo sin fin.',ok:()=>Object.values(bestEndless()).some(v=>v>=60)||(!!run&&isEndless()&&run.stage>=60),rew:{rel:'reloj'}},
+  boveda:{ic:'⚙',n:'Ladrón de tumbas',d:'Abre 3 cámaras del tesoro de las ruinas (tira de la palanca para subir la reja).',ok:()=>STATS.vaults>=3,rew:{gold:50}},
   diaria:{ic:'📅',n:'Rutina de mercenario',d:'Completa 3 desafíos diarios (llegando a la etapa 10).',ok:()=>STATS.dailies>=3,rew:{gold:50}}};
 const rewTxt=r=>r.rel?`Desbloquea la reliquia ${RELICS[r.rel].ic} ${RELICS[r.rel].n}`:r.gold?`+${r.gold} oro al empezar cada partida`:'Empiezas cada partida con una reliquia al azar';
 function checkAch(){if(run&&run.test)return;let n=0;for(const k in ACH){if(ACHD[k])continue;let ok=false;try{ok=ACH[k].ok()}catch(e){}if(!ok)continue;ACHD[k]=Date.now();n++;
@@ -1550,6 +1553,9 @@ function pxMap(m,v,seed,biome='pradera',dyn=null,th=null){
     if(t==='t'){shadow((XU+13)*TPX,(YU+13)*TPX,12*TPX,11*TPX);objs.push([YU,XU+12,YU+16.5,'fort',null,false,true])}
     if(t==='c'&&TH){const kd=th==='mazmorra'&&biome!=='tundra'&&vv===0?'ruina':th;shadow((XU+13)*TPX,(YU+19.5)*TPX,9*TPX,3.4*TPX);objs.push([YU+20,XU+12,YU+20,'c'+kd+biome+TH.wt,()=>pxObstacle(kd,TH)])}
     if(t==='j'){shadow((XU+12.5)*TPX,(YU+19)*TPX,7*TPX,2.4*TPX);objs.push([YU+19,XU+12,YU+19,'chest',()=>pxChest()])}
+    if(t==='y'){shadow((XU+12.5)*TPX,(YU+19)*TPX,8*TPX,2.6*TPX);objs.push([YU+19,XU+12,YU+19,'chestG',()=>pxChest(true)]);lights.push({x:XU+12,y:YU+12,k:'brz'})}
+    if(t==='v'||t==='u'){shadow((XU+12.5)*TPX,(YU+19)*TPX,5*TPX,2*TPX);objs.push([YU+19,XU+12,YU+19,'lever'+t,()=>pxLever(t==='u')])}
+    if(t==='q')objs.push([YU+23,XU+12,YU+23,'bars',()=>pxBars()])
     if(t==='b'){shadow((XU+12.5)*TPX,(YU+19.5)*TPX,6*TPX,2.4*TPX);objs.push([YU+20,XU+12,YU+20,'brz'+(th==='palacio'?'i':''),()=>pxBrazier(th==='palacio')]);lights.push({x:XU+12,y:YU+8,k:'brz',ice:th==='palacio'})}}
   if(TH&&th!=='mazmorra'&&th!=='asedio'&&at(4,1)==='e')objs.push([25,24*4+12,24+11,'throne'+th,()=>pxThrone(th,TH)]);
   const c=mk(W,H),g=c.getContext('2d');g.putImageData(new ImageData(buf,W,H),0,0);g.imageSmoothingEnabled=false;
@@ -1596,7 +1602,13 @@ function pxObstacle(k,TH){const X=PXR,{rr,ell,fill,pth,stroke,dot,mark}=X;
   else if(k==='piramide'){rr(-10,-9,20,9,2,'#c8a050',{m:'y'});rr(-10,-11,20,3,1.4,'#e0c070',{m:'y'});ell(0,-10,3,1.2,'#2a4a8a');rr(-8,-6,16,1,.4,'#2a4a8a');dot(-1,-10.2,'#ffe36a',1);dot(1,-10.2,'#ffe36a',1)}
   else if(k==='forja'){rr(-5,-6,10,6,1,'#5a3a22',{m:'x'});rr(-8,-10,16,3.4,1,'#5a5a66',{m:'y'});fill(pth().m(8,-10).l(12,-9).l(8,-7.6),'#5a5a66');rr(-3,-7,6,1.5,.4,'#3a3a44');dot(2,-10.5,'#ff8a2a',1)}
   else if(k==='asedio'){for(let i=-2;i<=2;i++)stroke([[i*3.2,0],[i*3.2+(i%2?1:-1),-11]],1.3,'#7a5228');stroke([[-8,-5],[8,-4]],1.1,'#5a3a1e');stroke([[-8,-8],[8,-8.5]],1.1,'#5a3a1e')}}
-function pxChest(){const X=PXR,{rr,dot}=X;rr(-7,-9,14,9,1.4,'#8a5a2a',{m:'y'});rr(-7.4,-11,14.8,4,2,'#a06a32',{m:'y'});for(const x of[-5,4])rr(x,-11,1.2,11,.3,'#c8a038',{m:'x'});rr(-1.2,-7.6,2.4,2.6,.5,'#e3b341');dot(0,-6.4,'#3a2a1a',1)}
+// reja de hierro con puntas y travesaños remachados
+function pxBars(){const X=PXR,{fill,stroke,dot}=X,IR='#5a5a66';for(let i=-2;i<=2;i++){const x=i*4.4;fill(PXP([[x-.8,0],[x+.8,0],[x+.8,-21],[x,-23.4],[x-.8,-21]]),IR,{m:'x'})}
+  for(const y of[-6,-15])fill(PXP([[-11,y],[11,y],[11,y+1.6],[-11,y+1.6]]),'#4a4a54',{m:'y'});for(let i=-2;i<=2;i++)for(const y of[-5.4,-14.4])dot(i*4.4-.3,y,'#c8c8d0',1)}
+// palanca de piedra y hierro (arriba o accionada)
+function pxLever(down){const X=PXR,{fill,dot,glow}=X;fill(PXP([[-4,0],[4,0],[3.4,-3.4],[-3.4,-3.4]]),'#7a7a84',{m:'y'});fill(PXP([[-2,-3.4],[2,-3.4],[1.4,-4.6],[-1.4,-4.6]]),'#4a4a54',{m:'y'});
+  const a=down?.9:-.9,tx=Math.sin(a)*9,ty=-4-Math.cos(a)*9;X.stroke([[0,-4],[tx,ty]],1,'#6a4a2a');fill(PXP([[tx-1.4,ty-1.4],[tx+1.4,ty-1.4],[tx+1.4,ty+1.4],[tx-1.4,ty+1.4]]),down?'#5ac05a':'#c0392b',{m:'s'});if(down)glow(tx,ty,2.4,'#7aff7a')}
+function pxChest(gold){const X=PXR,{rr,dot}=X;if(gold){rr(-8,-10,16,10,1.4,'#c8961e',{m:'y'});rr(-8.4,-12.4,16.8,4.4,2,'#e3b341',{m:'y'});for(const x of[-6,-1,4.6])rr(x,-12.4,1.4,12.4,.3,'#7a4a1a',{m:'x'});rr(-1.4,-8.4,2.8,3,.5,'#fff0a0');dot(-.2,-7.2,'#3a2a1a',1);for(const x of[-6,6])dot(x,-11.6,'#ffffff',1);return}rr(-7,-9,14,9,1.4,'#8a5a2a',{m:'y'});rr(-7.4,-11,14.8,4,2,'#a06a32',{m:'y'});for(const x of[-5,4])rr(x,-11,1.2,11,.3,'#c8a038',{m:'x'});rr(-1.2,-7.6,2.4,2.6,.5,'#e3b341');dot(0,-6.4,'#3a2a1a',1)}
 function pxBrazier(ice){const X=PXR,{rr,ell,stroke}=X;for(const a of[-1,1])stroke([[a*1.5,-6],[a*4.5,0]],.9,'#3a3236');ell(0,-7.5,5.6,2.2,ice?'#7a9cc8':'#4a4246',{m:'y'});ell(0,-8.4,4.4,1.2,ice?'#bfe6f6':'#ff7a2a');ell(0,-8.6,2.4,.6,ice?'#ffffff':'#ffd23a')}
 function pxThrone(th,TH){const X=PXR,{rr,ell,fill,pth,dot}=X,c0={fortin:'#7a4a26',templo:'#5a6a50',palacio:'#a8d4f0',piramide:'#d8a838',forja:'#3a2e2c'}[th]||'#7a4a26';
   rr(-7,-22,14,20,3,c0,{m:'x'});fill(pth().m(-7,-22).l(-4.5,-26).l(0,-23.4).l(4.5,-26).l(7,-22),c0,{m:'x'});rr(-5,-19.5,10,12,2,TH.cp,{m:'x'});rr(-9,-7,18,5,1.4,c0,{m:'y'});
@@ -1715,10 +1727,14 @@ const TERR={
   p:{name:'Puerta',cost:1,def:1,avo:10,inn:1,desc:'Umbral de una sala o portón de un fuerte. El marco cubre un poco a quien lo defiende.'},
   c:{name:'Columna',cost:99,def:0,avo:0,cover:10,inn:1,desc:'Obstáculo infranqueable (columnas, mesas, sarcófagos, yunques…). Tapa la línea de visión, y quien está pegado a uno se cubre: +10 EVA.'},
   j:{name:'Cofre',cost:1,def:0,avo:0,inn:1,desc:'Un cofre olvidado en las ruinas. Termina el movimiento encima para abrirlo: oro, pociones, equipo… o una reliquia.'},
+  q:{name:'Reja',cost:99,def:0,avo:0,inn:1,desc:'Rastrillo de hierro que cierra una cámara del tesoro. Nadie pasa y tapa la línea de visión hasta que alguien tira de la palanca de las ruinas.'},
+  v:{name:'Palanca',cost:1,def:0,avo:0,inn:1,desc:'Termina el movimiento de un héroe encima para accionarla: sube la reja de la cámara del tesoro y desactiva todas las trampas de las ruinas.'},
+  u:{name:'Palanca accionada',cost:1,def:0,avo:0,inn:1,desc:'Una palanca que ya se ha accionado.'},
+  y:{name:'Cofre del tesoro',cost:1,def:0,avo:0,inn:1,desc:'Cofre dorado de la cámara del tesoro, tras la reja: siempre trae equipo mejor que un cofre normal, mucho oro y a veces una reliquia.'},
   b:{name:'Brasero',cost:99,def:0,avo:0,inn:1,desc:'Fuego que ilumina la sala. Infranqueable.'},
   x:{name:'Muro',cost:99,def:0,avo:0,inn:1,desc:'Pared maciza: nadie la cruza y tapa la línea de visión. Las flechas y la magia no pueden atravesarla, salvo desde un estrado o adarve, o hacia él.'},
 };
-const TERR_ORDER=['g','r','f','m','t','h','w','s','n','i','a','l','o','k','e','p','j','c','b','x'];
+const TERR_ORDER=['g','r','f','m','t','h','w','s','n','i','a','l','o','k','e','p','j','v','q','y','c','b','x'];
 // ambientaciones de interior
 const LAIR_TH={jefe:'fortin',reylagarto:'templo',reina:'palacio',faraon:'piramide',demonio:'forja'};
 const THEMES={
@@ -1948,7 +1964,7 @@ function terrainThumb(t){
   const v=[[0,0,0],[0,t==='m'?2:t==='f'?0:2,0],[0,0,0]];
   if(t==='w'){for(const row of m)row.fill('h');m[1][1]='w'}
   let th=null;if(TERR[t].inn){th=t==='k'||t==='e'?'fortin':'mazmorra';for(const row of m)row.fill('o');m[1][1]=t;
-    if(t==='x')m[0]=['x','x','x'],m[1]=['x','x','x'];if(t==='k')for(const row of m)row[1]='k';if(t==='p')m[1]=['x','p','x'];if(t==='c'||t==='b'||t==='j')m[0]=['x','x','x']}
+    if(t==='x')m[0]=['x','x','x'],m[1]=['x','x','x'];if(t==='k')for(const row of m)row[1]='k';if(t==='p'||t==='q')m[1]=['x',t,'x'];if(t==='c'||t==='b'||t==='j')m[0]=['x','x','x']}
   const full=pxMap(m,v,4242,{a:'desierto',l:'volcan',s:'cienaga',n:'tundra',i:'tundra'}[t]||'pradera',null,th);const S=2*(T+8);const c=mk(S,S);c.getContext('2d').drawImage(full,(T-4)*2,(T-4)*2,S,S,0,0,S,S);
   return thumbCache[t]=c;
 }
@@ -2616,7 +2632,16 @@ function genLair1(th){
   // la entrada queda despejada
   for(const y of[ROWS-2,ROWS-1])for(let x=1;x<COLS-1;x++)if(m[y][x]!=='k')m[y][x]='o';
   return m}
-function genDungeon(biome){for(let i=0;i<60;i++){const m=genDungeon1(biome);if(connected(m))return m}return genLair1('fortin')}
+function genDungeon(biome){for(let i=0;i<60;i++){const m=genDungeon1(biome);if(connected(m)){addVault(m);return m}}return genLair1('fortin')}
+// cámara del tesoro: hueco excavado en un muro, cerrado con una reja, y una palanca lejos en otra parte de las ruinas
+function addVault(m){const rnd=Math.random,c=[];
+  for(let y=5;y<ROWS-4;y++)for(let x=1;x<COLS-1;x++){if(m[y][x]!=='o')continue;
+    for(const[dx,dy]of[[0,-1],[-1,0],[1,0]]){const gx=x+dx,gy=y+dy,cx=x+2*dx,cy=y+2*dy;if(cx<1||cx>COLS-2||cy<1||m[gy][gx]!=='x'||m[cy][cx]!=='x')continue;
+      const shut=DIRS.every(([ax,ay])=>{const nx=cx+ax,ny=cy+ay;return(nx===gx&&ny===gy)||!inb(nx,ny)||m[ny][nx]==='x'}),side=(dx?[[gx,gy-1],[gx,gy+1]]:[[gx-1,gy],[gx+1,gy]]).every(([a,b])=>m[b][a]==='x');
+      if(shut&&side)c.push([gx,gy,cx,cy])}}
+  if(!c.length)return;const[gx,gy,cx,cy]=c[Math.floor(rnd()*c.length)];
+  const fl=[];for(let y=5;y<ROWS-4;y++)for(let x=0;x<COLS;x++)if(m[y][x]==='o'&&Math.abs(x-gx)+Math.abs(y-gy)>=5)fl.push([x,y]);if(!fl.length)return;
+  const[lx,ly]=fl[Math.floor(rnd()*fl.length)];m[gy][gx]='q';m[cy][cx]='y';m[ly][lx]='v'}
 function genDungeon1(biome){
   const rnd=Math.random,m=[...Array(ROWS)].map(()=>Array(COLS).fill('x')),room=[...Array(ROWS)].map(()=>Array(COLS).fill(0)),rooms=[];
   const carve=(x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){m[y][x]='o';room[y][x]=1}rooms.push([x0,y0,x1,y1])};
@@ -2729,7 +2754,7 @@ function forecast(a,d,o={},dx=d.x,dy=d.y){
 }
 // línea de visión: en interiores y asedios, muros y columnas tapan los ataques a distancia.
 // Desde un estrado o adarve (o hacia él) se dispara por encima.
-const LOS_BLOCK='xc';
+const LOS_BLOCK='xcq';
 function los(x0,y0,x1,y1){if(!B||!B.th)return true;if(Math.abs(x1-x0)+Math.abs(y1-y0)<=1)return true;
   if(B.m[y0][x0]==='e'||B.m[y1][x1]==='e')return true;
   const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))*6;
@@ -2744,7 +2769,7 @@ const tweens=[];
 function tween(obj,props,ms){return new Promise(res=>{const from={};for(const k in props)from[k]=obj[k];tweens.push({obj,from,props,ms,t0:performance.now(),res})})}
 function stepTweens(now){for(let i=tweens.length-1;i>=0;i--){const tw=tweens[i];const p=clamp((now-tw.t0)/tw.ms,0,1);const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;for(const k in tw.props)tw.obj[k]=tw.from[k]+(tw.props[k]-tw.from[k])*e;if(p>=1){tweens.splice(i,1);tw.res()}}}
 function float(u,text,color,size=8){B&&B.floats.push({x:u.x*T+12,y:u.y*T+4,text,color,size,t0:performance.now(),dur:1000})}
-function burst(x,y,color,n=10){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=.4+Math.random()*1.2;B.fx.push({x:x*T+12,y:y*T+12,vx:Math.cos(a)*s,vy:Math.sin(a)*s-.6,c:color,life:400+Math.random()*300,t0:performance.now()})}}
+function burst(x,y,color,n=10){for(let i=0;i<n;i++){const a=FXR()*Math.PI*2,s=.4+FXR()*1.2;B.fx.push({x:x*T+12,y:y*T+12,vx:Math.cos(a)*s,vy:Math.sin(a)*s-.6,c:color,life:400+FXR()*300,t0:performance.now()})}}
 function banner(text,color){sndBanner(text);B.banner={text,color,t0:performance.now(),dur:1100};return wait(1100)}
 
 async function moveAlong(u,res,k){
@@ -2753,14 +2778,21 @@ async function moveAlong(u,res,k){
   for(let i=1;i<path.length;i++){const x=path[i]%COLS,y=path[i]/COLS|0,dx=x-path[i-1]%COLS;if(dx)u.face=dx;camFollow(x,y);if(B)sfx('step',{ter:B.m[y][x]});await tween(u,{px:x*T,py:y*T,step:i},105)}
   u.walk=false;u.step=0;
   u.x=k%COLS;u.y=k/COLS|0;u.px=u.x*T;u.py=u.y*T;
-  if(u.team==='p'&&!u.summon&&B){if(B.m[u.y][u.x]==='j')await openChest(u);if(B.traps&&B.traps.includes(k)&&!B.sprung.includes(k))await springTrap(u,k)}
+  if(u.team==='p'&&!u.summon&&B){if(B.m[u.y][u.x]==='j')await openChest(u);else if(B.m[u.y][u.x]==='y')await openChest(u,true);else if(B.m[u.y][u.x]==='v')await pullLever(u);if(B.traps&&B.traps.includes(k)&&!B.sprung.includes(k))await springTrap(u,k)}
 }
-async function openChest(u){statAdd('chests');checkAch();B.m[u.y][u.x]='o';B.map=null;sfx('event');burst(u.x,u.y,'#ffd23a',16);const r=Math.random();let txt;
+async function pullLever(u){B.m[u.y][u.x]='u';let n=0;for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(B.m[y][x]==='q'){B.m[y][x]='p';n++;burst(x,y,'#c8c8d0',14)}
+  const tr=B.traps?B.traps.filter(k=>!B.sprung.includes(k)).length:0;if(B.traps)B.sprung=[...B.traps];B.map=null;B.shake=performance.now()+300;sfx('event');statAdd('levers');checkAch();
+  float(u,'⚙️ '+(n?'¡La reja se abre!':'¡Clac!')+(tr?' · trampas desactivadas':''),'#9fe0ff',8);await wait(700)}
+async function openChest(u,gold){if(gold)return openVault(u);statAdd('chests');checkAch();B.m[u.y][u.x]='o';B.map=null;sfx('event');burst(u.x,u.y,'#ffd23a',16);const r=Math.random();let txt;
   if(r<.12&&typeof gainRelic==='function'&&gainRelic(null,true)){txt='¡Reliquia!'}
   else if(r<.3){const g=rollGear(Math.min(3,gearTier(B.stage)+(Math.random()<.2?1:0)));arsenal().push(g);txt=GEAR[g].ic+' '+GEAR[g].n;toast('Cofre: '+GEAR[g].n+' (al arsenal)')}
   else if(r<.55){const pk=Math.random()<.7?'pocion':'granpocion',n=addPot(pk,1);txt=n?'+1 '+(pk==='pocion'?'poción':'gran poción'):'+'+(40+B.stage*4)+' oro';if(!n)B.loot+=40+B.stage*4}
   else{const g=50+B.stage*5+R(0,30);B.loot+=g;txt='+'+g+' oro'}
   float(u,'🎁 '+txt,'#ffd23a',7);await wait(600)}
+// cofre del tesoro: equipo de un nivel más, mucho oro y una reliquia a veces
+async function openVault(u){statAdd('chests');statAdd('vaults');checkAch();B.m[u.y][u.x]='o';B.map=null;sfx('coins');burst(u.x,u.y,'#ffd23a',28);
+  const g=rollGear(Math.min(3,gearTier(B.stage)+1));arsenal().push(g);const gold=90+B.stage*7;B.loot+=gold;let txt=GEAR[g].ic+' '+GEAR[g].n+' · +'+gold+' oro';
+  if(Math.random()<.35&&typeof gainRelic==='function'&&gainRelic(null,true))txt+=' · ¡Reliquia!';toast('Tesoro: '+GEAR[g].n+' (al arsenal)');float(u,'👑 '+txt,'#ffd23a',8);await wait(800)}
 async function springTrap(u,k){B.sprung.push(k);if(typeof hasRelic==='function'&&hasRelic('brujula')){float(u,'Trampa esquivada','#9fe0ff',7);await wait(400);return}
   const d=Math.max(1,Math.ceil(u.mhp*.18));u.hp=Math.max(0,u.hp-d);u.rooted=1;u.flash=performance.now()+200;B.shake=performance.now()+250;sfx('shove',{d:.3});burst(u.x,u.y,'#c8c8d0',12);
   float(u,'¡TRAMPA! '+d,'#ff9a4a',8);await wait(650);if(u.hp<=0)await kill(u,null)}
@@ -3191,7 +3223,7 @@ function render(now){
     const cam=B.cam,Z=ZOOM,KZ=K*Z,VWz=W/Z,VHz=VH/Z;if(!B.drag){const e=Math.min(1,dt/130);cam.y+=(cam.ty-cam.y)*e;cam.x+=(cam.tx-cam.x)*e}cam.y=clamp(cam.y,0,camMax());cam.x=clamp(cam.x,0,camMaxX());
     g.setTransform(K,0,0,K,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     g.fillStyle='#0b0e1a';g.fillRect(0,0,W,VH);
-    let shx=0,shy=0;if(B.shake>now){shx=(Math.random()-.5)*2.4;shy=(Math.random()-.5)*2.4}
+    let shx=0,shy=0;if(B.shake>now){shx=(FXR()-.5)*2.4;shy=(FXR()-.5)*2.4}
     g.setTransform(KZ,0,0,KZ,Math.round((shx-cam.x)*KZ),Math.round((shy-cam.y)*KZ));
     if(!B.map){B.props=[];B.map=pxMap(B.m,B.v,B.seed,B.biome,B.props,B.th)}
     g.imageSmoothingEnabled=false;g.drawImage(B.map,0,0,W,ROWS*T);g.imageSmoothingEnabled=true;
@@ -3304,7 +3336,7 @@ function render(now){
 // ---------- partículas de ambiente (coordenadas normalizadas 0..1) ----------
 const AMB_N={pradera:20,cienaga:26,tundra:90,desierto:30,volcan:56,interior:24,niebla:14,noche:22};
 const ambKey=()=>B&&B.wx?B.wx:B&&B.th&&!THEMES[B.th].out?(B.th==='forja'?'volcan':'interior'):B?B.biome:'pradera';
-function ambNew(b,init){const r=Math.random,y0=init?r():-.03;
+function ambNew(b,init){const r=FXR,y0=init?r():-.03;
   switch(b){
     case'tundra':return{k:'snow',x:r(),y:y0,vx:.000014,vy:.00005+r()*.00007,s:.5+r()*.8,ph:r()*6};
     case'volcan':return r()<.65?{k:'ember',x:r(),y:init?r():1.03,vx:.000006,vy:-(.00004+r()*.00008),s:.4+r()*.6,ph:r()*6}:{k:'ash',x:r(),y:y0,vx:.00001,vy:.00002+r()*.00003,s:.4+r()*.5,ph:r()*6};
@@ -3469,7 +3501,7 @@ async function sceneOpen(a,d){
 }
 async function sceneClose(){if(!SC.on)return;await sWait(340);await tween(SC,{fade:0},sw(230));SC.on=false;SCN.hidden=true;SC.bg=null;SC.L=SC.R=null}
 function sFloat(x,y,text,col,size){SC.floats.push({x,y,text,col,size,t0:performance.now(),dur:sw(1000)})}
-function sSparks(x,y,col,n,up){for(let i=0;i<n;i++){const a=up?-PI/2+(Math.random()-.5)*1.6:Math.random()*2*PI,v=(.15+Math.random()*.45)*SC.S;SC.fx.push({k:'p',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(up?.1*SC.S:.12*SC.S),c:col,r:SC.S*(.25+Math.random()*.45),t0:performance.now(),life:sw(380+Math.random()*380)})}}
+function sSparks(x,y,col,n,up){for(let i=0;i<n;i++){const a=up?-PI/2+(FXR()-.5)*1.6:FXR()*2*PI,v=(.15+FXR()*.45)*SC.S;SC.fx.push({k:'p',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(up?.1*SC.S:.12*SC.S),c:col,r:SC.S*(.25+FXR()*.45),t0:performance.now(),life:sw(380+FXR()*380)})}}
 const orbCol=A=>A.L&&A.L.orb||'#c58bff';
 async function sceneStrike(a,d,r){
   const A=SC.R.u===a?SC.R:SC.L,Dd=A===SC.R?SC.L:SC.R,dir=A.face,S=SC.S,GY=SC.GY,now=()=>performance.now();
@@ -3564,7 +3596,7 @@ function drawScene(now){
   const {W,H,GY,S,dpr:D}=SC,g=scg,dt=Math.min(60,now-(drawScene.last||now));drawScene.last=now;
   SCN.style.opacity=SC.fade;
   g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
-  let sx=0,sy=0;if(SC.shake>now){const k=(SC.shake-now)/300;sx=(Math.random()-.5)*14*k*SC.shakeAmp;sy=(Math.random()-.5)*10*k*SC.shakeAmp}
+  let sx=0,sy=0;if(SC.shake>now){const k=(SC.shake-now)/300;sx=(FXR()-.5)*14*k*SC.shakeAmp;sy=(FXR()-.5)*10*k*SC.shakeAmp}
   g.save();g.translate(sx,sy);
   if(SC.bg)g.drawImage(SC.bg,-8,-8,W+16,H+16);
   // nubes (o humo en el volcán)
@@ -3684,7 +3716,7 @@ const PAGE_ORDER=['jefe','reylagarto','reina','faraon','demonio','fin1','fin2','
 
 // rumores de taberna: dependen de lo que ha pasado en partidas anteriores
 function rumor(){
-  const hall=readHall(),best=hall[0],L=SAGA.last,fal=L&&L.fallen&&L.fallen.length?L.fallen[(Math.random()*L.fallen.length)|0]:null;
+  const hall=readHall(),best=hall[0],L=SAGA.last,fal=L&&L.fallen&&L.fallen.length?L.fallen[(FXR()*L.fallen.length)|0]:null;
   const R=[
     SAGA.bl.reylagarto?`En la taberna dicen que el Rey Lagarto ya guarda ${SAGA.bl.reylagarto>1?SAGA.bl.reylagarto+' cráneos':'un cráneo'} de compañía en sus estantes.`:null,
     SAGA.bl.jefe?'El Señor de la Guerra ha colgado un estandarte nuevo en su tienda. Nadie se atreve a preguntar de quién era.':null,
@@ -3698,7 +3730,7 @@ function rumor(){
     'Los mercaderes juran que las esquirlas brillan de noche cuando alguien escribe cerca.',
     'Un niño ha encontrado una moneda de barquero en el río. Su madre la tiró otra vez al agua, por si acaso.',
   ].map((t,i)=>[t,i]).filter(x=>x[0]);
-  const pool=R.filter(x=>x[1]!==SAGA.rum),r=(pool.length?pool:R)[(Math.random()*(pool.length||R.length))|0];SAGA.rum=r[1];return r[0]}
+  const pool=R.filter(x=>x[1]!==SAGA.rum),r=(pool.length?pool:R)[(FXR()*(pool.length||R.length))|0];SAGA.rum=r[1];return r[0]}
 
 // ---------- ilustraciones en pixel art (lienzo de 192×108) ----------
 const STW=192,STH=108,STB=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
@@ -3838,7 +3870,7 @@ function storyBossMeet(){if(isEndless()){const k=bossKeyOf();if(!k||!WILD_TX[k])
     return story([{who:FOES[k].name,art:{sc:'boss',bio:B.biome,key:k,seed:B.stage},tx:pick(WILD_TX[k]).replace('{w}',w)}],true)}
   const k=bossKeyOf();if(!k||!LORD_TX[k]||B.stage>REGIONS.length*REGION_LEN)return Promise.resolve();
   const T=LORD_TX[k],prev=SAGA.bk[k];let pool=T.meet;
-  if(prev&&Math.random()<.6)pool=T.won;else if(SAGA.bw[k])pool=T.lost;else if(SAGA.bl[k]&&prev)pool=T.won;
+  if(prev&&FXR()<.6)pool=T.won;else if(SAGA.bw[k])pool=T.lost;else if(SAGA.bl[k]&&prev)pool=T.won;
   return story([{who:FOES[k].name,art:{sc:'boss',bio:B.biome,key:k,seed:B.stage},tx:stFill(pick(pool),{prev})}])}
 function storyBossFall(k,bio,stage){if(isEndless())return Promise.resolve();
   if(!k||!LORD_TX[k]||stage>REGIONS.length*REGION_LEN)return Promise.resolve();
@@ -4184,24 +4216,24 @@ function auInit(){
   MB=AC.createGain();SB=AC.createGain();MB.gain.value=0;SB.gain.value=0;MB.connect(MASTER);SB.connect(MASTER);auApply();
   setInterval(musTick,80);if(MUS.want!==undefined){const w=MUS.want;MUS.want=undefined;MUS.key=null;musGo(w)}
 }
-function auImpulse(sec,dec){const n=AC.sampleRate*sec|0,b=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,dec)*(i<AC.sampleRate*.01?i/(AC.sampleRate*.01):1)}return b}
+function auImpulse(sec,dec){const n=AC.sampleRate*sec|0,b=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(FXR()*2-1)*Math.pow(1-i/n,dec)*(i<AC.sampleRate*.01?i/(AC.sampleRate*.01):1)}return b}
 function auApply(){if(!AC)return;const t=AC.currentTime;MB.gain.setTargetAtTime(AU.mOn?AU.mv*.85:0,t,.15);SB.gain.setTargetAtTime(AU.sOn?AU.sv:0,t,.05)}
 ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{auInit();if(AC&&AC.state==='suspended')AC.resume()},{capture:true,passive:true}));
 
 // ---------- piezas básicas ----------
 const mf=m=>440*Math.pow(2,(m-69)/12);
-let _nb=null;const NB=()=>_nb||(_nb=(()=>{const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b})());
+let _nb=null;const NB=()=>_nb||(_nb=(()=>{const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=FXR()*2-1;return b})());
 function dst(bus,wet){const g=AC.createGain();g.connect(bus);if(wet){const s=AC.createGain();s.gain.value=wet;g.connect(s);s.connect(RV);g._s=s}return g}
 // desconecta la cadena de una nota cuando acaba (algunos navegadores móviles acumulan nodos y el audio acaba trabándose)
 function fin(src,...ns){src.onended=()=>{for(const n of ns)if(n){try{n.disconnect()}catch(e){}if(n._s)try{n._s.disconnect()}catch(e){}}}}
 function tone(bus,t,f,dur,vol,type='sine',f2,wet=.15,atk=.004){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
   const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+dur);const d=dst(bus,wet);o.connect(g);g.connect(d);fin(o,o,g,d);o.start(t);o.stop(t+dur+.05)}
 function noise(bus,t,dur,vol,freq,type='bandpass',q=1,wet=.15,f2,atk=.003){const s=AC.createBufferSource();s.buffer=NB();s.loop=true;const f=AC.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(freq,t);if(f2)f.frequency.exponentialRampToValueAtTime(f2,t+dur);f.Q.value=q;
-  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+dur);const d=dst(bus,wet);s.connect(f);f.connect(g);g.connect(d);fin(s,s,f,g,d);s.start(t,Math.random()*.5);s.stop(t+dur+.05)}
+  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+dur);const d=dst(bus,wet);s.connect(f);f.connect(g);g.connect(d);fin(s,s,f,g,d);s.start(t,FXR()*.5);s.stop(t+dur+.05)}
 // laúd: cuerda punteada (Karplus-Strong), con caché por nota
 const KS={};
 function ksBuf(m,dec){const k=m+'|'+dec;if(KS[k])return KS[k];const sr=AC.sampleRate,f=mf(m),len=sr*2.4|0,b=AC.createBuffer(1,len,sr),d=b.getChannelData(0);
-  const Ni=Math.max(3,Math.round(sr/f+.5)),r=new Float32Array(Ni);for(let i=0;i<Ni;i++)r[i]=(Math.random()*2-1)*(.6+.4*Math.sin(i/Ni*Math.PI));
+  const Ni=Math.max(3,Math.round(sr/f+.5)),r=new Float32Array(Ni);for(let i=0;i<Ni;i++)r[i]=(FXR()*2-1)*(.6+.4*Math.sin(i/Ni*Math.PI));
   let idx=0;for(let i=0;i<len;i++){const a=r[idx],b2=r[(idx+1)%Ni];d[i]=a;r[idx]=dec*.5*(a+b2);idx=(idx+1)%Ni}
   b._pr=f/(sr/(Ni-.5));return KS[k]=b}
 function pluck(bus,t,m,dur=1.4,vol=.4,wet=.3,dec=.996){const s=AC.createBufferSource();s.buffer=ksBuf(m,dec);s.playbackRate.value=s.buffer._pr||1;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(8000,mf(m)*6+800);
@@ -4238,7 +4270,7 @@ function motif(bus,t,{root=62,beat=.26,maj=false,inst='pluck',vol=.35,n=6,low=fa
 // ---------- efectos ----------
 const STEP={g:'grass',f:'grass',r:'stone',m:'stone',t:'stone',h:'water',w:'water',s:'mud',n:'snow',i:'ice',a:'sand',l:'stone'};
 function sfx(name,o={}){
-  if(!AC||!AU.sOn||AC.state!=='running')return 0;const S=SB,t=AC.currentTime+(o.d||0),R=()=>Math.random();
+  if(!AC||!AU.sOn||AC.state!=='running')return 0;const S=SB,t=AC.currentTime+(o.d||0),R=()=>FXR();
   switch(name){
     case'click':tone(S,t,820,.05,.09,'triangle',560,.05);break;
     case'select':pluck(S,t,79,.25,.18,.15);break;
