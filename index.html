@@ -2165,6 +2165,7 @@ const epiTag=u=>u.epi?` <span class="epi">«${u.epi}»</span>`:'';
 const EPITHETS=[
   {n:'Ruina de Reyes',r:9,ok:s=>s.bk>=3,why:'por derribar a tres jefes'},
   {n:'Mano de Hierro',r:8,ok:s=>s.k>=50,why:'por sus cincuenta enemigos abatidos'},
+  {n:'Brazo Hermano',r:5,ok:s=>(s.jt||0)>=8,why:'por sumarse a ocho ataques de sus compañeros'},
   {n:'Matagigantes',r:7,ok:s=>s.bk>=1,why:'por asestar el golpe final a un jefe'},
   {n:'Luz del Camino',r:7,ok:s=>s.hl>=400,why:'por las muchas heridas que cerró'},
   {n:'Siete Vidas',r:6,ok:s=>s.cl>=2,why:'por salir con vida de lo imposible, una y otra vez'},
@@ -2176,7 +2177,7 @@ const EPITHETS=[
   {n:'Rompefilas',r:3,ok:s=>s.k>=10,why:'por sus primeros diez enemigos abatidos'},
 ];
 const stOf=u=>u.st||(u.st={k:0,bk:0,cr:0,ev:0,hl:0,bt:0,cl:0});
-function stat(u,k,n=1){if(!u||u.team!=='p'||u.summon)return;stOf(u)[k]+=n}
+function stat(u,k,n=1){if(!u||u.team!=='p'||u.summon)return;const o=stOf(u);o[k]=(o[k]||0)+n}
 function awardEpithets(){const out=[];for(const u of run.squad){const st=stOf(u),cur=EPITHETS.find(e=>e.n===u.epi),best=EPITHETS.filter(e=>e.ok(st)).sort((a,b)=>b.r-a.r)[0];
   if(best&&(!cur||best.r>cur.r)){u.epi=best.n;chron(`Desde aquel día llamaron a ${u.name} el ${u.cls.toLowerCase()} «${best.n}», ${best.why}.`);out.push(`${u.name} gana el apodo <span class="epi">«${best.n}»</span>`)}}return out}
 const ORN='<svg class="orn" viewBox="0 0 200 14" aria-hidden="true"><path d="M4 7 H80 M120 7 H196" stroke="currentColor" stroke-width="1.2"/><path d="M80 7 q10 -8 20 0 q10 8 20 0" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="100" cy="7" r="2.4" fill="currentColor"/></svg>';
@@ -3166,6 +3167,9 @@ async function attack(a,d,o={}){
   if(!ANIM_ON||SC.on)camFollow((a.x+d.x)/2,(a.y+d.y)/2);
   const sc=await sceneOpen(a,d);
   await strike(a,d,o);
+  // ataque en pareja: un héroe pegado al objetivo puede sumarse con un golpe a media fuerza (más a menudo si son compañeros de armas)
+  if(a.team==='p'&&!a.summon&&!d.dead&&!a.dead&&!o.noJoint){const mates=B.units.filter(q=>q!==a&&!q.dead&&q.team==='p'&&!q.summon&&man(q,d)===1&&canHit(q,d));
+    const q=mates.find(m=>m.id===a.bond)||mates[0];if(q&&Math.random()<(q.id===a.bond?.5:.3)){float(q,q.id===a.bond?'🤝 ¡JUNTOS!':'¡A UNA!','#9fe0ff',7);stat(q,'jt');await wait(220);await strike(q,d,{mult:.5});if(B)B.joints=(B.joints||0)+1}}
   if(!d.dead&&!a.dead&&!o.noCounter&&canHit(d,a)){const co=has(d,'t_represalia')?{mult:1.3}:{};await strike(d,a,co);if(has(d,'contra2')&&!d.dead&&!a.dead)await strike(d,a,co)}
   if(sc)await sceneClose();
 }
