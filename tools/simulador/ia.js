@@ -66,7 +66,7 @@ async function playBattle(){
   let turns=0;
   while(B){
     if(B.phase!=='player'){await tick();continue}
-    if(B.turn>60){S.stall=true;return 'atasco'}
+    if(B.turn>60){S.stall={kind:B.kind,st:B.stage,th:B.th,mis:B.mis&&B.mis.t,biome:B.biome,e:B.units.filter(u=>u.team!=='p'&&!u.dead).map(u=>u.kind+'@'+u.x+','+u.y+':'+B.m[u.y][u.x]),p:players().map(u=>u.kind+'@'+u.x+','+u.y+(u.rooted?'R':''))};return 'atasco'}
     let guard=0;
     while(B&&B.phase==='player'&&guard++<30){const left=players().filter(p=>!p.acted&&!p.summon);if(!left.length)break;
       // primero los que pueden rematar o curar

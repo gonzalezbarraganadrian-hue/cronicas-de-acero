@@ -526,6 +526,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms/SPD));
 // ---------- primera partida guiada: cada consejo sale una sola vez, en el momento en que hace falta ----------
 const TIPS={
   mision:['Misiones ⚑','<p>En una <b>misión</b> no basta con ganar: hay un objetivo (defender un fortín, rescatar a un prisionero, cazar al cabecilla, derribar tótems o escoltar una carreta). Abajo, en el panel, verás cómo va.</p><p>Si lo cumples: <b>+60% de oro</b> y una recompensa propia. Si falla, el combate sigue y se cobra lo normal.</p>'],
+  marea:['La marea','<p>En la <b>Costa</b> la marea sube y baja <b>cada dos turnos</b>: la arena junto al mar se convierte en agua poco profunda (más lenta y peor para esquivar) y luego vuelve a secarse.</p><p>Los enemigos <b>anfibios</b> (ahogados, tritones, sirenas) se mueven por ella sin frenarse. ¡No te quedes atascado en la orilla!</p>'],
   deploy:['Despliegue','<p>Antes del primer turno puedes <b>recolocar a la compañía</b>: toca un héroe y luego una casilla azul, o a otro héroe para cambiarlos de sitio.</p><p>Pon a los que aguantan delante y a los frágiles detrás. Cuando estés listo, <b>⚔ ¡A luchar!</b></p>'],
   battle:['El combate','<p>Toca a un <b>héroe azul</b> para ver a dónde puede moverse (casillas azules) y toca una para ir allí.</p><p>Después elige: <b>Atacar</b>, usar su <b>habilidad</b>, beber un <b>objeto</b> o <b>Esperar</b>. Con <b>↶ Volver</b> deshaces el movimiento.</p><p>Toca a un <b>enemigo</b> para ver en rojo hasta dónde llega. Cuando todos tus héroes han actuado, juega el enemigo.</p>'],
   terrain:['El terreno importa','<p>Bosques, colinas y fortines dan <b>defensa y esquiva</b>; el agua y el pantano frenan. Pegado a una columna o un muro estás <b>a cubierto</b> (+10% de esquiva) y tapan la línea de visión.</p><p>Abajo, en la ficha del héroe, ves qué te da la casilla en la que está.</p>'],
@@ -670,6 +671,9 @@ const LEGENDS={
   zahir:{cls:'cazador',reg:'desierto',n:'Zahir, Ojo del Sol',gear:'halcon',bonus:{atk:1,crit:5},
     look:{top:'#c8902a',top2:'#7a3a10',cape:'#e3b341',skin:'#a86a3a',hair:'#1a1410'},
     d:'En lo alto de una duna, un arquero derriba a un buitre a trescientos pasos sin levantarse. «El Faraón me robó el agua de mi pueblo», dice. «Yo le robaré el sueño.»'},
+  brea:{cls:'pirata',reg:'costa',n:'Brea, la Corsaria Libre',gear:'brujcors',bonus:{atk:1,eva:5},
+    look:{top:'#7a1e1e',top2:'#e3b341',hair:'#1a1410',cape:'#1a2a4a',skin:'#b07848',extras:['scar']},
+    d:'En el muelle, una mujer con un sombrero lleno de agujeros de bala remienda una vela sola. Dice que el Capitán Ahogado le hundió el barco con toda su tripulación dentro, y que ella nadó tres días para no morir antes de verlo caer.'},
   ascua:{cls:'mago',reg:'volcan',n:'Maestra Ascua',gear:'brasa',bonus:{atk:2,hp:4},
     look:{top:'#7a1a10',top2:'#ffb04a',hair:'#ff6a2a',orb:'#ff8a2a',cape:'#3a0a08'},
     d:'Una anciana se calienta las manos sobre la lava como quien se calienta junto a una chimenea. Enseñó a la mitad de los magos del reino; a la otra mitad, la echó de clase.'},
@@ -749,6 +753,7 @@ function statAdd(k,n=1){if(run&&run.test)return;STATS[k]=(STATS[k]||0)+n;try{loc
 const unlockTxt=c=>c.unlock+(c.goal?' '+c.goal():'');
 // ================= reliquias (duran toda la partida) =================
 const RELICS={
+  ron:{ic:'🛢',n:'Barril de ron del naufragio',d:'Al empezar cada combate, tus héroes recuperan un 10% de vida.'},
   piedra:{ic:'🪨',n:'Piedra de afilar del abuelo',d:'+1 DEF a todos tus héroes.'},
   pluma:{ic:'🪶',n:'Pluma de grifo',d:'+5% de evasión para tus héroes.'},
   vendas:{ic:'🩹',n:'Vendas de lino bendito',d:'Tras cada victoria, tus héroes recuperan un 12% de vida.'},
@@ -780,11 +785,11 @@ const ACH={
   cofres10:{ic:'🎁',n:'Cazatesoros',d:'Abre 10 cofres.',ok:()=>STATS.chests>=10,rew:{rel:'bolsa'}},
   furia:{ic:'🔥',n:'Más allá de la furia',d:'Derrota a un jefe después de que monte en cólera.',ok:()=>STATS.furias>=1,rew:{rel:'salamandra'}},
   impecable:{ic:'🛡',n:'Sin bajas',d:'Derrota a un jefe sin perder a ningún héroe en la batalla.',ok:()=>STATS.clean>=1,rew:{rel:'diente'}},
-  todos:{ic:'👑',n:'Los cinco señores',d:'Derrota alguna vez a los cinco jefes de las regiones.',ok:()=>['jefe','reylagarto','reina','faraon','demonio'].every(k=>STATS['b_'+k]),rew:{rel:'totem'}},
+  todos:{ic:'👑',n:'Los seis señores',d:'Derrota alguna vez a los seis jefes de las regiones.',ok:()=>['jefe','reylagarto','reina','faraon','capitan','demonio'].every(k=>STATS['b_'+k]),rew:{rel:'totem'}},
   reliq5:{ic:'💎',n:'Coleccionista',d:'Reúne 5 reliquias en una misma partida.',ok:()=>run&&run.relics&&run.relics.length>=5,rew:{gold:50}},
   campana:{ic:'📜',n:'Fin de la crónica',d:'Completa la campaña.',ok:()=>STATS.won>=1,rew:{legado:1}},
   dificil:{ic:'🔥',n:'A sangre y fuego',d:'Completa la campaña en Difícil o Pesadilla.',ok:()=>STATS.wonHard>=1,rew:{gold:100}},
-  sinfin:{ic:'♾',n:'Tierras salvajes',d:'Llega a la etapa 60 en el modo sin fin.',ok:()=>Object.values(bestEndless()).some(v=>v>=60)||(!!run&&isEndless()&&run.stage>=60),rew:{rel:'reloj'}},
+  sinfin:{ic:'♾',n:'Tierras salvajes',d:'Llega a la etapa 70 en el modo sin fin.',ok:()=>Object.values(bestEndless()).some(v=>v>=70)||(!!run&&isEndless()&&run.stage>=70),rew:{rel:'reloj'}},
   boveda:{ic:'⚙',n:'Ladrón de tumbas',d:'Abre 3 cámaras del tesoro de las ruinas (tira de la palanca para subir la reja).',ok:()=>STATS.vaults>=3,rew:{gold:50}},
   nemesis:{ic:'⚔',n:'Ajuste de cuentas',d:'Vence a la compañía rival en su tercer encuentro.',ok:()=>STATS.rivals>=1,rew:{gold:80}},
   hermanos:{ic:'🤝',n:'Hermanos de armas',d:'Dos héroes se hacen compañeros tras luchar juntos.',ok:()=>STATS.bonds>=1,rew:{gold:40}},
@@ -842,6 +847,16 @@ const FOES={
   cultista:{name:'Cultista del sol',reg:'desierto',late:true,hp:20,atk:10,def:1,mov:4,rng:[1,2],eva:5,crit:5,magic:true,
     look:{skin:'#c08a5a',eyes:'#ffb020',glow:true,top:'#c87a2a',top2:'#ffd040',robe:true,head:'hood',hood:'#a85a1a',weapon:'staff',orb:'#ffd040'}},
   faraon:{name:'Faraón no muerto',reg:'desierto',boss:true,hp:70,atk:15,def:6,mov:4,rng:[1,1],eva:5,crit:10,regen:true,look:{...MUM,head:'nemes',cape:'#2a4aa8',scale:1.14,weapon:'staff',orb:'#40e0ff'}},
+  // --- Costa ---
+  ahogado:{name:'Marinero ahogado',reg:'costa',hp:24,atk:10,def:2,mov:4,rng:[1,1],eva:10,crit:10,amph:true,
+    look:{skin:'#8ab0a0',eyes:'#40ffd0',glow:true,hair:'#2e3e38',top:'#3a5a6a',top2:'#c8c0a0',pants:'#4a5a5a',boots:'#2a3a3a',head:'bandana',band:'#7a2a2a',extras:['beard'],weapon:'sword',blade:'#8aa0a0'}},
+  triton:{name:'Tritón',reg:'costa',hp:23,atk:10,def:3,mov:4,rng:[1,1],eva:10,crit:5,amph:true,look:{...LIZ,skin:'#4a8ab0',eyes:'#ffe060',top:'#2a5a7a',top2:'#c8e0f0',pants:'#2a4a6a',boots:'#3a7a9a',shield:'#2a5a7a',emblem:'#e8d080'}},
+  arponero:{name:'Arponero corsario',reg:'costa',hp:19,atk:10,def:1,mov:4,rng:[2,3],eva:10,crit:10,
+    look:{skin:'#c89a70',hair:'#2a1a10',top:'#5a6a7a',top2:'#e8dcc0',pants:'#4a4a5a',boots:'#2a2a2a',head:'bandana',band:'#2a4a7a',extras:['beard'],weapon:'bow',back:'quiver'}},
+  sirena:{name:'Sirena',reg:'costa',late:true,hp:18,atk:10,def:1,mov:4,rng:[1,2],eva:15,crit:5,magic:true,heals:true,amph:true,
+    look:{skin:'#bfe0d8',hair:'#2ab0a0',hairStyle:'long',eyes:'#60fff0',glow:true,top:'#2a8a8a',top2:'#e0f8f4',robe:true,weapon:'staff',orb:'#7affe8'}},
+  capitan:{name:'Capitán Ahogado',reg:'costa',boss:true,hp:66,atk:15,def:5,mov:4,rng:[1,1],eva:10,crit:15,amph:true,
+    look:{skin:'#7aa090',eyes:'#40ffd0',glow:true,hair:'#22302c',hairStyle:'long',top:'#1e3a4a',top2:'#e3b341',buttons:true,pants:'#2a2a34',boots:'#1a1a20',head:'tricorn',hat:'#1e1e2a',cape:'#0e2a3a',extras:['beard','patch'],weapon:'sword',blade:'#9ab0b0',off:'pistol',scale:1.16}},
   // --- Volcán ---
   orco:{name:'Orco',reg:'volcan',hp:28,atk:10,def:3,mov:4,rng:[1,1],eva:0,crit:5,
     look:{skin:'#5f8a4a',eyes:'#ffdd33',hair:'#2a2a22',hairStyle:'wild',top:'#4a4a52',top2:'#7a3a2a',armor:true,pants:'#3a3a40',boots:'#2a2a2a',extras:['tusks'],weapon:'axe',scale:1.06}},
@@ -1226,9 +1241,9 @@ function pxTB(x,y,w,h,c,v){const u=PXR.U(),W=Math.max(1,Math.round(w*u)),H=Math.
 function pxBox(x,y,w,h,c){const X=PXR,u=X.U(),[a,b]=X.ap(x,y),W=Math.max(1,Math.round(w*u)),H=Math.max(1,Math.round(h*u));for(let i=0;i<W;i++)for(let k=0;k<H;k++)X.pix(Math.round(a)+i,Math.round(b)+k,c)}
 const PX_LEA='#6a4426',PX_GOLD='#e3b341';
 // forma de mandíbula por personaje (cuadrada, alargada, afilada o media)
-const PX_JAW={caballero:'sq',barbaro:'sq',paladin:'sq',lancero:'sq',orco:'sq',pirata:'sq',espartano:'sq',samurai:'sq',jefe:'sq',saqueador:'sq',yeti:'sq',golem:'sq',demonio:'sq',monje:'sq',
+const PX_JAW={caballero:'sq',barbaro:'sq',paladin:'sq',lancero:'sq',orco:'sq',pirata:'sq',capitan:'sq',ahogado:'sq',espartano:'sq',samurai:'sq',jefe:'sq',saqueador:'sq',yeti:'sq',golem:'sq',demonio:'sq',monje:'sq',
   mago:'long',cronista:'long',brujo:'long',druida:'long',alquimista:'long',cultista:'long',faraon:'long',momia:'long',chaman:'long',ingeniero:'long',
-  picaro:'pt',goblin:'pt',arquero:'pt',diablillo:'pt',hechicera:'pt',bruja:'pt',reina:'pt',valquiria:'pt'};
+  picaro:'pt',goblin:'pt',arquero:'pt',diablillo:'pt',hechicera:'pt',bruja:'pt',sirena:'pt',reina:'pt',valquiria:'pt'};
 // rasgos de carácter: barba de pocos días, cicatriz, sonrisa torcida, ropa rota, remiendos, tahalí, trenzas...
 const PX_TR={barbaro:{stubble:1,scar:1,braids:1},bandido:{stubble:1,scar:1,patch:1},saqueador:{stubble:1,scar:1},jefe:{scar:1,stubble:1},orco:{stubble:1,grin:1,orc:1},
   goblin:{grin:1,ragged:1,patch:1,gob:1},arquero:{grin:1,gob:1},chaman:{gob:1},picaro:{baldric:1},pirata:{stubble:1},yeti:{grin:1},nomada:{stubble:1},tirador:{baldric:1}};
@@ -1615,6 +1630,7 @@ const BIOPAL={
   cienaga:{g:'#4f7434',lush:1,shore:'#8a8a56',wet:'#6a6a40',water:'#3f8a7a',deep:'#24544e',dirt:'#8a7a4e',rim:'#4a4028',leaf:'#3a6e36',pine:'#2a5a3a',hill:'#9a8a5a'},
   tundra:{g:'#dfe8f2',snow:1,shore:'#b8c6d8',wet:'#90a2bc',water:'#5aa0d0',deep:'#2c5a9a',dirt:'#b0a8a0',rim:'#8a8aa0',leaf:'#4a7a5a',pine:'#2e6a4a',hill:'#e8eef6'},
   desierto:{g:'#d8b47a',dry:1,shore:'#e8d098',wet:'#b89458',water:'#40a8c8',deep:'#22689e',dirt:'#c49a62',rim:'#9a6e3e',leaf:'#3f8a3a',pine:'#3f7a3a',hill:'#e0a868'},
+  costa:{g:'#6e9e4a',lush:1,shore:'#ead8a4',wet:'#c4ac78',water:'#2e9ec0',deep:'#16568e',dirt:'#c8a874',rim:'#7a6a4a',leaf:'#4a9a44',pine:'#3a7a4a',hill:'#b8a684'},
   volcan:{g:'#4e4240',ash:1,shore:'#3a3230',wet:'#2a2422',water:'#3a6a8a',deep:'#1e3a5a',dirt:'#6a5a50',rim:'#2a2220',leaf:'#4a4a3a',pine:'#3a3a30',hill:'#6e625e'}};
 function pxMap(m,v,seed,biome='pradera',dyn=null,th=null){
   const X=PXR,R=m.length,C=m[0].length,P=24*TPX,W=C*P,H=R*P,BP=BIOPAL[biome]||BIOPAL.pradera;
@@ -1741,7 +1757,7 @@ function pxMap(m,v,seed,biome='pradera',dyn=null,th=null){
   for(let ty=0;ty<R;ty++)for(let tx=0;tx<C;tx++){const t=m[ty][tx],vv=v[ty][tx],XU=tx*24,YU=ty*24;
     if(t==='g'&&BP.lush&&vv===1&&rnd()<.5){const bx=XU+5+rnd()*14,by=YU+8+rnd()*12,r=2+rnd()*.8;shadow((bx+.6)*TPX,(by+.3)*TPX,r*1.2*TPX,r*.45*TPX);objs.push([by,bx,by,'b'+(r*2|0),()=>pxBush(r)])}
     if(t==='f'){const list=vv===0?[['d',XU+11,YU+21,6.6],['p',XU+19,YU+15,10]]:vv===1?[['p',XU+6,YU+12,9],['p',XU+17,YU+13,10],['p',XU+11,YU+22.5,11]]:[['d',XU+7,YU+14,4.8],['d',XU+16,YU+21.5,6]];
-      for(const[k,x0,y0,s]of list){const kind=biome==='desierto'?'palm':biome==='volcan'?'dead':biome==='tundra'?'pine':k==='d'?'decid':'pine',sz=1.3*(kind==='palm'?s*1.15:kind==='dead'?s*1.05:biome==='tundra'&&k==='d'?s*1.4:s);
+      for(const[k,x0,y0,s]of list){const kind=biome==='desierto'||biome==='costa'?'palm':biome==='volcan'?'dead':biome==='tundra'?'pine':k==='d'?'decid':'pine',sz=1.3*(kind==='palm'?s*1.15:kind==='dead'?s*1.05:biome==='tundra'&&k==='d'?s*1.4:s);
         shadow((x0+sz*.3)*TPX,(y0+.3)*TPX,sz*.55*TPX,sz*.2*TPX);objs.push([y0,x0,y0,kind+biome+Math.round(sz*2),()=>pxTree(kind,sz,BP,biome),true])}}
     if(t==='m'){const hp=(cx,cy,s,snow)=>{shadow((cx+2*s)*TPX,(cy+.4)*TPX,12*s*TPX,3*s*TPX);objs.push([cy,cx,cy,'h'+biome+s+snow,()=>pxHill(s,snow,BP)])};
       if(vv===1){hp(XU+8,YU+17,.62,false);hp(XU+15,YU+21.5,.68,false)}else hp(XU+12,YU+20.5,vv===2?1:.95,(vv===2&&!!BP.lush)||biome==='tundra')}
@@ -1795,6 +1811,7 @@ function pxObstacle(k,TH){const X=PXR,{rr,ell,fill,pth,stroke,dot,mark}=X;
     if(k==='templo')for(const[a,b]of[[-3,-6],[2,-9],[-1,-12]])ell(a,b,2.2,1.2,'#4a7a3a',{nl:1})}
   else if(k==='palacio'){fill(pth().m(-6,0).l(-4,-14).l(-1,-19).l(2,-13).l(5,-17).l(7,0),'#bfe6f6',{m:'x',n:.2});stroke([[-1,-18],[-1,-2]],.6,'#ffffff',{nl:1});ell(0,-1,7,1.6,'#9ac4e0',{m:'y'})}
   else if(k==='piramide'){rr(-10,-9,20,9,2,'#c8a050',{m:'y'});rr(-10,-11,20,3,1.4,'#e0c070',{m:'y'});ell(0,-10,3,1.2,'#2a4a8a');rr(-8,-6,16,1,.4,'#2a4a8a');dot(-1,-10.2,'#ffe36a',1);dot(1,-10.2,'#ffe36a',1)}
+  else if(k==='barco'){rr(-5,-12,10,12,3,'#8a5a2e',{m:'x'});for(const y of[-10,-3.4])rr(-5.4,y,10.8,1.3,.4,'#4a4a52',{m:'y'});ell(0,-12,4.2,1.3,'#6a4422',{m:'y'});dot(-2,-7,'#c8a060',1)}
   else if(k==='forja'){rr(-5,-6,10,6,1,'#5a3a22',{m:'x'});rr(-8,-10,16,3.4,1,'#5a5a66',{m:'y'});fill(pth().m(8,-10).l(12,-9).l(8,-7.6),'#5a5a66');rr(-3,-7,6,1.5,.4,'#3a3a44');dot(2,-10.5,'#ff8a2a',1)}
   else if(k==='asedio'){for(let i=-2;i<=2;i++)stroke([[i*3.2,0],[i*3.2+(i%2?1:-1),-11]],1.3,'#7a5228');stroke([[-8,-5],[8,-4]],1.1,'#5a3a1e');stroke([[-8,-8],[8,-8.5]],1.1,'#5a3a1e')}}
 // reja de hierro con puntas y travesaños remachados
@@ -1805,7 +1822,7 @@ function pxLever(down){const X=PXR,{fill,dot,glow}=X;fill(PXP([[-4,0],[4,0],[3.4
   const a=down?.9:-.9,tx=Math.sin(a)*9,ty=-4-Math.cos(a)*9;X.stroke([[0,-4],[tx,ty]],1,'#6a4a2a');fill(PXP([[tx-1.4,ty-1.4],[tx+1.4,ty-1.4],[tx+1.4,ty+1.4],[tx-1.4,ty+1.4]]),down?'#5ac05a':'#c0392b',{m:'s'});if(down)glow(tx,ty,2.4,'#7aff7a')}
 function pxChest(gold){const X=PXR,{rr,dot}=X;if(gold){rr(-8,-10,16,10,1.4,'#c8961e',{m:'y'});rr(-8.4,-12.4,16.8,4.4,2,'#e3b341',{m:'y'});for(const x of[-6,-1,4.6])rr(x,-12.4,1.4,12.4,.3,'#7a4a1a',{m:'x'});rr(-1.4,-8.4,2.8,3,.5,'#fff0a0');dot(-.2,-7.2,'#3a2a1a',1);for(const x of[-6,6])dot(x,-11.6,'#ffffff',1);return}rr(-7,-9,14,9,1.4,'#8a5a2a',{m:'y'});rr(-7.4,-11,14.8,4,2,'#a06a32',{m:'y'});for(const x of[-5,4])rr(x,-11,1.2,11,.3,'#c8a038',{m:'x'});rr(-1.2,-7.6,2.4,2.6,.5,'#e3b341');dot(0,-6.4,'#3a2a1a',1)}
 function pxBrazier(ice){const X=PXR,{rr,ell,stroke}=X;for(const a of[-1,1])stroke([[a*1.5,-6],[a*4.5,0]],.9,'#3a3236');ell(0,-7.5,5.6,2.2,ice?'#7a9cc8':'#4a4246',{m:'y'});ell(0,-8.4,4.4,1.2,ice?'#bfe6f6':'#ff7a2a');ell(0,-8.6,2.4,.6,ice?'#ffffff':'#ffd23a')}
-function pxThrone(th,TH){const X=PXR,{rr,ell,fill,pth,dot}=X,c0={fortin:'#7a4a26',templo:'#5a6a50',palacio:'#a8d4f0',piramide:'#d8a838',forja:'#3a2e2c'}[th]||'#7a4a26';
+function pxThrone(th,TH){const X=PXR,{rr,ell,fill,pth,dot}=X,c0={fortin:'#7a4a26',templo:'#5a6a50',palacio:'#a8d4f0',piramide:'#d8a838',barco:'#4a3220',forja:'#3a2e2c'}[th]||'#7a4a26';
   rr(-7,-22,14,20,3,c0,{m:'x'});fill(pth().m(-7,-22).l(-4.5,-26).l(0,-23.4).l(4.5,-26).l(7,-22),c0,{m:'x'});rr(-5,-19.5,10,12,2,TH.cp,{m:'x'});rr(-9,-7,18,5,1.4,c0,{m:'y'});
   dot(0,-24,'#ffd23a',1.4);dot(-4.5,-25,'#ffd23a',1);dot(4.5,-25,'#ffd23a',1)}
 let pxFortCache=null;
@@ -1914,7 +1931,7 @@ const TERR={
   n:{name:'Nieve profunda',cost:2,def:0,avo:-10,from:21,desc:'Te hundes hasta las rodillas: cuesta avanzar y es difícil esquivar.'},
   i:{name:'Hielo',cost:1,def:-1,avo:-20,hit:-5,from:21,desc:'Lago helado y resbaladizo: se cruza rápido, pero pierdes el equilibrio (-1 DEF, -20 EVA y peor puntería).'},
   a:{name:'Arena',cost:2,def:-1,avo:-5,from:31,desc:'Dunas sueltas: cuesta avanzar y es difícil plantarse para defenderse.'},
-  l:{name:'Lava',cost:2,def:0,avo:0,dmg:.25,from:41,desc:'Roca fundida. Se puede cruzar, pero quema un 25% de la vida máxima al empezar el turno sobre ella. ¡Puede matar!'},
+  l:{name:'Lava',cost:2,def:0,avo:0,dmg:.25,from:51,desc:'Roca fundida. Se puede cruzar, pero quema un 25% de la vida máxima al empezar el turno sobre ella. ¡Puede matar!'},
   // interiores: guaridas de los jefes, ruinas y asedios
   o:{name:'Suelo',cost:1,def:0,avo:0,inn:1,desc:'Losas, tablas o roca pulida de un interior (o el patio empedrado de un fuerte). Terreno neutro.'},
   k:{name:'Alfombra',cost:1,def:0,avo:0,movB:1,inn:1,desc:'La gran alfombra que lleva hasta el trono: +1 MOV si empiezas el turno sobre ella.'},
@@ -1931,29 +1948,30 @@ const TERR={
 };
 const TERR_ORDER=['g','r','f','m','t','h','w','s','n','i','a','l','o','k','e','p','j','v','q','y','c','b','x'];
 // ambientaciones de interior
-const LAIR_TH={jefe:'fortin',reylagarto:'templo',reina:'palacio',faraon:'piramide',demonio:'forja',cronista:'forja'};
+const LAIR_TH={jefe:'fortin',reylagarto:'templo',reina:'palacio',faraon:'piramide',capitan:'barco',demonio:'forja',cronista:'forja'};
 const THEMES={
   fortin:{n:'Salón del Señor de la Guerra',pat:'plank',fl:'#9a6a3e',wl:'#8a8076',wt:'#aaa196',cp:'#9a2a22',ds:'#b08a5a',lt:['rgba(255,180,100,.06)','rgba(30,14,6,.36)']},
   templo:{n:'Templo hundido',pat:'flag',moss:1,fl:'#7c8670',wl:'#56624e',wt:'#86927a',cp:'#2a6a5a',ds:'#9aa48a',lt:['rgba(180,240,200,.05)','rgba(6,26,22,.38)']},
   palacio:{n:'Palacio de hielo',pat:'ice',fl:'#bcd8ee',wl:'#5a7cb0',wt:'#dcecfa',cp:'#3a5aa8',ds:'#94bce0',lt:['rgba(255,255,255,.08)','rgba(30,50,120,.3)']},
   piramide:{n:'Cámara del faraón',pat:'flag',fl:'#c8a066',wl:'#9a7040',wt:'#d6b27a',cp:'#2a4a8a',ds:'#dcbc84',lt:['rgba(255,200,120,.06)','rgba(40,20,6,.4)']},
+  barco:{n:'Galeón hundido',pat:'plank',fl:'#94704a',wl:'#4a3a2c',wt:'#6a543a',cp:'#1e4a5a',ds:'#a07a50',lt:['rgba(120,220,220,.05)','rgba(4,24,34,.3)']},
   forja:{n:'Forja infernal',pat:'basalt',fl:'#4a3e3c',wl:'#2e2626',wt:'#564a46',cp:'#6a1a16',ds:'#5e504c',lt:['rgba(30,8,10,.2)','rgba(255,70,20,.16)']},
   mazmorra:{n:'Ruinas',pat:'flag',fl:'#8a8478',wl:'#5e5a52',wt:'#8e887c',cp:'#6a2a2a',ds:'#9a9488',lt:['rgba(255,200,140,.04)','rgba(10,10,20,.4)']},
   asedio:{n:'Asedio al fuerte',pat:'cobble',out:1,fl:'#9a948a',wl:'#8a8a94',wt:'#b4b4bc',cp:'#8a2a22',ds:'#8a6a44',lt:null}};
-const RUIN={pradera:['Cripta olvidada','#8a8478','#5e5a52','#8e887c'],cienaga:['Templo anegado','#6e7862','#4a5444','#7a8670'],tundra:['Fortaleza helada','#a8b4c4','#6e7c94','#c4d0de'],desierto:['Tumbas de arenisca','#bc9866','#8a6a40','#ccaa76'],volcan:['Ruinas de obsidiana','#4a4244','#2a2428','#5a5056']};
+const RUIN={pradera:['Cripta olvidada','#8a8478','#5e5a52','#8e887c'],cienaga:['Templo anegado','#6e7862','#4a5444','#7a8670'],tundra:['Fortaleza helada','#a8b4c4','#6e7c94','#c4d0de'],desierto:['Tumbas de arenisca','#bc9866','#8a6a40','#ccaa76'],costa:['Cueva de contrabandistas','#8a8a80','#4e5a5e','#98a0a0'],volcan:['Ruinas de obsidiana','#4a4244','#2a2428','#5a5056']};
 function themeOf(th,biome){const T0=THEMES[th];if(th!=='mazmorra')return T0;const r=RUIN[biome]||RUIN.pradera;return Object.assign({},T0,{n:r[0],fl:r[1],wl:r[2],wt:r[3],moss:biome==='cienaga'})}
-const TH_NAME={o:{fortin:'Tablas',templo:'Losas musgosas',palacio:'Suelo de hielo',piramide:'Losas de arenisca',forja:'Basalto',mazmorra:'Losas',asedio:'Patio empedrado'},
-  c:{fortin:'Mesa',templo:'Columna rota',palacio:'Estatua helada',piramide:'Sarcófago',forja:'Yunque',mazmorra:'Columna',asedio:'Barricada'},
+const TH_NAME={o:{fortin:'Tablas',templo:'Losas musgosas',palacio:'Suelo de hielo',piramide:'Losas de arenisca',barco:'Cubierta podrida',forja:'Basalto',mazmorra:'Losas',asedio:'Patio empedrado'},
+  c:{fortin:'Mesa',templo:'Columna rota',palacio:'Estatua helada',piramide:'Sarcófago',barco:'Barril',forja:'Yunque',mazmorra:'Columna',asedio:'Barricada'},
   e:{asedio:'Adarve'},x:{asedio:'Muralla'},p:{asedio:'Portón'}};
 const coverAt=(x,y)=>B&&B.th?Math.max(0,...DIRS.map(([dx,dy])=>{const nx=x+dx,ny=y+dy;return inb(nx,ny)?(TERR[B.m[ny][nx]].cover||0):0})):0;
 // cada región dura 10 etapas y acaba con su jefe
 const REGION_LEN=10;
-const BIOMES={pradera:{name:'Praderas',from:1},cienaga:{name:'Ciénagas',from:11},tundra:{name:'Tundra helada',from:21},desierto:{name:'Desierto',from:31},volcan:{name:'Volcán',from:41}};
+const BIOMES={pradera:{name:'Praderas',from:1},cienaga:{name:'Ciénagas',from:11},tundra:{name:'Tundra helada',from:21},desierto:{name:'Desierto',from:31},costa:{name:'Costa',from:41},volcan:{name:'Volcán',from:51}};
 const REGIONS=Object.keys(BIOMES);
 const regionIdx=st=>Math.floor((st-1)/REGION_LEN);
 function biomeOf(st){const i=regionIdx(Math.max(1,st));return i<REGIONS.length?REGIONS[i]:REGIONS[(i*7+3)%REGIONS.length]}
 const biomeName=st=>regionIdx(Math.max(1,st))>=REGIONS.length?'Tierras salvajes ('+BIOMES[biomeOf(st)].name+')':BIOMES[biomeOf(st)].name;
-const tName=k=>B&&B.th&&TH_NAME[k]&&TH_NAME[k][B.th]?TH_NAME[k][B.th]:k==='g'&&B?({desierto:'Tierra firme',volcan:'Roca volcánica',tundra:'Llanura nevada'}[B.biome]||TERR.g.name):TERR[k].name;
+const tName=k=>B&&B.th&&TH_NAME[k]&&TH_NAME[k][B.th]?TH_NAME[k][B.th]:k==='g'&&B?({desierto:'Tierra firme',costa:'Hierba costera',volcan:'Roca volcánica',tundra:'Llanura nevada'}[B.biome]||TERR.g.name):TERR[k].name;
 const rngOf=(u,x=u.x,y=u.y)=>{let r=u.rng;if(B&&B.wx==='niebla'&&r[1]>=2)r=[r[0],Math.max(r[0],Math.max(1,r[1]-1))];return(B&&r[1]>=2&&TERR[B.m[y][x]].rngB)?[r[0],r[1]+TERR[B.m[y][x]].rngB]:r};
 
 function vnoise(seed){const p=new Float32Array(65536);const r=rng(seed);for(let i=0;i<65536;i++)p[i]=r();
@@ -1977,6 +1995,7 @@ function paintMap(m,v,Kp,seed,frame=true,biome='pradera',dyn=null){
     if(biome==='desierto'){d[i]=176+n*48;d[i+1]=140+n*40;d[i+2]=92+n*30}
     else if(biome==='tundra'){d[i]=196+n*46-dry*30;d[i+1]=208+n*40-dry*22;d[i+2]=226+n*26-dry*8}
     else if(biome==='volcan'){const e=clamp((N2(wx/6,wy/6)-.7)*3,0,1);d[i]=54+n*40+e*40;d[i+1]=46+n*32+e*8;d[i+2]=44+n*28}
+    else if(biome==='costa'){d[i]=86+n*44+dry*30;d[i+1]=130+n*46;d[i+2]=72+n*28}
     else if(biome==='cienaga'){d[i]=52+n*50+dry*20;d[i+1]=80+n*60;d[i+2]=40+n*32}
     else{d[i]=58+n*72+dry*42;d[i+1]=108+n*84+dry*10;d[i+2]=38+n*40}
     d[i+3]=255}
@@ -1987,7 +2006,7 @@ function paintMap(m,v,Kp,seed,frame=true,biome='pradera',dyn=null){
   for(let y=0;y<R;y++)for(let x=0;x<C;x++){const t=m[y][x],cx=x*T+12,cy=y*T+12;
     if(t==='f')soft(cx,cy+2,18,'rgba(16,52,20,.6)');if(t==='m')soft(cx,cy+3,17,'rgba(120,96,54,.4)');if(t==='t')soft(cx,cy+1,18,'rgba(70,66,52,.35)');
     if(t==='s')soft(cx,cy+1,19,'rgba(30,40,18,.55)');if(t==='a')soft(cx,cy,18,'rgba(245,215,150,.45)');if(t==='l')soft(cx,cy,22,'rgba(255,100,20,.45)')}
-  const lush=biome==='pradera'||biome==='cienaga';
+  const lush=biome==='pradera'||biome==='cienaga'||biome==='costa';
   const upath=(gg,list,pred,grow,rad=.42)=>{gg.beginPath();for(const[x,y]of list){const sz=T+2*grow;if(sz<=0)continue;gg.roundRect(x*T-grow,y*T-grow,sz,sz,Math.max(0,Math.min(T*rad+grow*.5,sz/2)));
     if(pred(at(x+1,y)))gg.rect(x*T+T/2,y*T-grow,T,sz);if(pred(at(x,y+1)))gg.rect(x*T-grow,y*T+T/2,sz,T);
     if(x===0)gg.rect(-30,y*T-grow,30+T/2,sz);if(x===C-1)gg.rect(x*T+T/2,y*T-grow,30,sz);if(y===0)gg.rect(x*T-grow,-30,sz,30+T/2);if(y===R-1)gg.rect(x*T-grow,y*T+T/2,sz,30)}};
@@ -2139,7 +2158,7 @@ function paintMap(m,v,Kp,seed,frame=true,biome='pradera',dyn=null){
       if(vv===1&&rnd()<.5){const bx=X+5+rnd()*14,by=Y+8+rnd()*12;objs.push([by,()=>bush(bx,by,2+rnd()*.8)])}
       if(rnd()<.25){const sx=X+3+rnd()*18,sy=Y+3+rnd()*18;P();g.ellipse(sx,sy,.9,.6,0,0,2*PI);paint(g,'#9a958a',.3)}}
     if(t==='f'){const list=vv===0?[['d',X+11,Y+21,6.6],['p',X+19,Y+15,10]]:vv===1?[['p',X+6,Y+12,9],['p',X+17,Y+13,10],['p',X+11,Y+22.5,11]]:[['d',X+7,Y+14,4.8],['d',X+16,Y+21.5,6]];
-      for(const[k,tx,ty,s]of list){const fn=biome==='desierto'?()=>palm(tx,ty,s*1.15):biome==='volcan'?()=>deadTree(tx,ty,s*1.05):biome==='tundra'?()=>pine(tx,ty,k==='d'?s*1.4:s):k==='d'?()=>decid(tx,ty,s):()=>pine(tx,ty,s);objs.push([ty,fn,tx])}}
+      for(const[k,tx,ty,s]of list){const fn=biome==='desierto'||biome==='costa'?()=>palm(tx,ty,s*1.15):biome==='volcan'?()=>deadTree(tx,ty,s*1.05):biome==='tundra'?()=>pine(tx,ty,k==='d'?s*1.4:s):k==='d'?()=>decid(tx,ty,s):()=>pine(tx,ty,s);objs.push([ty,fn,tx])}}
     if(t==='m'){if(vv===1){objs.push([Y+17,()=>hill(X+8,Y+17,.62,false)]);objs.push([Y+21.5,()=>hill(X+15,Y+21.5,.68,false)])}
       else objs.push([Y+20.5,()=>hill(X+12,Y+20.5,vv===2?1:.95,(vv===2&&lush)||biome==='tundra')])}
     if(t==='t')objs.push([Y,()=>fort(X+1.5,Y+2)])}
@@ -2217,7 +2236,7 @@ function chronHTML(c,live){
   const roll=(c.squad||[]).map(u=>`<div>⚔ ${u.name}${u.epi?` <span class="epi">«${u.epi}»</span>`:''} — ${u.cls}, Nv ${u.lvl}</div>`).join('')+
     (c.fallen||[]).map(u=>`<div class="dead">✝ ${u.name}${u.epi?` <span class="epi">«${u.epi}»</span>`:''} — ${u.cls}, Nv ${u.lvl}</div>`).join('');
   return `<div class="ctitle">Crónica de la ${c.company.replace(/^Compañía /,'Compañía ')}</div>
-    <div class="csub">${DIFF[c.diff||'normal'].n} · ${live?'hasta la etapa '+c.stage+', y la historia continúa':c.won?'llevó las cinco esquirlas a la Forja · etapa '+c.stage:'llegó hasta la etapa '+c.stage}</div>${ORN}
+    <div class="csub">${DIFF[c.diff||'normal'].n} · ${live?'hasta la etapa '+c.stage+', y la historia continúa':c.won?'llevó las seis esquirlas a la Forja · etapa '+c.stage:'llegó hasta la etapa '+c.stage}</div>${ORN}
     ${books.map(b=>`<div class="book"><h4>Libro ${ROMAN(b.ri)} · ${biomeName(b.ri*REGION_LEN+1)}</h4>${b.items.map(e=>`<p>${e.s?`<span class="st">Etapa ${e.s}</span>`:''}${e.t}</p>`).join('')}</div>`).join('')||'<p><i>Aún no hay nada escrito. La compañía no ha salido de la taberna.</i></p>'}
     ${ORN}<h4 style="text-align:center;font-family:var(--f-display);color:var(--inkr);margin:0;font-size:13px;letter-spacing:.1em">LA COMPAÑÍA</h4><div class="roll">${roll||'<i>Nadie.</i>'}</div>
     <p class="note" style="text-align:center;font-family:var(--f-body)">Batallas ganadas: ${c.battles||0} · Enemigos abatidos: ${c.kills||0}</p>`;
@@ -2417,6 +2436,9 @@ const GEAR={
   diadema:{s:'amuleto',t:4,b:'faraon',ic:'🔱',n:'Diadema del Faraón',def:2,eva:8,sp:'xp'},
   arcosol:{s:'arma',c:'arco',t:4,b:'faraon',ic:'☀️',n:'Arco del Sol Negro',atk:7,crit:10},
   vendasfaraon:{s:'arma',c:'punos',t:4,b:'faraon',ic:'🏺',n:'Vendas del Faraón',atk:6,eva:10},
+  sablecap:{s:'arma',c:'espada',t:4,b:'capitan',ic:'🏴',n:'Sable del Capitán Ahogado',atk:7,crit:8},
+  ancla:{s:'arma',c:'maza',t:4,b:'capitan',ic:'⚓',n:'Ancla del naufragio',atk:6,hp:10},
+  caracola:{s:'amuleto',t:4,b:'capitan',ic:'🐚',n:'Caracola de las mareas',def:2,hp:8,eva:6},
   corazon:{s:'amuleto',t:4,b:'demonio',ic:'🌋',n:'Corazón del Volcán',atk:3,hp:10,sp:'regen'},
   martforjador:{s:'arma',c:'maza',t:4,b:'demonio',ic:'⚒️',n:'Martillo del Forjador',atk:6,def:3},
   egida:{s:'armadura',c:'placas',t:4,b:'demonio',ic:'☀️',n:'Égida del Alba',def:5,hp:15},
@@ -2425,6 +2447,7 @@ const GEAR={
   perla:{s:'amuleto',t:4,hl:'nyx',ic:'🦪',n:'Perla de la Ciénaga',eva:10,crit:6},
   mamut:{s:'amuleto',t:4,hl:'ulfa',ic:'🦣',n:'Colmillo de mamut',atk:3,hp:8},
   halcon:{s:'amuleto',t:4,hl:'zahir',ic:'🦅',n:'Ojo de halcón solar',atk:2,crit:10},
+  brujcors:{s:'amuleto',t:4,hl:'brea',ic:'🧭',n:'Brújula de la Corsaria',atk:2,eva:8},
   brasa:{s:'amuleto',t:4,hl:'ascua',ic:'🔥',n:'Brasa eterna',atk:3,sp:'regen'},
 };
 // tipos de arma y armadura · m: nombre en masculino (para «arco raro», «bastón épico»)
@@ -2502,6 +2525,8 @@ function makeUnit(kind,team,lvl=1){
   return u;
 }
 function levelUp(u,silent){if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;return}u.lvl++;if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;if(!silent)setTimeout(()=>float(u,'¡NIVEL MÁXIMO!','#ffd23a',9),500)}u.mhp+=3;u.hp+=3;u.atk+=1;if(u.lvl%2===0)u.def+=1;if(!silent){float(u,'¡NIVEL '+u.lvl+'!','#ffd23a',10);sfx('levelup',{d:.3})}}
+// menos experiencia contra enemigos de menor nivel: evita que un solo héroe acapare la experiencia y se dispare
+const xpScale=(a,d)=>d&&d.lvl&&a.lvl>d.lvl+5?Math.max(.2,1-(a.lvl-d.lvl-5)*.05):1;
 function gainXP(u,n){if(u.team!=='p'||u.dead||u.summon||u.lvl>=MAX_LVL)return;if(gSp(u,'xp'))n*=1.5;if(has(u,'t_sabio'))n*=1.25;if(u.trait==='avispado')n*=1.2;else if(u.trait==='lento')n*=.8;u.xp+=Math.max(1,n|0);while(u.xp>=100){u.xp-=100;levelUp(u)}}
 const recruitCost=(kind,lvl,tr)=>{const c=CLASSES[kind].cost+45*(lvl-1);return tr?Math.max(50,Math.round(c*(1+TRAITS[tr].p)/5)*5):c};
 function evolve(u){sfx('evolve');const e=EVO[u.kind][u.tier],d=e.d||{};chron(`${heroTxt(u)} dejó atrás su vida de ${u.cls.toLowerCase()} y se convirtió en ${e.name}.`);run.gold-=EVO_COST[u.tier];u.tier++;u.cls=e.name;
@@ -2713,7 +2738,7 @@ function legendEvent(camp,n){const k=legendFor(run.stage);if(!k){mystery(camp);r
       const u=joinLegend(k);return `<span style="color:#8fe08f">${u.name} se une a la compañía</span>. «Por ese precio, me quedo hasta el final.»`}},
     {l:'Seguir el camino',f:()=>`${Lg.n} os ve marchar sin decir nada.`}]};
   showEv(E,camp,true);const cv=document.createElement('canvas');cv.className='px';cv.style.cssText='width:84%;height:84%;margin:8%';drawPortrait(cv,k+'@1','p');$('#evIc').textContent='';$('#evIc').appendChild(cv)}
-function openMap(){setTimeout(()=>tip('map'),300);const fresh=!run.map||run.map.pos==='boss';if(fresh){run.map=genRegion();chron(`La compañía se adentró en ${regionIdx(run.map.start)>=REGIONS.length?'las Tierras salvajes':{pradera:'las Praderas',cienaga:'las Ciénagas',tundra:'la Tundra helada',desierto:'el Desierto',volcan:'el Volcán'}[biomeOf(run.map.start)]}.`,run.map.start)}run.onMap=true;show('s-map');renderMap(true);saveGame();if(fresh)storyRegion(regionIdx(run.map.start))}
+function openMap(){setTimeout(()=>tip('map'),300);const fresh=!run.map||run.map.pos==='boss';if(fresh){run.map=genRegion();chron(`La compañía se adentró en ${regionIdx(run.map.start)>=REGIONS.length?'las Tierras salvajes':{pradera:'las Praderas',cienaga:'las Ciénagas',tundra:'la Tundra helada',desierto:'el Desierto',costa:'la Costa',volcan:'el Volcán'}[biomeOf(run.map.start)]}.`,run.map.start)}run.onMap=true;show('s-map');renderMap(true);saveGame();if(fresh)storyRegion(regionIdx(run.map.start))}
 function renderMap(scroll){renderRelics();
   const M=run.map,box=$('#mapBox');
   const avail=M.pos===null?M.rows[0]:M.nodes[M.pos].next;
@@ -2762,7 +2787,7 @@ function inkDoodles(bio,W,H,M,X,py,r){
     volcano:(x,y)=>`<g ${S}><path d="M${x-20} ${y+9} L${x-6} ${y-9} H${x+6} L${x+20} ${y+9}" fill="rgba(90,40,20,.14)"/><path d="M${x-6} ${y-9} q3 4 6 0 q3 4 6 0" stroke="#8a1d12"/><path d="M${x-2} ${y-13} q-4 -6 2 -9 q6 -3 2 -9" stroke-width=".9" stroke-dasharray="2 2"/></g>`,
     skull:(x,y)=>`<g ${S} stroke-width="1"><circle cx="${x}" cy="${y}" r="4.5"/><path d="M${x-3} ${y+4} V${y+7} H${x+3} V${y+4}"/><circle cx="${x-1.7}" cy="${y-.5}" r="1" fill="#4a3018"/><circle cx="${x+1.7}" cy="${y-.5}" r="1" fill="#4a3018"/></g>`,
   };
-  const set={pradera:['tree','tree','hill','tree','pine'],cienaga:['reed','reed','wave','tree','skull'],tundra:['pine','pine','mount','mount'],desierto:['dune','dune','cactus','skull'],volcan:['volcano','mount','skull','dune']}[bio]||['tree','hill'];
+  const set={pradera:['tree','tree','hill','tree','pine'],cienaga:['reed','reed','wave','tree','skull'],tundra:['pine','pine','mount','mount'],desierto:['dune','dune','cactus','skull'],costa:['wave','wave','tree','dune','skull'],volcan:['volcano','mount','skull','dune']}[bio]||['tree','hill'];
   let out='<g class="doodles">';let placed=0;
   for(let i=0;i<180&&placed<Math.round(W*H/5200);i++){const x=r()*W,y=r()*H;if(!free(x,y,34))continue;const k=set[Math.floor(r()*set.length)];out+=D[k](x,y,bio==='tundra');nodes.push([x,y]);placed++}
   return out+'</g>'}
@@ -2935,12 +2960,13 @@ const board=$('#board'),bg=board.getContext('2d');
 board.width=COLS*T*K;board.height=ROWS*T*K;
 
 function genMap(biome){
-  const m=[];const seed=Math.random()*1e9|0;const rnd=rng(seed);
+  const m=[];const seed=Math.random()*1e9|0;const rnd=rng(seed);const cs=rnd()<.5;
   const n=(x,y)=>{let s=0;for(let i=0;i<3;i++)s+=Math.sin((x*(1.3+i*.7)+seed%97)*(.6+i*.3))*Math.cos((y*(1.1+i*.5)+seed%53)*(.5+i*.35));return s/3};
   for(let y=0;y<ROWS;y++){m.push([]);for(let x=0;x<COLS;x++){const v=n(x,y)+(rnd()-.5)*.5;let t='g';
     if(biome==='pradera'){if(v>.42)t='m';else if(v>.18)t='f';else if(v<-.5)t='w';else if(v<-.36)t='h'}
     else if(biome==='cienaga'){if(v>.52)t='m';else if(v>.22)t='f';else if(v<-.52)t='w';else if(v<-.32)t='h';else if(v<-.02)t='s'}
     else if(biome==='desierto'){if(v>.45)t='m';else if(v>.1)t='a';else if(v<-.62)t='w';else if(v<-.45)t='h'}
+    else if(biome==='costa'){const c=(cs?x:COLS-1-x)+v*1.8;if(c<.9)t='w';else if(c<1.9)t='h';else if(c<3.1)t='a';else if(v>.44)t='m';else if(v>.2)t='f';else if(v<-.55)t='h'}
     else if(biome==='tundra'){if(v>.48)t='m';else if(v>.22)t='f';else if(v<-.42)t='i';else if(v<-.26)t='n';else if(v>.06&&rnd()<.3)t='n'}
     else{if(v>.45)t='m';else if(v>.3)t='f';else if(v<-.42)t='l';else if(v>.12&&rnd()<.3)t='a'}
     m[y].push(t)}}
@@ -2952,10 +2978,11 @@ function genMap(biome){
   // agujeros en el hielo
   if(biome==='tundra')for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)if(m[y][x]==='i'&&DIRS.every(([dx,dy])=>'iw'.includes(m[y+dy][x+dx]))&&rnd()<.5)m[y][x]='w';
   // palmeras junto al agua del desierto
-  if(biome==='desierto')for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if((m[y][x]==='g'||m[y][x]==='a')&&DIRS.some(([dx,dy])=>inb(x+dx,y+dy)&&'wh'.includes(m[y+dy][x+dx]))&&rnd()<.5)m[y][x]='f';
+  if(biome==='desierto'||biome==='costa')for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if((m[y][x]==='g'||m[y][x]==='a')&&DIRS.some(([dx,dy])=>inb(x+dx,y+dy)&&'wh'.includes(m[y+dy][x+dx]))&&rnd()<(biome==='costa'?.12:.5))m[y][x]='f';
   // camino vertical
-  let rx=R(1,COLS-2);for(let y=0;y<ROWS;y++){if(m[y][rx]!=='t')m[y][rx]='r';if(rnd()<.25)rx=clamp(rx+(rnd()<.5?-1:1),0,COLS-1),m[y][rx]='r'}
-  if(rnd()<.45){let ry=R(4,ROWS-6);for(let x=0;x<COLS;x++){m[ry][x]='r';if(rnd()<.2&&ry>3&&ry<ROWS-5){ry+=rnd()<.5?-1:1;m[ry][x]='r'}}}
+  const sea=(x,y)=>biome==='costa'&&'wha'.includes(m[y][x]);
+  let rx=biome==='costa'?(cs?R(5,COLS-2):R(1,COLS-6)):R(1,COLS-2);for(let y=0;y<ROWS;y++){if(m[y][rx]!=='t'&&!sea(rx,y))m[y][rx]='r';if(rnd()<.25){rx=clamp(rx+(rnd()<.5?-1:1),0,COLS-1);if(!sea(rx,y))m[y][rx]='r'}}
+  if(rnd()<.45){let ry=R(4,ROWS-6);for(let x=0;x<COLS;x++){if(!sea(x,ry))m[ry][x]='r';if(rnd()<.2&&ry>3&&ry<ROWS-5){ry+=rnd()<.5?-1:1;if(!sea(x,ry))m[ry][x]='r'}}}
   // fortines
   const nf=R(1,3);for(let i=0;i<nf;i++){m[R(3,ROWS-5)][R(0,COLS-1)]='t'}
   // zonas de despliegue despejadas
@@ -2989,6 +3016,10 @@ function genLair1(th){
     for(const y of[Math.floor(ROWS*.4),Math.floor(ROWS*.68)]){for(let x=1;x<COLS-1;x++)if(m[y][x]!=='k')m[y][x]='x';const g0=rnd()<.5?R(1,2):R(COLS-3,COLS-2);m[y][g0]='p';m[y][4]=m[y][5]='p'}
     for(let y=3;y<ROWS-2;y++)for(let x=1;x<COLS-1;x++)if(m[y][x]==='o'&&rnd()<.14)m[y][x]='a';
     for(let k=0;k<2;k++)set(rnd()<.5?1:COLS-2,R(4,ROWS-5),'c');m[mid][1]=m[mid][COLS-2]='b'}
+  else if(th==='barco'){// cubierta con charcos en las bordas y barriles junto a los mástiles
+    for(let y=3;y<ROWS-2;y++)for(const x of[1,COLS-2])if(rnd()<.35)m[y][x]='h';
+    for(const y of[Math.floor(ROWS*.42),Math.floor(ROWS*.7)])for(let x=1;x<COLS-1;x++)if(m[y][x]==='o'&&rnd()<.45)m[y][x]='c';
+    m[mid][1]=m[mid][COLS-2]='b'}
   else if(th==='forja'){for(const y of[Math.floor(ROWS*.36),Math.floor(ROWS*.66)]){for(let x=1;x<COLS-1;x++)if(m[y][x]!=='k')m[y][x]='l';const b0=rnd()<.5?R(1,3):R(COLS-4,COLS-2);m[y][b0]='o'}
     for(let k=0;k<3;k++){const y=R(4,ROWS-4),x=rnd()<.5?R(1,3):R(COLS-4,COLS-2);if(m[y][x]==='o')m[y][x]='c'}m[mid][1]=m[mid][COLS-2]='b'}
   // la entrada queda despejada
@@ -3029,7 +3060,7 @@ function genDungeon1(biome){
     if(w>=5&&h>=3&&rnd()<.75){for(const[cx,cy]of[[x0+1,y0+1],[x1-1,y0+1]])if(m[cy][cx]==='o'&&cy<y1)m[cy][cx]='c'}
     if(rnd()<.7){const[cx,cy]=pick([[x0,y0],[x1,y0]]);if(m[cy][cx]==='o'&&m[cy-1][cx]==='x')m[cy][cx]='b'}}
   {const mids=rooms.slice(1,-1).sort(()=>rnd()-.5),nc=rnd()<.5?2:1;for(const[x0,y0,x1,y1]of mids.slice(0,nc)){const cx=pick([x0,x1]),cy=pick([y0,y1]);if(m[cy][cx]==='o')m[cy][cx]='j'}}
-  const deco={cienaga:'h',tundra:'i',desierto:'a',volcan:'l'}[biome];
+  const deco={cienaga:'h',tundra:'i',desierto:'a',costa:'h',volcan:'l'}[biome];
   for(let y=1;y<ROWS-3;y++)for(let x=1;x<COLS-1;x++)if(m[y][x]==='o'&&room[y][x]&&rnd()<(deco?(deco==='l'?.05:.16):.05))m[y][x]=deco||'c';
   return m}
 function genSiege(biome){for(let i=0;i<40;i++){const r=genSiege1(biome);if(connected(r.m,false))return r}return genSiege1(biome)}
@@ -3079,11 +3110,14 @@ function startBattle(kind){
   if(th==='asedio')for(let x=0;x<COLS;x++)if(m[5][x]==='p'&&!unitAt(x,5)){const hp=16+s*2;B.units.push({id:uid++,kind:'porton',team:'e',cls:'Portón',name:'Portón',obj:true,lvl,xp:0,mhp:hp,hp,atk:0,def:1+Math.floor(s/10),mov:0,rng:[0,0],eva:-40,crit:0,
     magic:false,heals:false,boss:false,abil:null,abil2:null,cd:0,cd2:0,tier:0,pas:[],x,y:5,px:x*T,py:5*T,ox:0,oy:0,alpha:1,flash:0,acted:true,shield:0,rooted:0,dead:false,face:1})}
   // noche o niebla en algunos combates al aire libre
-  if(!th&&kind!=='boss'&&s>3){const r=Math.random(),fog={cienaga:.3,tundra:.25,pradera:.12}[biome]||.08,night=biome==='volcan'?.1:.15;B.wx=r<fog?'niebla':r<fog+night?'noche':null}
+  if(!th&&kind!=='boss'&&s>3){const r=Math.random(),fog={cienaga:.3,tundra:.25,costa:.22,pradera:.12}[biome]||.08,night=biome==='volcan'?.1:.15;B.wx=r<fog?'niebla':r<fog+night?'noche':null}
   if(wrule('noche')&&!th)B.wx='noche';
   if(hasRelic('reloj'))for(const e of B.units)if(e.team==='e'&&!e.obj)e.hp=Math.max(1,Math.round(e.hp*.9));
   if(th==='mazmorra'){B.traps=[];const cand=[];for(let y=5;y<ROWS-3;y++)for(let x=0;x<COLS;x++)if(m[y][x]==='o'&&!unitAt(x,y))cand.push(key(x,y));cand.sort(()=>Math.random()-.5);B.traps=cand.slice(0,R(3,5));B.sprung=[]}
   if(run.misNow){const t=run.misNow;run.misNow=null;setupMission(t,lvl,reachSet)}
+  // la marea: la arena junto al mar se inunda y se seca cada dos turnos
+  if(biome==='costa'&&!th){const td=[];for(let y=2;y<ROWS-2;y++)for(let x=0;x<COLS;x++)if(m[y][x]==='a'&&DIRS.some(([dx,dy])=>inb(x+dx,y+dy)&&'hw'.includes(m[y+dy][x+dx])))td.push([x,y]);if(td.length>=3){B.tide=td;B.tideUp=false}}
+  if(hasRelic('ron'))for(const u of players())if(u.hp<u.mhp)u.hp=Math.min(u.mhp,u.hp+Math.ceil(u.mhp*.1));
   show('s-battle');updateHud();
   playerPhase(true);
 }
@@ -3101,7 +3135,7 @@ function reach(u,mo){
   const q=[s];
   while(q.length){q.sort((a,b)=>res.get(a).c-res.get(b).c);const k=q.shift();const c=res.get(k).c;const x=k%COLS,y=k/COLS|0;
     for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const t=terrAt(nx,ny);if(t.cost>=99)continue;const o=unitAt(nx,ny);if(o&&o.team!==u.team)continue;
-      const tk=B.m[ny][nx];let tc=t.cost;if(tc>1&&tk==='f'&&has(u,'bosque'))tc=1;if(u.amph&&(tk==='s'||tk==='h'))tc=1;if(u.ignis&&tk==='l')tc=1;if(has(u,'vuelo'))tc=1;
+      const tk=B.m[ny][nx];let tc=t.cost;if(tc>1&&tk==='f'&&has(u,'bosque'))tc=1;if(u.amph&&(tk==='s'||tk==='h'))tc=1;if(u.ignis&&tk==='l')tc=1;if(has(u,'vuelo'))tc=1;if(u.kind==='carreta')tc=Math.min(tc,2);
       const nc=c+tc;if(nc>mv)continue;const nk=key(nx,ny);if(!res.has(nk)||res.get(nk).c>nc){res.set(nk,{c:nc,prev:k});if(!zocAt(u,nx,ny))q.push(nk)}}}
   return res;
 }
@@ -3223,7 +3257,7 @@ async function strike(a,d,o={}){
     }
     await tween(a,{ox:0,oy:0,arm:0,wr:0},130);
   }
-  if(hit&&a.team==='p')gainXP(a,10+Math.max(0,(d.lvl-a.lvl)*3));
+  if(hit&&a.team==='p')gainXP(a,(10+Math.max(0,(d.lvl-a.lvl)*3))*xpScale(a,d));
   if(d.hp<=0)await kill(d,a);
   await wait(scene?30:160);
 }
@@ -3299,7 +3333,7 @@ async function kill(d,by){
     else if(d.kind==='carreta')await misFail('¡LA CARRETA HA CAÍDO!');
     else if(d.kind==='totem'&&!enemies().some(u=>u.kind==='totem')){await misWin('¡TÓTEMS DERRIBADOS!');return}}
   if(d.team==='e'&&!d.obj&&FOES[d.kind])statAdd('f_'+d.kind);
-  if(d.team==='e'){if(by){stat(by,'k');if(d.boss){stat(by,'bk');B.bossBy=by}}B.kills++;run.kills++;statAdd('kills');if(by&&by.team==='p'){gainXP(by,30+(d.boss?60:0));const lo=(has(by,'saqueo2')?25:has(by,'saqueo')?15:0)+(gSp(by,'oro')?10:0)+(has(by,'t_botin')?12:0);if(lo){B.loot+=lo;float(by,'+'+lo+' oro','#e3b341')}}}
+  if(d.team==='e'){if(by){stat(by,'k');if(d.boss){stat(by,'bk');B.bossBy=by}}B.kills++;run.kills++;statAdd('kills');if(by&&by.team==='p'){gainXP(by,(30+(d.boss?60:0))*xpScale(by,d));const lo=(has(by,'saqueo2')?25:has(by,'saqueo')?15:0)+(gSp(by,'oro')?10:0)+(has(by,'t_botin')?12:0);if(lo){B.loot+=lo;float(by,'+'+lo+' oro','#e3b341')}}}
   else if(!d.summon&&!(d.rescued&&!run.squad.includes(d))){run.fallen.push(d);run.squad=run.squad.filter(s=>s!==d);for(const sl in (d.gear||{}))unequip(d,sl);await bondGrief(d)}
 }
 
@@ -3318,8 +3352,10 @@ const PHASE2={
     for(const p of ps)if(man(p,u)<=3&&!p.rooted){p.rooted=1;float(p,'CONGELADO','#9fe0ff',7)}const h=Math.ceil(u.mhp*.1);u.hp=Math.min(u.mhp,u.hp+h);float(u,'+'+h,'#9fe0ff');await wait(500)}},
   faraon:{t:'¡DESPERTAD, SIERVOS!',q:'Los sarcófagos se abren…',run:async u=>{const sp=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(B.m[y][x]==='c'){const f=freeNear(x,y,1,(a,b)=>!sp.some(([c,d])=>c===a&&d===b));if(f[0])sp.push(f[0])}
     sp.sort(()=>Math.random()-.5);await spawnFoes(['momia','momia'],sp.length>=2?sp:freeNear(u.x,u.y,2),u.lvl-3)}},
+  capitan:{t:'¡TODOS A CUBIERTA!',q:'El mar siempre cobra lo suyo.',run:async u=>{const ps=players();const fl=floorTiles((x,y)=>y<ROWS-2&&ps.some(p=>Math.abs(p.x-x)+Math.abs(p.y-y)===1)).sort(()=>Math.random()-.5).slice(0,8);retile(fl,'h');sfx('acid');await wait(400);await spawnFoes(['ahogado','ahogado'],freeNear(u.x,u.y,2),u.lvl-3)}},
   demonio:{t:'¡LA LAVA DESPIERTA!',q:'Todo arderá.',run:async u=>{B.lavaRise=1;u.atk+=1;float(u,'+1 ATQ','#ff9a4a',8);await lavaRise(4)}},
 };
+async function tideTick(){B.tideUp=!B.tideUp;const c=B.tide[(B.tide.length/2)|0];if(c)await camTo(c[0],c[1]);retile(B.tide,B.tideUp?'h':'a');sfx('acid');await banner(B.tideUp?'🌊 ¡SUBE LA MAREA!':'🌊 BAJA LA MAREA','#7ac8e8');tip('marea')}
 async function lavaRise(n=3){const fl=floorTiles((x,y)=>y<ROWS-2&&DIRS.some(([dx,dy])=>inb(x+dx,y+dy)&&B.m[y+dy][x+dx]==='l')&&!(unitAt(x,y)&&unitAt(x,y).team==='p')).sort(()=>Math.random()-.5).slice(0,n);
   if(!fl.length)return;retile(fl,'l');sfx('explode');B.shake=performance.now()+250;await wait(450)}
 PHASE2.cronista={t:'¡LA TINTA SE DERRAMA!',q:'Si no hay caídos, los escribiré yo.',run:async u=>{u.atk+=2;float(u,'+2 ATQ','#9fb0ff',8);u.hp=Math.min(u.mhp,u.hp+Math.round(u.mhp*.15));await spawnFoes(['cultista','cultista'],freeNear(u.x,u.y,2),u.lvl-2)}};
@@ -3420,7 +3456,7 @@ async function endTurn(){
     if(M.t==='totems'){const tt=enemies().filter(u=>u.kind==='totem');if(tt.length){let h=false;for(const e of enemies())if(e.kind!=='totem'&&e.hp<e.mhp){const v=Math.min(4,e.mhp-e.hp);e.hp+=v;float(e,'+'+v+' 🗿','#c8a0ff',7);h=true}if(h)await wait(350);
       if(B.turn%3===0){const t0=pick(tt),sp=freeNear(t0.x,t0.y,1);const pool=Object.keys(FOES).filter(k=>!FOES[k].boss&&FOES[k].reg===B.biome);if(pool.length&&sp.length){await camTo(t0.x,t0.y);await spawnFoes([pick(pool)],sp,1+Math.floor((B.stage-1)*.6)+DF().lvl)}}}}}
   await banner('TURNO ENEMIGO','#e0524a');
-  await bossCheck();if(B.lavaRise)await lavaRise(1);
+  await bossCheck();if(B.lavaRise)await lavaRise(1);if(B.tide&&B.turn%2===0)await tideTick();
   for(const e of enemies())e.shield=0;
   await terrainTick('e');if(await checkEnd())return;
   const list=enemies().sort((a,b)=>nearest(a)-nearest(b));
@@ -3724,7 +3760,7 @@ function lavaFx(g,x,y,now,tx,ty){
   for(let i=0;i<2;i++){const ph=((now/900+i*.5+tx*.31+ty*.17)%1),bx=x+5+((tx*7+ty*13+i*11)%14),by=y+6+((tx*5+ty*3+i*9)%12);
     if(ph<.7){g.beginPath();g.arc(bx,by,.4+ph*1.2,0,2*PI);g.fillStyle=`rgba(255,230,120,${.8-ph})`;g.fill()}}
 }
-const LIGHT={pradera:['rgba(255,236,180,.12)','rgba(20,40,100,.14)'],cienaga:['rgba(200,230,160,.05)','rgba(10,30,24,.26)'],tundra:['rgba(255,255,255,.12)','rgba(60,90,160,.16)'],desierto:['rgba(255,214,140,.16)','rgba(130,60,20,.14)'],volcan:['rgba(30,8,10,.22)','rgba(255,70,20,.18)']};
+const LIGHT={pradera:['rgba(255,236,180,.12)','rgba(20,40,100,.14)'],cienaga:['rgba(200,230,160,.05)','rgba(10,30,24,.26)'],tundra:['rgba(255,255,255,.12)','rgba(60,90,160,.16)'],desierto:['rgba(255,214,140,.16)','rgba(130,60,20,.14)'],costa:['rgba(220,250,255,.1)','rgba(10,50,90,.18)'],volcan:['rgba(30,8,10,.22)','rgba(255,70,20,.18)']};
 function render(now){
   const dt=Math.min(60,now-(render.last||now));render.last=now;
   stepTweens(now);
@@ -3853,7 +3889,7 @@ function render(now){
 }
 
 // ---------- partículas de ambiente (coordenadas normalizadas 0..1) ----------
-const AMB_N={pradera:20,cienaga:26,tundra:90,desierto:30,volcan:56,interior:24,niebla:14,noche:22};
+const AMB_N={pradera:20,cienaga:26,tundra:90,desierto:30,costa:24,volcan:56,interior:24,niebla:14,noche:22};
 const ambKey=()=>B&&B.wx?B.wx:B&&B.th&&!THEMES[B.th].out?(B.th==='forja'?'volcan':'interior'):B?B.biome:'pradera';
 function ambNew(b,init){const r=FXR,y0=init?r():-.03;
   switch(b){
@@ -3863,6 +3899,7 @@ function ambNew(b,init){const r=FXR,y0=init?r():-.03;
     case'niebla':return{k:'fog',x:init?r():-.3,y:r(),vx:.000012+r()*.00001,vy:0,s:28+r()*30,ph:r()*6};
     case'noche':return{k:'fly',x:r(),y:r(),vx:0,vy:0,s:.5+r()*.4,ph:r()*6};
     case'interior':return{k:'mote',x:r(),y:r(),vx:0,vy:0,s:.4+r()*.5,ph:r()*6};
+    case'costa':return{k:'mote',x:init?r():-.05,y:r(),vx:.00005+r()*.00005,vy:-.000005,s:.5+r()*.6,ph:r()*6};
     case'cienaga':return{k:'fly',x:r(),y:r(),vx:0,vy:0,s:.6+r()*.5,ph:r()*6};
     default:return r()<.45?{k:'leaf',x:r(),y:y0,vx:.00002,vy:.00003+r()*.00003,s:.8+r()*.6,ph:r()*6}:{k:'mote',x:r(),y:r(),vx:0,vy:0,s:.4+r()*.4,ph:r()*6};
   }}
@@ -3899,6 +3936,7 @@ const SBG={
   cienaga:{sky:['#3e5e58','#b4c4a0'],far:'#5a7266',mid:'#3a563c',mid2:'#26402c',gr:['#62723a','#2a381c'],sun:'#eef4c4'},
   tundra:{sky:['#6fa4dc','#eef6ff'],far:'#b4c8e2',mid:'#e6eef8',mid2:'#2f5e50',gr:['#f4f8fd','#aec2dc'],sun:'#ffffff'},
   desierto:{sky:['#e48e4e','#fde6ae'],far:'#cc8c58',mid:'#e2ae6c',mid2:'#c48a4e',gr:['#eed092','#b48650'],sun:'#fff4c8'},
+  costa:{sky:['#4a9ad6','#e6f4f8'],far:'#2e7eaa',mid:'#6aa456',mid2:'#3e7a40',gr:['#8ab85a','#4a7a36'],sun:'#fffbe8'},
   volcan:{sky:['#1a0c10','#8e3418'],far:'#3a1e1e',mid:'#2a1816',mid2:'#1a100e',gr:['#5c4c46','#221a18'],sun:'#ff7a2a'}};
 function ridge(g,W,base,amp,col,seed,step,rough,bottom){const r=rng(seed);let h=r();g.beginPath();g.moveTo(-10,bottom);
   for(let x=-10;x<=W+step;x+=step){h=clamp(h+(r()-.5)*rough,0,1);g.lineTo(x,base-h*amp)}g.lineTo(W+10,bottom);g.closePath();g.fillStyle=col;g.fill()}
@@ -3906,7 +3944,7 @@ function bgTree(g,x,y,h,b){const P=()=>g.beginPath();
   if(b==='tundra'){g.fillStyle='#4a3424';g.fillRect(x-h*.04,y-h*.2,h*.08,h*.2);
     for(let i=0;i<3;i++){const w=h*(.34-.08*i),by=y-h*(.14+.26*i),ty=by-h*.4;P();g.moveTo(x-w,by);g.lineTo(x,ty);g.lineTo(x+w,by);g.closePath();g.fillStyle=i%2?'#2a5a46':'#326a52';g.fill();
       P();g.moveTo(x-w*.7,by-h*.06);g.lineTo(x,ty);g.lineTo(x+w*.7,by-h*.06);g.quadraticCurveTo(x,by-h*.2,x-w*.7,by-h*.06);g.fillStyle='rgba(250,252,255,.95)';g.fill()}}
-  else if(b==='desierto'){g.strokeStyle='#8a5a30';g.lineWidth=h*.07;g.lineCap='round';P();g.moveTo(x,y);g.quadraticCurveTo(x+h*.12,y-h*.5,x+h*.2,y-h*.95);g.stroke();
+  else if(b==='desierto'||b==='costa'){g.strokeStyle='#8a5a30';g.lineWidth=h*.07;g.lineCap='round';P();g.moveTo(x,y);g.quadraticCurveTo(x+h*.12,y-h*.5,x+h*.2,y-h*.95);g.stroke();
     for(let i=0;i<6;i++){const a=-PI/2+(i-2.5)*.6,ex=x+h*.2+Math.cos(a)*h*.5,ey=y-h*.95+Math.sin(a)*h*.28+h*.12;P();g.moveTo(x+h*.2,y-h*.95);g.quadraticCurveTo((x+h*.2+ex)/2,y-h*1.1,ex,ey);g.lineWidth=h*.06;g.strokeStyle=i%2?'#3f8a3a':'#56a448';g.stroke()}}
   else if(b==='volcan'){g.strokeStyle='#2e2220';g.lineCap='round';for(const[x1,y1,x2,y2,w]of[[0,0,0,-.75,.07],[0,-.45,-.3,-.8,.04],[0,-.6,.32,-.95,.04],[0,-.75,.06,-1,.03]]){P();g.moveTo(x+x1*h,y+y1*h);g.lineTo(x+x2*h,y+y2*h);g.lineWidth=w*h;g.stroke()}}
   else{const dark=b==='cienaga';g.fillStyle='#5a3a20';g.fillRect(x-h*.05,y-h*.45,h*.1,h*.45);
@@ -3943,6 +3981,9 @@ function sceneBg(){
     gr=g.createRadialGradient(W*.49,GY*.34,0,W*.49,GY*.34,W*.18);gr.addColorStop(0,'rgba(255,170,60,.9)');gr.addColorStop(1,'rgba(255,80,20,0)');g.fillStyle=gr;g.fillRect(W*.3,GY*.15,W*.4,GY*.4);
     g.strokeStyle='rgba(255,120,30,.8)';g.lineWidth=S*.6;P();g.moveTo(W*.47,GY*.35);g.quadraticCurveTo(W*.44,GY*.6,W*.4,GY*.86);g.stroke();
     for(let i=0;i<10;i++){const px=W*.49+(r()-.3)*W*.1+i*W*.012,py=GY*.3-i*GY*.035;P();g.arc(px,py,S*(2+i*.5),0,2*PI);g.fillStyle=`rgba(40,30,32,${.5-i*.04})`;g.fill()}}
+  else if(b==='costa'){gr=g.createLinearGradient(0,GY*.55,0,GY);gr.addColorStop(0,'#3a8ec0');gr.addColorStop(1,'#1e5e8e');g.fillStyle=gr;g.fillRect(0,GY*.55,W,GY*.45+2);
+    g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=S*.25;for(let i=0;i<14;i++){const wx=r()*W,wy=GY*(.6+r()*.35);P();g.moveTo(wx,wy);g.quadraticCurveTo(wx+S*2,wy-S*.6,wx+S*4,wy);g.stroke()}
+    P();g.moveTo(W*.7,GY*.6);g.lineTo(W*.74,GY*.42);g.lineTo(W*.75,GY*.6);g.closePath();g.fillStyle='rgba(30,40,50,.5)';g.fill();g.fillRect(W*.66,GY*.6,W*.12,S*.8)}
   else if(b==='desierto'){for(const[x0,w,h]of[[.05,.22,.2],[.55,.3,.26],[.85,.18,.15]]){P();g.moveTo(W*x0,GY);g.lineTo(W*x0+W*.03,GY*(1-h)*.92+GY*.08);g.lineTo(W*(x0+w)-W*.03,GY*(1-h)*.92+GY*.08);g.lineTo(W*(x0+w),GY);g.closePath();g.fillStyle=Pl.far;g.fill();g.fillStyle='rgba(120,50,20,.25)';g.fillRect(W*x0+W*.03,GY*(1-h)*.92+GY*.08+S*2,W*w-W*.06,S*.8)}}
   else{ridge(g,W,GY*.64,GY*.34,Pl.far,B.seed,W/30,.5,GY+2);
     if(b==='tundra'||b==='pradera'){g.save();g.beginPath();g.rect(0,0,W,GY*.43);g.clip();ridge(g,W,GY*.64,GY*.34,b==='tundra'?'#ffffff':'#eef4fa',B.seed,W/30,.5,GY+2);g.restore()}
@@ -4165,9 +4206,9 @@ $('#mAnim').onclick=()=>{ANIM_ON=!ANIM_ON;try{localStorage.setItem('cda_anim',AN
 const SAGA=(()=>{const d={runs:0,ends:0,free:false,bw:{},bl:{},bk:{},reach:0,pages:{},last:null,rum:-1};try{return Object.assign(d,JSON.parse(localStorage.getItem('cda_saga')||'{}'))}catch(e){return d}})();
 function sagaSave(){if(run&&run.test)return;try{localStorage.setItem('cda_saga',JSON.stringify(SAGA))}catch(e){}}
 const STORY_ON=()=>!window.NO_STORY&&!isEndless();
-const LORDS=['jefe','reylagarto','reina','faraon','demonio'];
-const RNAME={pradera:'las Praderas',cienaga:'las Ciénagas',tundra:'la Tundra helada',desierto:'el Desierto',volcan:'el Volcán'};
-const ORD=['primera','segunda','tercera','cuarta','quinta'];
+const LORDS=['jefe','reylagarto','reina','faraon','capitan','demonio'];
+const RNAME={pradera:'las Praderas',cienaga:'las Ciénagas',tundra:'la Tundra helada',desierto:'el Desierto',costa:'la Costa',volcan:'el Volcán'};
+const ORD=['primera','segunda','tercera','cuarta','quinta','sexta'];
 const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
 const topHero=()=>{const s=(run&&run.squad)||[];return s.slice().sort((a,b)=>stOf(b).k-stOf(a).k||b.lvl-a.lvl)[0]};
 const squadTxt=()=>andList(run.squad.map(u=>`${u.name} (${u.cls.toLowerCase()})`));
@@ -4214,10 +4255,19 @@ const LORD_TX={
           'Ah, la compañía que vuelve. Siempre vuelve. Igual que yo.'],
     fall:['El libro... buscad el libro... el que escribe vuestras hazañas... no es vuestro amigo...',
           'Mi esquirla. La última antes del fuego. Allí os espera quien lo empezó todo.']},
+  capitan:{
+    meet:['Bienvenidos a bordo, marineros de agua dulce. Mi barco se hundió con la quinta esquirla en la bodega, y desde entonces nadie baja a la playa sin pagar el peaje.',
+          'Oíd la marea, {h}. Cada ola trae a uno de los míos de vuelta. ¿Cuántos de los vuestros sabrán nadar con la armadura puesta?'],
+    won:['La {prev} duerme en mi bodega, con los peces. Les guardé un sitio cerca de la esquirla. Me gusta tener compañía.',
+         'El mar se llevó a la {prev} sin hacer ruido. A vosotros os oiré gritar, por lo menos.'],
+    lost:['Me hundisteis una vez. El mar me escupió otra vez a la orilla. El mar es así de rencoroso.',
+          'Otra vez vosotros. Esta vez he cargado los cañones con vuestros nombres.'],
+    fall:['El mar... por fin... me deja dormir... Decidle al Cronista... que su tinta... también se moja.',
+          'Coged la esquirla. Pesa como un ancla. Y os hundirá igual, si no tenéis cuidado.']},
   demonio:{
     meet:['¡Por fin! Cuatro esquirlas. Yo soy el fuego de la Forja, el que templó la corona. Traédmelas... y os dejaré arder deprisa.',
           'Huelo el acero en vuestras bolsas. Cuatro pedazos de corona que gritan por volver a ser uno. ¿No los oís?'],
-    won:['La {prev} llegó con cuatro esquirlas. De ellos quedan cenizas y una página en blanco. ¿Sabéis quién escribió la siguiente? Vosotros, ahora mismo.',
+    won:['La {prev} llegó con cinco esquirlas. De ellos quedan cenizas y una página en blanco. ¿Sabéis quién escribió la siguiente? Vosotros, ahora mismo.',
          'Cada vez que una compañía arde aquí, el Cronista moja la pluma y empieza otra vez. ¿Nunca os lo habéis preguntado?'],
     lost:['Me apagasteis una vez. ¿Y qué? El fuego vuelve siempre que alguien escribe la palabra «fuego».',
           'Ya sé cómo termina esto. Lo he leído. Vosotros no.'],
@@ -4231,17 +4281,18 @@ const LORD_TX={
 };
 // páginas perdidas: se desbloquean la primera vez que cae cada jefe y con cada final
 const PAGES={
-  jefe:['I · El capitán','Antes de ser el Señor de la Guerra fue capitán de la guardia del Rey Forjador. Su compañía, la del Primer Acero, fue la primera en reunir las cinco esquirlas. Nadie sabe qué pasó en la Forja. Él volvió solo, con una esquirla en el pecho y sin recordar su propio nombre.'],
+  jefe:['I · El capitán','Antes de ser el Señor de la Guerra fue capitán de la guardia del Rey Forjador. Su compañía, la del Primer Acero, fue la primera en reunir las seis esquirlas. Nadie sabe qué pasó en la Forja. Él volvió solo, con una esquirla en el pecho y sin recordar su propio nombre.'],
   reylagarto:['II · El barquero','Una esquirla cayó en la barca de un barquero de las Ciénagas. El barro hizo el resto. Dicen que todavía cobra su moneda: una por cada compañía que no vuelve.'],
   reina:['III · La hija del rey','El Rey Forjador no hizo la corona para gobernar, sino para escribir: quien la lleva escribe la historia, y la historia obedece. Su hija lo descubrió, y se heló el corazón para no oír a la esquirla que le tocó.'],
   faraon:['IV · El libro sin autor','La corona es más vieja que el rey. El Rey Forjador encontró su forma dibujada en un libro sin autor, con todas las páginas en blanco salvo la primera.'],
-  demonio:['V · El fuego de la Forja','El demonio es el fuego que templó la corona. Nunca la quiso: quería que la historia terminara. Pero cada vez que una compañía arde a sus pies, la Crónica vuelve a empezar.'],
-  fin1:['VI · La primera vez','Una compañía arrojó las cinco esquirlas al fuego y la corona se deshizo. Y aun así, a la mañana siguiente, la primera página del libro volvía a estar en blanco.'],
-  fin2:['VII · El reflejo','En el fuego de la Forja no hay un demonio. Hay un anciano con los dedos manchados de tinta, escribiendo cada paso de cada compañía.'],
-  fin3:['VIII · La última línea','El Cronista era el Rey Forjador, escondido en la tinta de su propio libro. Una compañía le quitó la pluma y escribió el final ella misma. Desde entonces, nadie escribe este libro por encargo.'],
+  capitan:['V · El naufragio','El Rey Forjador mandó una esquirla al otro lado del mar para esconderla del resto. El barco se hundió en la primera tormenta. Su capitán juró no soltarla nunca, y el mar, que escucha los juramentos, le tomó la palabra.'],
+  demonio:['VI · El fuego de la Forja','El demonio es el fuego que templó la corona. Nunca la quiso: quería que la historia terminara. Pero cada vez que una compañía arde a sus pies, la Crónica vuelve a empezar.'],
+  fin1:['VII · La primera vez','Una compañía arrojó las seis esquirlas al fuego y la corona se deshizo. Y aun así, a la mañana siguiente, la primera página del libro volvía a estar en blanco.'],
+  fin2:['VIII · El reflejo','En el fuego de la Forja no hay un demonio. Hay un anciano con los dedos manchados de tinta, escribiendo cada paso de cada compañía.'],
+  fin3:['IX · La última línea','El Cronista era el Rey Forjador, escondido en la tinta de su propio libro. Una compañía le quitó la pluma y escribió el final ella misma. Desde entonces, nadie escribe este libro por encargo.'],
 };
-PAGES.secreto=['IX · La pluma rota','Una compañía llegó a la Forja sin un solo caído. El Cronista no tenía páginas que escribir, así que bajó a escribirlas él mismo. Perdió. Su pluma, partida en dos, sigue clavada en la mesa de la Forja.'];
-const PAGE_ORDER=['jefe','reylagarto','reina','faraon','demonio','fin1','fin2','fin3','secreto'];
+PAGES.secreto=['X · La pluma rota','Una compañía llegó a la Forja sin un solo caído. El Cronista no tenía páginas que escribir, así que bajó a escribirlas él mismo. Perdió. Su pluma, partida en dos, sigue clavada en la mesa de la Forja.'];
+const PAGE_ORDER=['jefe','reylagarto','reina','faraon','capitan','demonio','fin1','fin2','fin3','secreto'];
 
 // rumores de taberna: dependen de lo que ha pasado en partidas anteriores
 function rumor(){
@@ -4265,7 +4316,7 @@ function rumor(){
 const STW=192,STH=108,STB=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 // cielo arriba, cielo abajo, montañas, suelo, suelo oscuro
 const STPAL={pradera:['#5d97cf','#cfe7ef','#6f9a7a','#5b8a4a','#3d6532'],cienaga:['#46604f','#a3b48f','#3f5b47','#4a6248','#2c3e2c'],tundra:['#7d9fc6','#eef4fa','#a9bed3','#dfe9f3','#a6bad0'],
-  desierto:['#d9864a','#f6d79c','#c07a4c','#d8b070','#a77a48'],volcan:['#1e0a0c','#8a2a18','#3a2020','#3a2622','#1c100e'],noche:['#0b0d20','#2b2752','#1b2036','#1d2a22','#0e150f'],
+  desierto:['#d9864a','#f6d79c','#c07a4c','#d8b070','#a77a48'],costa:['#4f94cf','#dff1f6','#3a7aa0','#7aac58','#4a7a3a'],volcan:['#1e0a0c','#8a2a18','#3a2020','#3a2622','#1c100e'],noche:['#0b0d20','#2b2752','#1b2036','#1d2a22','#0e150f'],
   forja:['#120404','#6a1a0c','#2a100c','#2a140e','#0e0605'],ocaso:['#3a3a78','#f0a868','#6a4a6a','#5b7a42','#34502a']};
 const rgbOf=h=>{const n=parseInt(h.slice(1,7),16);return[n>>16,n>>8&255,n&255]};
 function stBg(g,pal,seed=1,{stars=false,hills=true}={}){
@@ -4317,9 +4368,9 @@ function stPaint(cv,a){const g=cv.getContext('2d');g.imageSmoothingEnabled=false
   const company=(R=2,base=104,cx=STW/2)=>{const n=Math.min(sq.length,6),sp=n>4?30:40;sq.slice(0,6).forEach((u,i)=>stSpr(g,sprKey(u),cx+(i-(n-1)/2)*sp,base,R))};
   switch(a.sc){
     case'crown':stBg(g,'noche',seed,{stars:true});stGlow(g,96,46,60,'#ffd27a',.5);stCrown(g,96,46,3);break;
-    case'shatter':stBg(g,'noche',seed,{stars:true});for(let k=0;k<5;k++)stGlow(g,96+(k-2)*20,40-Math.abs(k-2)*5,16,'#9fd0ff',.5);stCrown(g,96,48,3,9);break;
+    case'shatter':stBg(g,'noche',seed,{stars:true});for(let k=0;k<6;k++)stGlow(g,96+(k-2.5)*18,40-Math.abs(k-2.5)*4,16,'#9fd0ff',.5);stCrown(g,96,48,3,9);break;
     case'lords':stBg(g,'volcan',seed,{hills:true});stGlow(g,96,70,90,'#ff5a2a',.25);
-      LORDS.forEach((k,i)=>stSpr(g,k,22+i*37,100-(i===4?0:Math.abs(i-2)*3),2,{flip:i>=2,dark:i===4?'#0a0406':null,rim:i===4?'#ff6a2a':null}));break;
+      LORDS.forEach((k,i)=>{const z=i===LORDS.length-1;stSpr(g,k,18+i*31,100-(z?0:Math.abs(i-2)*3),2,{flip:i>=3,dark:z?'#0a0406':null,rim:z?'#ff6a2a':null})});break;
     case'company':stBg(g,a.bio||'pradera',seed);company();break;
     case'book':stBg(g,'noche',seed,{stars:false,hills:false});g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,0,STW,STH);stBook(g,96,58,!a.dim);if(a.dim){g.fillStyle='rgba(10,4,20,.45)';g.fillRect(0,0,STW,STH)}break;
     case'region':stBg(g,a.bio,seed,{stars:a.bio==='volcan'});if(a.bio==='volcan')stFire(g,seed,96);company(2,104,76);break;
@@ -4355,20 +4406,20 @@ function storyIntro(){if(isEndless())return Promise.resolve();
   const P=[],L=SAGA.last;
   if(!SAGA.runs){
     P.push({who:CR,art:{sc:'crown'},tx:'Hace cien inviernos, el Rey Forjador templó una corona en el corazón del Volcán. La llamaron la Corona de Acero, y quien la llevaba no gobernaba la tierra: escribía su historia.'});
-    P.push({who:CR,art:{sc:'shatter'},tx:'El día que el rey murió, la corona estalló en cinco esquirlas. Cinco señores las recogieron, y cada uno de ellos se convirtió en un tirano.'});
-    P.push({who:CR,art:{sc:'lords'},tx:'El Señor de la Guerra, en las Praderas. El Rey Lagarto, en las Ciénagas. La Reina del Hielo, en la Tundra. El Faraón no muerto, en el Desierto. Y en el Volcán, algo que ya no tiene nombre.'});
-    P.push({who:CR,art:{sc:'company'},tx:`Yo soy el Cronista. Escribo lo que pasa, nada más. Esta página es para la ${run.company}: ${squadTxt()}. Reunid las cinco esquirlas, llevadlas a la Forja y deshaced la corona.`});
+    P.push({who:CR,art:{sc:'shatter'},tx:'El día que el rey murió, la corona estalló en seis esquirlas. Seis señores las recogieron, y cada uno de ellos se convirtió en un tirano.'});
+    P.push({who:CR,art:{sc:'lords'},tx:'El Señor de la Guerra, en las Praderas. El Rey Lagarto, en las Ciénagas. La Reina del Hielo, en la Tundra. El Faraón no muerto, en el Desierto. El Capitán Ahogado, en la Costa. Y en el Volcán, algo que ya no tiene nombre.'});
+    P.push({who:CR,art:{sc:'company'},tx:`Yo soy el Cronista. Escribo lo que pasa, nada más. Esta página es para la ${run.company}: ${squadTxt()}. Reunid las seis esquirlas, llevadlas a la Forja y deshaced la corona.`});
     P.push({who:CR,art:{sc:'book'},tx:'Una advertencia: este libro recuerda a todos los que lo intentaron. Que vuestros nombres merezcan la tinta.'});
   }else{
     let t;
     if(SAGA.free)t='Ya nadie escribe este libro por encargo. Lo escriben las compañías, cada una a su manera. Y siempre hay una más dispuesta a intentarlo.';
-    else if(L&&L.won)t=`La ${L.co} llevó las cinco esquirlas a la Forja. Lo escribí yo mismo. Y sin embargo, esta mañana, el libro se abrió otra vez por la primera página.`;
+    else if(L&&L.won)t=`La ${L.co} llevó las seis esquirlas a la Forja. Lo escribí yo mismo. Y sin embargo, esta mañana, el libro se abrió otra vez por la primera página.`;
     else if(L&&L.by)t=`La ${L.co} llegó hasta ${RNAME[L.reg]||'muy lejos'}, en la etapa ${L.st}. Allí la esperaba ${FOES[L.by]?lordN(L.by):L.by}. Sus nombres están en el Salón de la Fama, y en ninguna otra parte.`;
     else if(L)t=`La ${L.co} cayó en ${RNAME[L.reg]||'el camino'}, en la etapa ${L.st}, lejos de cualquier gloria. Así son los caminos.`;
     else t='Otra página en blanco. Otra compañía. Las esquirlas siguen esperando.';
     P.push({who:SAGA.free?'La Crónica':CR,art:{sc:'book',dim:!!(L&&!L.won)},tx:t});
     P.push({who:SAGA.free?'La Crónica':CR,art:{sc:'company',bio:'noche'},tx:rumor()});
-    P.push({who:SAGA.free?'La Crónica':CR,art:{sc:'company'},tx:`Nueva página: la ${run.company}. ${squadTxt()}. ${SAGA.runs>=2&&!SAGA.free?'¿Seréis vosotros quienes terminen esta historia?':'Cinco esquirlas. Una Forja. Adelante.'}`});
+    P.push({who:SAGA.free?'La Crónica':CR,art:{sc:'company'},tx:`Nueva página: la ${run.company}. ${squadTxt()}. ${SAGA.runs>=2&&!SAGA.free?'¿Seréis vosotros quienes terminen esta historia?':'Seis esquirlas. Una Forja. Adelante.'}`});
   }
   SAGA.runs++;sagaSave();return story(P)}
 
@@ -4377,13 +4428,14 @@ const REG_TX={
   cienaga:['Las Ciénagas. Aquí el agua no refleja el cielo: refleja lo que temes. En algún lugar del barro, el Rey Lagarto cuenta monedas.','Las Ciénagas, otra vez. El barro recuerda las botas de otras compañías.'],
   tundra:['La Tundra helada. El viento corta las palabras por la mitad. Dicen que la Reina del Hielo no ha hablado con nadie en cien años.','La Tundra. Bajo la nieve hay estatuas que antes fueron compañías.'],
   desierto:['El Desierto. Aquí el sol no calienta: juzga. El Faraón no muerto reinaba en estas arenas antes de que existiera la corona.','El Desierto. Las dunas cambian de sitio, pero los huesos siempre son los mismos.'],
-  volcan:['El Volcán. La Forja está arriba, donde la montaña respira fuego. Las cuatro esquirlas tiemblan en vuestras bolsas.','El Volcán. Huele a hierro y a páginas quemadas. La Forja os espera, como espera a todos.'],
+  costa:['La Costa de los Naufragios. El mar devuelve a la orilla barcos, huesos y, a veces, a sus tripulantes, que aún no saben que están muertos. El Capitán Ahogado manda en esta marea.','La Costa. La marea sube y baja, pero los ahogados siempre vuelven a la playa.'],
+  volcan:['El Volcán. La Forja está arriba, donde la montaña respira fuego. Las cinco esquirlas tiemblan en vuestras bolsas.','El Volcán. Huele a hierro y a páginas quemadas. La Forja os espera, como espera a todos.'],
 };
 function storyRegion(ri){if(isEndless())return Promise.resolve();
   if(ri>=REGIONS.length){if(ri===REGIONS.length&&run.ended)return story([{who:SAGA.free?'La Crónica':CR,art:{sc:'region',bio:biomeOf(run.stage+1),seed:ri},tx:'Más allá de los mapas. Aquí no hay esquirlas ni coronas: sólo leyendas que nadie ha escrito todavía.'}]);return Promise.resolve()}
   if(ri<1)return Promise.resolve();
   const b=REGIONS[ri],first=SAGA.reach<ri;SAGA.reach=Math.max(SAGA.reach,ri);sagaSave();
-  const sh=ri,left=5-ri;
+  const sh=ri,left=LORDS.length-ri;
   return story([{who:CR,art:{sc:'region',bio:b,seed:ri*3+1},tx:REG_TX[b][first?0:1]+` (${sh} ${sh>1?'esquirlas':'esquirla'} en la bolsa; ${left>1?'quedan '+left:'queda una'}.)`}])}
 
 // ---------- jefes ----------
@@ -4394,6 +4446,7 @@ const WILD_TX={
   reylagarto:['El agua siempre vuelve. Yo también.','Cada vez que caigo, el pantano me escupe de nuevo. ¿Y a vosotros?'],
   reina:['Morí de frío en un sueño. Desperté aquí, esperándoos.','El hielo no olvida a quien lo rompe. Ya van {w}.'],
   faraon:['La muerte es una puerta. La he cruzado tantas veces que ya ni llamo.','Mil años de paciencia. Unos pocos más no me pesan.'],
+  capitan:['El mar no se queda con nada para siempre. Ni siquiera conmigo.','Me habéis hundido {w} veces. Sigo saliendo a flote.'],
   demonio:['Más allá del mapa solo queda fuego. Y yo soy el fuego.','¿Seguís caminando? El camino no acaba. Nosotros tampoco.']};
 function storyBossMeet(){if(isEndless()){const k=bossKeyOf();if(!k||!WILD_TX[k])return Promise.resolve();const w=Math.max(1,regionIdx(B.stage));
     return story([{who:FOES[k].name,art:{sc:'boss',bio:B.biome,key:k,seed:B.stage},tx:pick(WILD_TX[k]).replace('{w}',w)}],true)}
@@ -4408,8 +4461,8 @@ function storyBossFall(k,bio,stage){if(isEndless())return Promise.resolve();
   if(!k||!LORD_TX[k]||stage>REGIONS.length*REGION_LEN)return Promise.resolve();
   const n=LORDS.indexOf(k)+1,newPage=!SAGA.pages[k];SAGA.bw[k]=(SAGA.bw[k]||0)+1;SAGA.pages[k]=1;sagaSave();
   const P=[{who:FOES[k].name,art:{sc:'fall',bio,key:k,seed:stage},tx:stFill(pick(LORD_TX[k].fall))}];
-  if(n<5)P.push({who:CR,art:{sc:'fall',bio,key:k,seed:stage},tx:`Así cayó ${lordN(k)}, y la ${ORD[n-1]} esquirla pasó a manos de la ${run.company}. ${n===4?'Sólo queda una, y está en el fuego.':`Quedan ${5-n}.`}`+(newPage?` 📜 Nueva página perdida: «${PAGES[k][0]}».`:'')});
-  else if(newPage)P.push({who:CR,art:{sc:'forge',split:9,seed:stage},tx:`La quinta esquirla. 📜 Nueva página perdida: «${PAGES[k][0]}».`});
+  if(n<LORDS.length)P.push({who:CR,art:{sc:'fall',bio,key:k,seed:stage},tx:`Así cayó ${lordN(k)}, y la ${ORD[n-1]} esquirla pasó a manos de la ${run.company}. ${n===LORDS.length-1?'Sólo queda una, y está en el fuego.':`Quedan ${LORDS.length-n}.`}`+(newPage?` 📜 Nueva página perdida: «${PAGES[k][0]}».`:'')});
+  else if(newPage)P.push({who:CR,art:{sc:'forge',split:9,seed:stage},tx:`La sexta esquirla. 📜 Nueva página perdida: «${PAGES[k][0]}».`});
   return story(P)}
 
 // ---------- el final (cambia las tres primeras veces) ----------
@@ -4417,13 +4470,13 @@ function storyEnding(){
   const h=topHero(),H=h?h.name:'La compañía',co=run.company,f=SAGA.free?3:Math.min(SAGA.ends,2),P=[];
   const fallen=(run.fallen||[]).map(u=>u.name);
   if(f===0){
-    P.push({who:CR,art:{sc:'forge',split:10},tx:`La ${co} subió a la Forja con las cinco esquirlas. El calor doblaba el aire. ${H} las sostuvo un momento, y por un instante todas susurraron a la vez una sola palabra: «escribe».`});
+    P.push({who:CR,art:{sc:'forge',split:10},tx:`La ${co} subió a la Forja con las seis esquirlas. El calor doblaba el aire. ${H} las sostuvo un momento, y por un instante todas susurraron a la vez una sola palabra: «escribe».`});
     P.push({who:CR,art:{sc:'forge',split:0},tx:`${H} las arrojó al fuego. El acero gritó como una campana rota, y la Corona de Acero se deshizo para siempre.`});
     P.push({who:CR,art:{sc:'end'},tx:`Las Praderas volvieron a sembrarse. En las Ciénagas alguien construyó un puente. La ${co} cobró su oro y se lo gastó, como hacen los mercenarios, en una taberna que todavía canta su nombre.`});
     P.push({who:CR,art:{sc:'book'},tx:'Así termina esta crónica. Escrita, como todas, por mi mano.'});
     P.push({who:CR,art:{sc:'book',dim:true},dark:true,tx:'...Y sin embargo, cuando fui a cerrar el libro, la primera página volvía a estar en blanco. Y la pluma, otra vez, en mi mano.'});
   }else if(f===1){
-    P.push({who:CR,art:{sc:'forge',split:10},tx:`Otra vez la Forja. Otra vez cinco esquirlas. La ${co} no lo sabía, pero no era la primera compañía en llegar hasta aquí. Yo sí lo sabía.`});
+    P.push({who:CR,art:{sc:'forge',split:10},tx:`Otra vez la Forja. Otra vez seis esquirlas. La ${co} no lo sabía, pero no era la primera compañía en llegar hasta aquí. Yo sí lo sabía.`});
     P.push({who:CR,art:{sc:'forge',split:10,scribe:true},tx:`Cuando ${H} se asomó al fuego, no vio llamas. Vio a un anciano inclinado sobre un libro, escribiendo cada uno de sus pasos. El anciano levantó la vista.`});
     P.push({who:'El anciano del fuego',art:{sc:'scribe'},tx:'«Dádmelas. Sin la corona, mi historia no tiene final. Con ella... por fin podría escribir uno.»'});
     P.push({who:CR,art:{sc:'forge',split:0},tx:`${H} no se las dio. Las arrojó al fuego, como la compañía anterior. El anciano suspiró. «No importa», dijo. «Siempre hay otra compañía.»`});
@@ -4521,11 +4574,11 @@ function victory(){
 }
 // la compañía llegó al final y decide cerrar su crónica
 function closeChronicle(){
-  chron(`Y así, con las cinco esquirlas en el fuego, se cerró la crónica de la ${run.company}.`);
+  chron(`Y así, con las seis esquirlas en el fuego, se cerró la crónica de la ${run.company}.`);
   SAGA.last={co:run.company,st:run.stage,reg:biomeOf(run.stage),by:null,won:true,fallen:run.fallen.map(u=>u.name)};sagaSave();saveHall();
   $('#overTitle').textContent='Fin de la Crónica';$('#overTitle').style.color='var(--gold)';
   $('#overChron').innerHTML=chronHTML(run,false);
-  $('#overLog').innerHTML=`<p>La <b class="gold">${run.company}</b> llevó las cinco esquirlas a la Forja (${DF().n}).</p>
+  $('#overLog').innerHTML=`<p>La <b class="gold">${run.company}</b> llevó las seis esquirlas a la Forja (${DF().n}).</p>
     <p>Batallas ganadas: <b>${run.battles}</b> · Enemigos derrotados: <b>${run.kills}</b> · Oro ganado: <b>${run.earned}</b></p>
     <p class="note">Caídos por el camino: ${run.fallen.map(f=>f.name+' el '+f.cls.toLowerCase()+' (Nv '+f.lvl+')').join(', ')||'ninguno'}</p><p>${unlockMsg()}</p>${awardFame()}`;
   B=null;show('s-over');clearSave()}
@@ -4550,7 +4603,7 @@ function defeat(){
 }
 // ---------- compartir el reto diario: texto (y una imagen si el móvil la acepta) ----------
 let shareRun=null;
-const REG_IC={pradera:'🌿',cienaga:'🐸',tundra:'❄️',desierto:'🏜️',volcan:'🌋'};
+const REG_IC={pradera:'🌿',cienaga:'🐸',tundra:'❄️',desierto:'🏜️',costa:'🌊',volcan:'🌋'};
 function shareText(r){const ri=regionIdx(Math.max(1,r.stage)),bar=REGIONS.map((k,i)=>i<ri?REG_IC[k]:i===ri?'⚔️':'⬛').join('')+(ri>=REGIONS.length?' ♾️':'');
   const dead=r.units.filter(u=>u.dead).length;
   const W=r.weekly&&WEEK_RULES.find(x=>x.k===r.rule);
@@ -4609,10 +4662,15 @@ const FOE_LORE={
   tirador:'Lanzas arrojadizas, buen ojo y la paciencia de quien ha esperado al sol toda la mañana.',
   cultista:'Rezan a la Forja y se tatúan las runas del Libro sin saber leerlas.',
   faraon:'Murió hace mil años y no se dio por enterado. La cuarta esquirla brilla en su cetro.',
+  ahogado:'Se hundieron con su barco y nadie les dijo que podían dejar de trabajar. Siguen achicando agua de un casco que ya no existe.',
+  triton:'Los tritones guardaban la costa mucho antes que los piratas. Ahora sirven al Capitán, y nadie sabe qué les prometió.',
+  arponero:'Cazaban ballenas. Ahora cazan compañías. Dicen que no notan la diferencia.',
+  sirena:'Canta para curar a los ahogados. Si la oyes cantar para ti, ya es tarde.',
+  capitan:'Se hundió con la quinta esquirla atada al pecho y el mar se negó a quedárselo. Manda en la Costa desde su galeón hundido.',
   orco:'Los orcos del Volcán dicen que los de las Praderas son unos blandos. Tienen razón.',
   diablillo:'Pequeños, rápidos y siempre riéndose de algo que solo ellos entienden.',
   golem:'Roca fundida con una sola orden grabada dentro: aguantar.',
-  demonio:'Lo despertó el Libro roto. Quiere las cinco esquirlas para reescribir el mundo con su letra.',
+  demonio:'Lo despertó el Libro roto. Quiere las seis esquirlas para reescribir el mundo con su letra.',
   cronista:'El que escribe la Crónica. Nadie sabe desde cuándo. Nadie sabe para quién.',
 };
 const foeKills=k=>(STATS['f_'+k]||0)+(STATS['b_'+k]||0);
@@ -4638,6 +4696,11 @@ const FOE_INFO={
   tirador:'Arquero del desierto: esquivo y con buen crítico.',
   cultista:'Magia de fuego a 1-2 casillas. Frágil.',
   faraon:'Jefe del Desierto: enorme defensa y se regenera. Usa magia y Puñalada.',
+  ahogado:'Anfibio y con buen crítico. Cruza el agua poco profunda sin frenarse.',
+  triton:'Anfibio con escudo: aguanta bien. Atácalo cuando salga del agua.',
+  arponero:'Ataca a 2-3 casillas con mucha fuerza. Frágil de cerca.',
+  sirena:'Magia a 1-2 casillas y cura a sus aliados. Elimínala primero.',
+  capitan:'Jefe de la Costa: anfibio y con mucho crítico. A media vida inunda el suelo a vuestro alrededor y llama a dos ahogados.',
   orco:'Mucha vida y golpes muy fuertes. Recíbelo con tanques o en terreno defensivo.',
   diablillo:'Pequeño demonio esquivo con magia. Camina sobre la lava sin quemarse.',
   golem:'Muy lento, pero con muchísima vida y defensa. Inmune a la lava.',
@@ -4833,7 +4896,7 @@ function modeUI(){for(const b of document.querySelectorAll('#dfMode button'))b.c
   const be=bestEndless(),rec=Object.keys(be).length?' Récords: '+Object.keys(DIFF).filter(k=>be[k]).map(k=>DIFF[k].n+' etapa '+be[k]).join(' · ')+'.':'';
   if(NEW_MODE==='weekly'){const w=weekRec(),R=weekRule();$('#dfModeD').innerHTML=`Desafío de la semana ${weekNo()}: la misma semilla para todos hasta el lunes, en Normal y sin final, con una regla especial: <b>${R.ic} ${R.n}</b> — ${R.d} Esta semana: ${w.best?'mejor etapa '+w.best:'sin récord'} · ${w.tries} ${w.tries===1?'intento':'intentos'}.`;return}
   if(NEW_MODE==='daily'){const d=dailyRec();$('#dfModeD').textContent=`Desafío de hoy (${d.day}): la misma compañía, los mismos mapas y los mismos enemigos para todos durante el día, en dificultad Normal y sin final. ¿Hasta qué etapa llegas? Hoy: ${d.best?'mejor etapa '+d.best:'sin récord'} · ${d.tries} ${d.tries===1?'intento':'intentos'}.`;return}
-  $('#dfModeD').textContent=NEW_MODE==='endless'?'Sin historia ni final: las regiones no se acaban nunca y, pasada la etapa 50, cada región los enemigos se hacen más duros. ¿Hasta dónde llegas?'+rec:'La historia de la Corona de Acero: cinco jefes, cinco esquirlas y un final en la etapa 50 (después puedes seguir).'}
+  $('#dfModeD').textContent=NEW_MODE==='endless'?'Sin historia ni final: las regiones no se acaban nunca y, pasada la etapa 60, cada región los enemigos se hacen más duros. ¿Hasta dónde llegas?'+rec:'La historia de la Corona de Acero: cinco jefes, cinco esquirlas y un final en la etapa 50 (después puedes seguir).'}
 for(const b of document.querySelectorAll('#dfMode button'))b.onclick=()=>{NEW_MODE=b.dataset.m;try{localStorage.setItem('cda_mode',NEW_MODE)}catch(e){}sfx('click');openDiff()};
 // «Nueva partida»: usa la primera ranura libre; si están las tres ocupadas, pregunta cuál sobrescribir
 $('#bNew').onclick=()=>{const free=allSlots().find(x=>!x.d);if(free){NEW_SLOT=free.i;openDiff()}else openSlots('new')};
@@ -4998,6 +5061,7 @@ const SONGS={
   cienaga:{root:52,sc:'phr',bpm:68,lead:'pluck',bass:'drone',prog:[0,1,0,6],perc:'slow'},
   tundra:{root:69,sc:'aeo',bpm:76,lead:'bell',bass:'drone',prog:[0,5,3,6],perc:'slow'},
   desierto:{root:62,sc:'hij',bpm:104,lead:'pluck',bass:'drone',prog:[0,1,0,6],perc:'darbuka'},
+  costa:{root:57,sc:'dor',bpm:100,lead:'flute',bass:'pluck',prog:[0,4,6,0],perc:'jig'},
   volcan:{root:50,sc:'phr',bpm:84,lead:'horn',bass:'drone',prog:[0,1,6,0],perc:'war'},
   cripta:{root:57,sc:'phr',bpm:62,lead:'bell',bass:'drone',prog:[0,1,5,0],perc:'slow'},
   asedio:{root:55,sc:'aeo',bpm:112,lead:'horn',bass:'pluck',prog:[0,5,6,4],perc:'war'},

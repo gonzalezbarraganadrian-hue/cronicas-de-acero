@@ -6,10 +6,10 @@ Roguelike táctico por turnos para móvil, con gráficos pixel art.
 - 12 clases con habilidades propias: Bárbaro, Pirata, Paladín, Brujo, Cazador, Caballero, Clérigo, Pícaro, Mago, Lancero, Monje y Druida.
 - Cada héroe evoluciona dos veces (nivel 10 y nivel 20) en las tabernas del mapa, pagando 200 y 400 de oro; después siguen subiendo de nivel sin tope: p. ej. Pícaro → Asesino → Ninja.
 - 6 héroes secretos que se desbloquean con retos (en el juego solo se ve su silueta y el reto, nunca el nombre): Espartano, Samurái, Ingeniero, Bardo (vuelve a hacer actuar a un aliado), Valquiria (vuela y cae en picado) y Alquimista (ácido que baja la DEF y destila pociones).
-- Combate en cuadrícula con terreno (bosque, colina, agua, fortín, pantano, arena, lava, nieve profunda y hielo) en mapas aleatorios grandes (10×14 a 10×18) que se recorren arrastrando.
+- Combate en cuadrícula con terreno (bosque, colina, agua, fortín, pantano, arena, lava, nieve profunda y hielo, y la marea de la Costa) en mapas aleatorios grandes (10×14 a 10×18) que se recorren arrastrando.
 - Escenas de combate cara a cara al atacar, con el paisaje de la región y el terreno de cada luchador (se pueden desactivar en el menú; toca para acelerar).
 - Mapas vivos: árboles que se mecen, nieve, ascuas, luciérnagas y arena según la región; los héroes respiran, saltan al andar y blanden el arma al atacar.
-- Regiones de 10 etapas: Praderas, Ciénagas, Tundra helada, Desierto y Volcán. Cada una tiene sus propios enemigos y su jefe; algunos congelan, se regeneran, son anfibios o inmunes a la lava.
+- Regiones de 10 etapas: Praderas, Ciénagas, Tundra helada, Desierto, Costa y Volcán. Cada una tiene sus propios enemigos y su jefe; algunos congelan, se regeneran, son anfibios o inmunes a la lava.
 - Los caídos no vuelven. Avanzas por un mapa de rutas ramificadas que se cruzan (escaramuza, élite, taberna 🍺, santuario, tesoro y eventos ❓ con decisiones: altar de sangre, mercader, herrero, tahúr…) hasta el jefe de la región. Curar a fondo, evolucionar y contratar mercenarios solo se puede en las tabernas 🍺 del mapa. El mercader 🧳 vende pociones (poción, gran poción, fuerza y piedra) que se guardan en la mochila y se usan en combate con «Objeto» (gasta la acción) o en el campamento las curativas.
 
 - Menú (☰) en combate y en el campamento: guardar, guía y salir. La partida se guarda sola en el campamento y se puede continuar desde la pantalla principal.
@@ -60,23 +60,82 @@ node tools/simulador/simular.js 200 facil,normal,dificil,pesadilla 3
 
 Argumentos: partidas por dificultad, dificultades y páginas en paralelo. Un cuarto argumento opcional carga un archivo JS de «variante» para probar cambios de equilibrio sin tocar el juego. Necesita Playwright con Chromium. El último informe queda en `tools/simulador/informe.md`. La IA juega peor que una persona, así que sirven más las comparaciones entre versiones que los números absolutos.
 
+## La Costa (región 5)
+
+Entre el Desierto y el Volcán está la **Costa de los Naufragios** (etapas 41–50). El Volcán pasa a ser la región 6 y la campaña termina en la etapa 60.
+
+- **Mapa:** el mar ocupa un lado del mapa, con agua profunda, bajíos y una franja de playa. Hay palmeras, niebla a menudo y su propia música.
+- **La marea:** cada dos turnos sube y baja. La arena junto al agua se convierte en agua poco profunda (más lenta y peor para esquivar) y luego se seca.
+- **Enemigos:**
+  - **Marinero ahogado:** anfibio, con buen crítico.
+  - **Tritón:** anfibio, con escudo.
+  - **Arponero corsario:** ataca a 2–3 casillas.
+  - **Sirena:** aparece en la segunda mitad de la región; usa magia y cura a sus aliados.
+- **Jefe, el Capitán Ahogado:** anfibio y con mucho crítico. Espera en su galeón hundido. En su furia inunda el suelo junto a tus héroes y llama a dos ahogados. Guarda tres legendarios: Sable del Capitán Ahogado, Ancla del naufragio y Caracola de las mareas.
+- **Historia:** el Capitán Ahogado tiene sus propias frases, su página perdida («V · El naufragio») y sus líneas para las Tierras salvajes.
+- **Bestiario:** sus cinco enemigos tienen entrada propia.
+- **Leyenda:** Brea, la Corsaria Libre, con su Brújula de la Corsaria.
+- **Reliquia nueva:** el Barril de ron.
+
+## Progreso de los héroes
+
+- **Talentos:** a los niveles 5, 15, 25… cada héroe elige uno de tres talentos al azar (16 en total). Hay talentos de estadísticas (+2 ATQ, +2 DEF, +8 PV, +10 EVA, +10 crítico, +1 MOV, +1 alcance) y especiales:
+  - Verdugo: más daño a enemigos heridos.
+  - Sed de sangre: roba vida.
+  - Represalia: contraataques más fuertes.
+  - Aguante: sobrevive una vez con 1 PV.
+  - Regeneración.
+  - Guardián: +1 DEF a los aliados de al lado.
+  - Sanador: cura más.
+  - Botín: más oro.
+  - Sabio: más experiencia.
+- **Rasgos de carácter:** al contratar, muchos reclutas traen un rasgo que se ve antes de pagar. Los buenos encarecen al recluta y los malos lo abaratan.
+  - Buenos: valiente, robusto, afortunado, avispado, leal.
+  - Malos: cobarde, enfermizo, torpe, supersticioso, avaricioso, lento.
+
+## Combate
+
+- **Despliegue:** antes del primer turno se puede recolocar a la compañía en las tres filas de abajo.
+- **Ataques en pareja:** un aliado pegado al objetivo puede sumarse al ataque con medio golpe. Pasa más a menudo si son compañeros de armas.
+- **Misiones ⚑** (nuevo lugar del mapa). Cumplir el objetivo da +60% de oro y una recompensa propia:
+  - Defender un fortín durante 6 turnos.
+  - Rescatar a un prisionero, que se une a la compañía.
+  - Cazar al cabecilla antes de que huya.
+  - Derribar tres tótems.
+  - Escoltar una carreta hasta el otro lado del mapa.
+
+**Experiencia:** un héroe que supera en más de 5 niveles al enemigo que golpea o derrota gana menos experiencia: un 5% menos por cada nivel de más, hasta un mínimo del 20%. Así ningún héroe acapara toda la experiencia hasta niveles absurdos. Según el simulador, en Normal el 65% pasa el primer jefe, el 10% llega al final de la etapa 60 y el Volcán vuelve a ser la región más dura.
+
+## Bestiario y Fortaleza
+
+- **Bestiario** (en la guía): cada enemigo aparece como silueta hasta que lo derrotas. Después muestra cuántas veces lo has vencido y una línea de historia. Completarlo da un logro.
+- **La Fortaleza** (pantalla de título, ⚜): cada partida da fama según lo lejos que llegues, los jefes vencidos, las misiones cumplidas y la dificultad. Con la fama se mejoran seis edificios:
+  - Herrería: equipo inicial.
+  - Biblioteca: reclutas iniciales con más nivel.
+  - Tesorería: más oro inicial.
+  - Capilla: pociones iniciales.
+  - Cuartel: reclutas más baratos en el mapa.
+  - Enfermería: curar más barato.
+
+  Las mejoras se aplican a todas las partidas siguientes, salvo al reto diario y al semanal.
+
 ## Historia
 
-La Corona de Acero se rompió en cinco esquirlas, y cada una convirtió en tirano a quien la recogió: el Señor de la Guerra, el Rey Lagarto, la Reina del Hielo, el Faraón no muerto y el Demonio de fuego. El Cronista, que escribe la crónica de cada compañía, encarga a la tuya reunir las esquirlas y deshacer la corona en la Forja del Volcán.
+La Corona de Acero se rompió en seis esquirlas, y cada una convirtió en tirano a quien la recogió: el Señor de la Guerra, el Rey Lagarto, la Reina del Hielo, el Faraón no muerto, el Capitán Ahogado y el Demonio de fuego. El Cronista, que escribe la crónica de cada compañía, encarga a la tuya reunir las esquirlas y deshacer la corona en la Forja del Volcán.
 
 - **Intro** al empezar cada partida. La primera vez es completa; en las siguientes, el Cronista recuerda cómo acabó la compañía anterior (dónde cayó y a manos de quién), cuenta un rumor de taberna y presenta a la nueva compañía.
 - **Escenas con cada jefe**, antes y después del combate. Lo que dicen cambia según lo que ya ha pasado: la primera vez, si ya mataron a una compañía anterior (y la nombran) o si ya fueron vencidos antes.
 - **Una escena al entrar en cada región**, distinta la primera vez y las siguientes.
-- **Páginas perdidas:** cada jefe vencido por primera vez y cada final desvelan una página del misterio (8 en total). Se leen en el Salón de la Fama.
+- **Páginas perdidas:** cada jefe vencido por primera vez y cada final desvelan una página del misterio (9 en total, más una secreta). Se leen en el Salón de la Fama.
 - **El final cambia** las tres primeras veces que una compañía llega a la Forja, hasta desvelar quién es en realidad el Cronista. Después hay un epílogo que nombra a los héroes de la compañía y a los caídos.
-- **Jefe secreto:** si la compañía derrota al Demonio de fuego sin haber perdido a ningún héroe en toda la campaña, el Cronista baja de su libro a pelear. Es un mago a distancia 1–2, inmune a la lava, y en su furia se cura y escribe dos cultistas a su lado. Derrotarlo desvela la página perdida «IX · La pluma rota» y salta directamente al final libre; caer ante él no borra la victoria de la campaña («Victoria amarga»). En la guía aparece como ??? hasta que lo vences. Al terminar se elige entre cerrar la crónica (queda en el Salón con 👑) o seguir en las Tierras salvajes.
+- **Jefe secreto:** si la compañía derrota al Demonio de fuego sin haber perdido a ningún héroe en toda la campaña, el Cronista baja de su libro a pelear. Es un mago a distancia 1–2, inmune a la lava, y en su furia se cura y escribe dos cultistas a su lado. Derrotarlo desvela la página perdida «X · La pluma rota» y salta directamente al final libre; caer ante él no borra la victoria de la campaña («Victoria amarga»). En la guía aparece como ??? hasta que lo vences. Al terminar se elige entre cerrar la crónica (queda en el Salón con 👑) o seguir en las Tierras salvajes.
 - **En el modo sin fin** (y en el diario) no hay historia, pero los jefes que vuelven en las Tierras salvajes te saludan con una frase propia: saben que ya han caído antes.
 - Todas las escenas usan ilustraciones en pixel art y se pueden saltar con «Saltar».
 
 ## Modos y partidas guardadas
 
-- **📜 Campaña:** la historia de la Corona de Acero, con escenas, jefes que hablan y un final en la etapa 50 (después se puede seguir en las Tierras salvajes).
-- **♾ Sin fin:** sin historia ni final. Las regiones no se acaban nunca y, pasada la etapa 50, en cada región nueva los enemigos ganan ataque, defensa y vida. Se guarda el récord de etapa de cada dificultad, y las partidas aparecen en el Salón de la Fama con ♾.
+- **📜 Campaña:** la historia de la Corona de Acero, con escenas, jefes que hablan y un final en la etapa 60 (después se puede seguir en las Tierras salvajes).
+- **♾ Sin fin:** sin historia ni final. Las regiones no se acaban nunca y, pasada la etapa 60, en cada región nueva los enemigos ganan ataque, defensa y vida. Se guarda el récord de etapa de cada dificultad, y las partidas aparecen en el Salón de la Fama con ♾.
 - **📅 Diario:** un desafío por día con la misma semilla para todos: la misma compañía, los mismos reclutas, mapas y enemigos (en Normal y sin final). Las tiradas de combate usan solo la semilla del día: los efectos visuales, el sonido y las frases tienen su propio azar, así que mirar una animación o hacer un ataque de cerca no cambia lo que sale después. Guarda la mejor etapa del día y los intentos.
 - **⚒ Grados de Acero:** al ganar la campaña se desbloquea el siguiente grado (hasta Acero V), que se elige al empezar una campaña. Las reglas se suman: I, jefes con +25% de vida; II, enemigos de 1 nivel más; III, mercader un 25% más caro y santuarios más débiles; IV, los jefes montan en cólera dos veces (también al bajar del 25%); V, un enemigo más por batalla. Cada grado da +10% de oro y queda anotado en el Salón.
 - **🗓 Semanal:** como el diario, pero con la semilla de la semana y una regla rara que cambia cada lunes: 🔮 Escuela de magia (solo clases mágicas en las tabernas), 🌙 Noche eterna, 👄 Cofres con dientes (la mitad de los cofres son mímicos), 💎 Héroes de cristal (−30% de vida, +3 ATQ), 👑 Temporada de campeones (dos campeones más por combate) y 💰 Fiebre del oro (doble de oro, enemigos de 1 nivel más). Guarda la mejor etapa de la semana y también se puede compartir.
@@ -94,8 +153,9 @@ No todo se libra a campo abierto:
   - Rey Lagarto: templo hundido con estanques.
   - Reina del Hielo: palacio de hielo con estatuas.
   - Faraón: cámara con tabiques y sarcófagos.
+  - Capitán Ahogado: la cubierta de su galeón hundido, con charcos en las bordas y barriles.
   - Demonio: forja con canales de lava.
-- **★ Leyenda**: lugar raro del mapa (como mucho uno por región). Espera un héroe legendario de esa región, con historia, aspecto y abalorio propios, que llega ya evolucionado: **Bermudo el Viejo León** (caballero, Praderas), **Nyx, la Sombra del Pantano** (pícaro, Ciénagas), **Ulfa Rompehielos** (bárbara, Tundra), **Zahir, Ojo del Sol** (cazador, Desierto) y **Maestra Ascua** (maga, Volcán). Se une si le ganáis un combate de élite o si le pagáis; con la compañía llena, os deja su abalorio.
+- **★ Leyenda**: lugar raro del mapa (como mucho uno por región). Espera un héroe legendario de esa región, con historia, aspecto y abalorio propios, que llega ya evolucionado: **Bermudo el Viejo León** (caballero, Praderas), **Nyx, la Sombra del Pantano** (pícaro, Ciénagas), **Ulfa Rompehielos** (bárbara, Tundra), **Zahir, Ojo del Sol** (cazador, Desierto), **Brea, la Corsaria Libre** (pirata, Costa) y **Maestra Ascua** (maga, Volcán). Se une si le ganáis un combate de élite o si le pagáis; con la compañía llena, os deja su abalorio.
 - **🏰 Ruinas**: lugar nuevo del mapa. Es una mazmorra de salas y pasillos con puertas, con el aspecto de la región. Tiene un enemigo más, da +40% de oro y siempre suelta una pieza de equipo (y a veces una reliquia). Esconde **cofres** (oro, pociones, equipo o una reliquia: termina el movimiento encima) y **trampas** ocultas que hieren e inmovilizan al héroe que las pisa. Muchas ruinas guardan además una **bóveda**: una sala cerrada por una **reja** (no se puede cruzar ni ver a través) con un **cofre del tesoro** dentro. Para abrirla hay que llegar a la **palanca**, que levanta todas las rejas y desarma las trampas que queden; el cofre del tesoro da equipo de un nivel superior, mucho oro y a veces una reliquia.
 - **Asedios**: algunas emboscadas de élite (~38%) consisten en asaltar un fuerte. La muralla tiene **portones** que hay que derribar a golpes (o una brecha), un adarve para los arqueros y torres en el patio. Los portones no cuentan para la victoria.
 
@@ -109,6 +169,7 @@ No todo se libra a campo abierto:
 | Rey Lagarto | La sala se inunda (agua poco profunda) y aparece un hombre lagarto |
 | Reina del Hielo | El suelo junto a tus héroes se hiela, congela a los cercanos y se cura un 10% |
 | Faraón | De los sarcófagos salen dos momias |
+| Capitán Ahogado | El suelo junto a tus héroes se inunda y suben a bordo dos marineros ahogados |
 | Demonio | +1 ATQ y la lava crece por la forja cada turno |
 
 Casillas nuevas:
@@ -148,14 +209,15 @@ Las **reliquias** duran toda la partida (máximo una de cada). Salen siempre de 
 | 💰 Bolsa sin fondo | +20% de oro por victoria | Cazatesoros |
 | 🦎 Escama de salamandra | Sin daño de lava ni pantano | Más allá de la furia |
 | 🦷 Diente de dragón | +10% de crítico | Sin bajas |
-| 🗿 Tótem del último aliento | El primer héroe que caería en cada combate aguanta con 1 PV | Los cinco señores |
+| 🗿 Tótem del último aliento | El primer héroe que caería en cada combate aguanta con 1 PV | Los seis señores |
+| 🛢 Barril de ron del naufragio | Al empezar cada combate, los héroes recuperan un 10% de vida | — |
 | ⏳ Reloj de arena roto | Los enemigos empiezan con un 10% menos de vida | Tierras salvajes |
 
-Los **logros** (20, en la pestaña «Logros» de la guía) se guardan en el dispositivo y dan premios permanentes: desbloquear reliquias, oro extra al empezar cada partida o, al completar la campaña, empezar cada partida con una reliquia al azar. Entre ellos, **Ladrón de tumbas** (abre 3 cámaras del tesoro, +50 de oro), **Hermanos de armas** (forma una pareja de compañeros, +40), **Leyenda viva** (recluta a un héroe legendario, +60), **Templado en acero** (gana la campaña en un grado de Acero, +100), **Ajuste de cuentas** (vence a la compañía rival en su tercer encuentro, +80) y un logro oculto por derrotar al jefe secreto (+100 de oro).
+Los **logros** (21, en la pestaña «Logros» de la guía) se guardan en el dispositivo y dan premios permanentes: desbloquear reliquias, oro extra al empezar cada partida o, al completar la campaña, empezar cada partida con una reliquia al azar. Entre ellos, **Ladrón de tumbas** (abre 3 cámaras del tesoro, +50 de oro), **Hermanos de armas** (forma una pareja de compañeros, +40), **Leyenda viva** (recluta a un héroe legendario, +60), **Templado en acero** (gana la campaña en un grado de Acero, +100), **Ajuste de cuentas** (vence a la compañía rival en su tercer encuentro, +80) y un logro oculto por derrotar al jefe secreto (+100 de oro).
 
 ## Equipo
 
-Hay 99 objetos en tres huecos: arma, armadura y abalorio. Rangos: común, raro, épico y legendario (solo de jefes).
+Hay 108 objetos en tres huecos: arma, armadura y abalorio. Rangos: común, raro, épico y legendario (solo de jefes).
 
 - **Armaduras por tipo:** 🧵 tela (vida y crítico), 🦌 cuero (evasión), ⛓️ malla (equilibrada) y 🛡️ placas (mucha defensa, menos evasión). Hay 2 comunes, 2 raras y 2 épicas de cada tipo.
 - **Armas por tipo:** espadas, hachas, mazas, dagas, lanzas, puños, arcos y bastones, también con 2 comunes, 2 raras y 2 épicas de cada tipo.
