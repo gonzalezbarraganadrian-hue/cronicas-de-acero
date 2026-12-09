@@ -165,7 +165,7 @@ canvas.px,canvas.por{image-rendering:pixelated;image-rendering:crisp-edges}
 .sheet{width:100%;max-height:100%;overflow-y:auto;padding:14px;display:grid;gap:10px;align-content:start}
 .glist{display:grid;gap:8px}
 .sndrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}.sndrow input{width:100%;accent-color:#e3b341}
-#evModal,#diffModal,#tipModal,#xferModal{position:fixed;align-items:center}#tipModal{z-index:40}.chat{display:grid;gap:3px;margin:6px 0;padding:8px 10px;border-left:3px solid #e3833a;background:rgba(227,131,58,.08);border-radius:6px;font-style:italic}.chat b{font-style:normal;color:#f0a060}
+#evModal,#diffModal,#tipModal,#xferModal,#talModal{position:fixed;align-items:center}#tipModal{z-index:40}.chat{display:grid;gap:3px;margin:6px 0;padding:8px 10px;border-left:3px solid #e3833a;background:rgba(227,131,58,.08);border-radius:6px;font-style:italic}.chat b{font-style:normal;color:#f0a060}
 body.big #panel .hint{font-size:15px}body.big #panel .line,body.big #panel .fc,body.big #panel .actions .btn{font-size:14px}body.big #panel .nm{font-size:15px}
 body.big .modal .sheet,body.big #s-shop .box,body.big #s-over .box,body.big #story .stbox{zoom:1.14}
 .tipbox{max-width:420px;width:100%;display:grid;gap:10px;padding:16px!important}.tipbox h2{margin:0;font-size:19px;color:#5a2a08}.tipbox .etx{text-align:left;font-size:14.5px;line-height:1.45;color:#2a1808}.tipbox .etx p{margin:0 0 6px}.tiphd{font:800 11px var(--f-body,inherit);letter-spacing:.08em;text-transform:uppercase;color:#8a5a20}.dfbox{border-color:var(--line)!important}.dfbox h2{color:var(--gold,#e3b341)}.dfb{text-align:left;border-width:2px!important}.dfb small{display:block;font-weight:600;font-size:12px;text-transform:none;letter-spacing:0;opacity:.85;margin-top:3px;color:#dde1f5}.evtbox{max-width:440px;text-align:center;border-color:#7a4ab0!important;box-shadow:0 0 0 2px #2a1a40,0 20px 60px rgba(0,0,0,.6)}
@@ -319,6 +319,7 @@ h3{color:#d2bd92}
 .evtbox:not(.parch){border-color:#a8782a!important}.evtbox:not(.parch) h2{color:var(--gold)!important}
 .scroll .orn{width:60%;height:12px;color:#6a4a22}
 #swBar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;display:flex;gap:8px;align-items:center;background:#140d07;border:2px solid var(--gold-dk);border-radius:12px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.6);font-size:13px;color:var(--cream);width:max-content;max-width:calc(100vw - 32px)}
+.talb{display:flex;gap:10px;align-items:center;text-align:left;padding:10px;text-transform:none;letter-spacing:0}.talb .ic{font-size:26px}.talb b{font-size:14px}
 #swBar .btn{padding:7px 10px;font-size:12px}
 </style>
 
@@ -484,6 +485,7 @@ h3{color:#d2bd92}
     </div>
   </div>
   <div class="modal" id="slotModal" hidden><div class="sheet box evtbox dfbox"><h2 id="slotH">Partidas guardadas</h2><p class="note" id="slotNote"></p><div id="slotList" style="display:grid;gap:10px"></div><button class="btn alt" id="slotX">Volver</button></div></div>
+  <div class="modal" id="talModal" hidden><div class="sheet box evtbox dfbox"><h2 id="talH">Talento</h2><p class="note">Cada 10 niveles (5, 15, 25…) el héroe aprende un talento. Elige uno: es para siempre.</p><div id="talOpts" style="display:grid;gap:8px"></div><button class="btn alt" id="talX">Decidir más tarde</button></div></div>
   <div class="modal" id="xferModal" hidden><div class="sheet box evtbox dfbox"><h2>📦 Copia de seguridad</h2><p class="note">Guarda en un archivo (o en un código) <b>todo</b> lo de este dispositivo: las tres partidas, la Crónica, el Salón de la Fama, logros, desbloqueos, récords y opciones. Sirve para pasarlo a otro móvil o navegador.</p><div class="sndrow"><button class="btn" id="xDown">⬇ Descargar archivo</button><button class="btn alt" id="xCopy">📋 Copiar código</button></div><h2>Recuperar</h2><div class="sndrow"><button class="btn alt" id="xFile">📂 Abrir archivo</button><button class="btn alt" id="xPasteB">📋 Pegar código</button></div><input type="file" id="xIn" accept=".json,.txt,application/json,text/plain" hidden><textarea id="xTxt" rows="4" placeholder="Pega aquí el código (empieza por CDA1:)" hidden style="width:100%;font:12px monospace;border-radius:8px;padding:8px"></textarea><button class="btn" id="xLoad" hidden>Recuperar desde el código</button><p class="note" id="xNote"></p><button class="btn alt" id="xX">Volver</button></div></div>
   <div class="modal" id="gearModal" hidden><div class="sheet parch" id="gearBody"></div></div>
   <div class="modal" id="chronModal" hidden><div class="sheet parch chron" id="chronBody"></div></div>
@@ -532,7 +534,7 @@ const TIPS={
 let TIP_ON=true,TIP_SEEN={};try{TIP_ON=localStorage.getItem('cda_tipon')!=='off';TIP_SEEN=JSON.parse(localStorage.getItem('cda_tips')||'{}')}catch(e){}
 function tip(k){if(!TIP_ON||TIP_SEEN[k]||!TIPS[k]||window.NO_STORY)return Promise.resolve();TIP_SEEN[k]=1;try{localStorage.setItem('cda_tips',JSON.stringify(TIP_SEEN))}catch(e){}
   const n=Object.keys(TIPS).filter(x=>TIP_SEEN[x]).length;
-  return new Promise(res=>{const go=()=>{if(!$('#story').hidden||!$('#evModal').hidden||!$('#diffModal').hidden){setTimeout(go,400);return}const M=$('#tipModal');$('#tipN').textContent=`Consejo ${n} de ${Object.keys(TIPS).length}`;$('#tipT').textContent=TIPS[k][0];$('#tipD').innerHTML=TIPS[k][1];M.hidden=false;
+  return new Promise(res=>{const go=()=>{if(!$('#story').hidden||!$('#evModal').hidden||!$('#diffModal').hidden||!$('#talModal').hidden){setTimeout(go,400);return}const M=$('#tipModal');$('#tipN').textContent=`Consejo ${n} de ${Object.keys(TIPS).length}`;$('#tipT').textContent=TIPS[k][0];$('#tipD').innerHTML=TIPS[k][1];M.hidden=false;
     const close=()=>{M.hidden=true;res()};$('#tipOk').onclick=close;$('#tipOff').onclick=()=>{TIP_ON=false;tipSave();close()}};go()})}
 // ---------- accesibilidad y vibración (☰) ----------
 const OPT=(()=>{const d={vib:true,big:false,cb:false};try{return Object.assign(d,JSON.parse(localStorage.getItem('cda_opt')||'{}'))}catch(e){return d}})();
@@ -673,6 +675,43 @@ const PAS={saqueo:'Saqueo: +15 oro por cada enemigo que derrota.',saqueo2:'Saque
   vuelo:'Vuelo: todo terreno transitable le cuesta 1 de movimiento y no sufre daño del terreno.',balada:'Balada: al empezar tu turno, los aliados a 2 casillas o menos recuperan 4 PV.',
   herbolario:'Herbolario: destila una poción 🧪 tras cada victoria, y con su maletín la mochila admite 3 de cada poción en vez de 2.',herbolario2:'Herbolario: destila dos pociones 🧪 tras cada victoria, y con su maletín la mochila admite 3 de cada poción en vez de 2.'};
 const has=(u,p)=>!!(u&&u.pas&&u.pas.includes(p));
+// ================= talentos: uno cada 10 niveles (Nv 5, 15, 25…), a elegir entre dos =================
+// ok(u) decide quién puede recibirlo; st = mejora directa de estadísticas al elegirlo; el resto son pasivas (has(u,'t_…'))
+const TALENTS={
+  t_fuerza:{ic:'💪',n:'Brazo fuerte',d:'+2 ATQ.',st:{atk:2}},
+  t_coraza:{ic:'🛡',n:'Piel de hierro',d:'+2 DEF.',st:{def:2}},
+  t_vigor:{ic:'❤',n:'Vigor',d:'+8 PV máximos.',st:{mhp:8}},
+  t_agil:{ic:'💨',n:'Pies ligeros',d:'+10% de evasión.',st:{eva:10}},
+  t_ojo:{ic:'🎯',n:'Ojo de halcón',d:'+10% de crítico.',st:{crit:10},ok:u=>!isHealer(u)},
+  t_paso:{ic:'🥾',n:'Marcha forzada',d:'+1 MOV.',st:{mov:1}},
+  t_alcance:{ic:'🏹',n:'Largo alcance',d:'+1 de alcance máximo.',ok:u=>u.rng[1]>=2&&!isHealer(u),fn:u=>{u.rng=[u.rng[0],u.rng[1]+1]}},
+  t_verdugo:{ic:'🪓',n:'Verdugo',d:'+30% de daño a enemigos con menos de la mitad de vida.',ok:u=>!isHealer(u)},
+  t_sangre:{ic:'🩸',n:'Sed de sangre',d:'Se cura el 25% del daño que hace cuerpo a cuerpo.',ok:u=>u.rng[0]===1&&!u.magic},
+  t_represalia:{ic:'⚔',n:'Represalia',d:'Sus contraataques hacen +30% de daño.',ok:u=>u.rng[0]===1},
+  t_aguante:{ic:'✊',n:'Aguante',d:'Una vez por batalla, un golpe mortal le deja con 1 PV.'},
+  t_regen:{ic:'🌿',n:'Regeneración',d:'Recupera 3 PV al empezar cada turno.'},
+  t_guardian:{ic:'🏰',n:'Guardián',d:'Los aliados que tenga al lado ganan +1 DEF.',ok:u=>u.def>=3},
+  t_sanador:{ic:'✚',n:'Manos sanadoras',d:'Sus curaciones curan 6 PV más.',ok:u=>isHealer(u)},
+  t_botin:{ic:'💰',n:'Cazarrecompensas',d:'+12 oro por cada enemigo que derrota.'},
+  t_sabio:{ic:'📖',n:'Aprendiz aplicado',d:'+25% de experiencia.'},
+};
+const isHealer=u=>['clerigo','paladin','druida','bardo','alquimista'].includes(u.kind);
+const talDue=u=>u.team==='p'&&!u.summon&&u.lvl>=5?Math.floor((u.lvl+5)/10)-((u.tal||[]).length):0;
+function talOffer(u){if(u.talOffer&&u.talOffer.length===2&&u.talOffer.every(k=>!(u.tal||[]).includes(k)))return u.talOffer;
+  const pool=Object.keys(TALENTS).filter(k=>!(u.tal||[]).includes(k)&&(!TALENTS[k].ok||TALENTS[k].ok(u)));
+  const o=[];while(o.length<2&&pool.length)o.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);return u.talOffer=o}
+function takeTalent(u,k){const t=TALENTS[k];(u.tal||(u.tal=[])).push(k);u.talOffer=null;
+  if(t.st)for(const s in t.st){u[s]+=t.st[s];if(s==='mhp')u.hp+=t.st[s]}
+  if(t.fn)t.fn(u);if(!t.st&&!t.fn)(u.pas||(u.pas=[])).push(k);
+  chron(`${heroTxt(u)} aprendió un talento: ${t.n}.`)}
+const talTxt=u=>(u.tal||[]).map(k=>TALENTS[k].ic+' '+TALENTS[k].n).join(' · ');
+function openTalent(u,after){const o=talOffer(u),m=$('#talModal');$('#talH').textContent=`✨ Talento de ${u.name} (Nv ${u.lvl})`;
+  const box=$('#talOpts');box.innerHTML='';
+  o.forEach(k=>{const t=TALENTS[k],b=document.createElement('button');b.className='btn alt talb';b.innerHTML=`<span class="ic">${t.ic}</span><span><b>${t.n}</b><br><span class="note">${t.d}</span></span>`;
+    b.onclick=()=>{takeTalent(u,k);sfx('levelup');m.hidden=true;if(after)after()};box.appendChild(b)});
+  $('#talX').onclick=()=>{m.hidden=true;if(after)after()};m.hidden=false}
+// tras volver al campamento, ofrece los talentos pendientes uno tras otro
+function talentQueue(mode,n=0){const u=run&&run.squad.find(q=>talDue(q)>0);if(!u||window.NO_STORY||n>60||$('#s-shop').hidden)return;setTimeout(()=>{if(!$('#talModal').hidden)return;if(!$('#story').hidden||!$('#tipModal').hidden||!$('#evModal').hidden)return talentQueue(mode,n+1);openTalent(u,()=>{renderShop(mode);talentQueue(mode)})},600)}
 // desbloqueos (se guardan en el dispositivo)
 const UNL=(()=>{try{return JSON.parse(localStorage.getItem('cda_unlocks')||'{}')||{}}catch(e){return{}}})();
 const TUNL={};// desbloqueos temporales de las partidas de prueba (no se guardan)
@@ -2378,7 +2417,7 @@ function makeUnit(kind,team,lvl=1){
   return u;
 }
 function levelUp(u,silent){if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;return}u.lvl++;if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;if(!silent)setTimeout(()=>float(u,'¡NIVEL MÁXIMO!','#ffd23a',9),500)}u.mhp+=3;u.hp+=3;u.atk+=1;if(u.lvl%2===0)u.def+=1;if(!silent){float(u,'¡NIVEL '+u.lvl+'!','#ffd23a',10);sfx('levelup',{d:.3})}}
-function gainXP(u,n){if(u.team!=='p'||u.dead||u.summon||u.lvl>=MAX_LVL)return;if(gSp(u,'xp'))n*=1.5;u.xp+=Math.max(1,n|0);while(u.xp>=100){u.xp-=100;levelUp(u)}}
+function gainXP(u,n){if(u.team!=='p'||u.dead||u.summon||u.lvl>=MAX_LVL)return;if(gSp(u,'xp'))n*=1.5;if(has(u,'t_sabio'))n*=1.25;u.xp+=Math.max(1,n|0);while(u.xp>=100){u.xp-=100;levelUp(u)}}
 const recruitCost=(kind,lvl)=>CLASSES[kind].cost+45*(lvl-1);
 function evolve(u){sfx('evolve');const e=EVO[u.kind][u.tier],d=e.d||{};chron(`${heroTxt(u)} dejó atrás su vida de ${u.cls.toLowerCase()} y se convirtió en ${e.name}.`);run.gold-=EVO_COST[u.tier];u.tier++;u.cls=e.name;
   u.mhp+=d.hp||0;u.hp+=d.hp||0;u.atk+=d.atk||0;u.def+=d.def||0;u.mov+=d.mov||0;u.eva+=d.eva||0;u.crit+=d.crit||0;
@@ -2460,6 +2499,8 @@ function renderShop(mode){renderRelics();if(mode==='tavern')setTimeout(()=>tip('
         const cost=miss*DF().heal;b.textContent=miss?('Curar '+cost):'Sano';b.disabled=!miss||run.gold<cost;
         b.onclick=()=>{sfx('heal');run.gold-=cost;u.hp=u.mhp;renderShop(mode)};row.appendChild(b)}
       box.appendChild(row);
+      if(u.tal&&u.tal.length)row.querySelector('.grow').insertAdjacentHTML('beforeend',`<div class="note">✨ ${talTxt(u)}</div>`);
+      if(talDue(u)>0&&!start){const tb=document.createElement('button');tb.className='btn evob';tb.innerHTML=`✨ <b>${u.name}</b> puede aprender un talento`;tb.onclick=()=>openTalent(u,()=>renderShop(mode));box.appendChild(tb)}
       if(care&&u.tier<2){const e=EVO[u.kind][u.tier],need=EVO_LVL[u.tier],ec=EVO_COST[u.tier];
         const eb=document.createElement('button');eb.className='btn evob';
         eb.innerHTML=u.lvl>=need?`Evolucionar a <b>${e.name}</b> · ${ec} oro`:`Evolución: <b>${e.name}</b> al Nv ${need}`;
@@ -2924,7 +2965,7 @@ function startBattle(kind){
   const reachSet=reachableFrom(m,Math.floor(COLS/2),ROWS-1);
   const pSpots=[];for(let y=ROWS-1;y>=ROWS-2;y--)for(let x=0;x<COLS;x++)if(reachSet.has(key(x,y)))pSpots.push([x,y]);
   pSpots.sort((a,b)=>Math.abs(a[0]-(COLS-1)/2)-Math.abs(b[0]-(COLS-1)/2));
-  run.squad.forEach((u,i)=>{const[x,y]=pSpots[i];Object.assign(u,{x,y,px:x*T,py:y*T,ox:0,oy:0,arm:0,wr:0,face:1,walk:false,step:0,alpha:1,flash:0,acted:false,shield:0,rooted:0,cd:0,cd2:0,bear:0,potA:0,potD:0,revived:false,dead:false});B.units.push(u)});
+  run.squad.forEach((u,i)=>{const[x,y]=pSpots[i];Object.assign(u,{x,y,px:x*T,py:y*T,ox:0,oy:0,arm:0,wr:0,face:1,walk:false,step:0,alpha:1,flash:0,acted:false,shield:0,rooted:0,cd:0,cd2:0,bear:0,potA:0,potD:0,revived:false,agUsed:false,dead:false});B.units.push(u)});
   B.start=run.squad.length;B.post=false;checkBard();
   // enemigos
   const reg=biomeOf(s),late=(s-1)%REGION_LEN>=REGION_LEN/2,wild=regionIdx(s)>=REGIONS.length;
@@ -2990,12 +3031,12 @@ async function bondGrief(d){if(!B||d.team!=='p'||d.summon||!d.bond)return;const 
 function atkOf(a){let v=a.atk+(a.potA||0);if(grief(a))v+=3;if(B&&a.team==='e'&&B.units.some(o=>o!==a&&!o.dead&&o.team==='e'&&aff(o,'capitan')&&man(o,a)<=2))v+=2;if(a.team==='p'&&!a.summon&&hasRelic('estandarte'))v+=1;if(has(a,'rabia')&&a.hp<a.mhp/2)v+=3;if(a.bear)v+=4;
   if(B&&B.units.some(o=>o!==a&&!o.dead&&o.team===a.team&&has(o,'mando')&&man(o,a)<=2))v+=2;return v}
 function defBonus(d,x,y){let v=0;if(!B)return 0;const near=B.units.filter(o=>o!==d&&!o.dead&&o.team===d.team&&Math.abs(o.x-x)+Math.abs(o.y-y)===1);
-  if(near.some(o=>has(o,'aura')))v+=2;if(has(d,'falange'))v+=Math.min(3,near.length);if(has(d,'resistencia')&&d.hp<d.mhp/2)v+=4;if(d.bear)v+=3;if(d.potD)v+=d.potD;if(d.team==='p'&&!d.summon&&hasRelic('piedra'))v+=1;if(bondNear(d,x,y))v+=1;if(grief(d))v-=2;return v}
+  if(near.some(o=>has(o,'aura')))v+=2;if(near.some(o=>has(o,'t_guardian')))v+=1;if(has(d,'falange'))v+=Math.min(3,near.length);if(has(d,'resistencia')&&d.hp<d.mhp/2)v+=4;if(d.bear)v+=3;if(d.potD)v+=d.potD;if(d.team==='p'&&!d.summon&&hasRelic('piedra'))v+=1;if(bondNear(d,x,y))v+=1;if(grief(d))v-=2;return v}
 function forecast(a,d,o={},dx=d.x,dy=d.y){
   const tt=terrAt(dx,dy);
   let def=d.def+tt.def+(d.shield||0)+defBonus(d,dx,dy);
   const magic=o.magic??a.magic;if(magic)def=Math.floor(def/2);if(o.ignoreDef)def=0;
-  let dmg=Math.max(1,Math.round(atkOf(a)*(o.mult||1))-def);if(aff(d,'blind')&&Math.abs(a.x-dx)+Math.abs(a.y-dy)>=2)dmg=Math.max(1,Math.ceil(dmg/2));
+  let dmg=Math.max(1,Math.round(atkOf(a)*(o.mult||1))-def);if(has(a,'t_verdugo')&&d.hp<d.mhp/2)dmg=Math.ceil(dmg*1.3);if(aff(d,'blind')&&Math.abs(a.x-dx)+Math.abs(a.y-dy)>=2)dmg=Math.max(1,Math.ceil(dmg/2));
   const hit=o.sure?100:clamp(92+(terrAt(a.x,a.y).hit||0)-d.eva-tt.avo-coverAt(dx,dy)-(d.team==='p'&&!d.summon&&hasRelic('pluma')?5:0),10,100);
   const crit=clamp(a.crit+(o.critBonus||0)+(a.team==='p'&&!a.summon&&hasRelic('diente')?10:0)+(bondNear(a)?5:0),0,100);
   return{dmg,hit,crit};
@@ -3073,9 +3114,10 @@ async function strike(a,d,o={}){
     if(a.freeze&&d.hp>0&&!d.rooted){d.rooted=1;froze=true}
     if(o.drain&&dmg>0){drained=Math.min(a.mhp-a.hp,Math.ceil(dmg*o.drain));a.hp+=drained}
     if(dmg>0&&gSp(a,'vamp')){const v=Math.min(a.mhp-a.hp,Math.ceil(dmg*.3));a.hp+=v;drained+=v}
+    if(dmg>0&&has(a,'t_sangre')&&Math.abs(a.x-d.x)+Math.abs(a.y-d.y)===1){const v=Math.min(a.mhp-a.hp,Math.ceil(dmg*.25));a.hp+=v;drained+=v}
     if(dmg>0&&aff(a,'vamp')){const v=Math.min(a.mhp-a.hp,Math.ceil(dmg*.5));a.hp+=v;drained+=v}
   }
-  const dies=d.hp<=0&&!(d.team==='p'&&has(d,'filacteria')&&!d.revived);
+  const dies=d.hp<=0&&!(d.team==='p'&&((has(d,'filacteria')&&!d.revived)||(has(d,'t_aguante')&&!d.agUsed)));
   if(scene)await sceneStrike(a,d,{hit,crit,dmg,magic,froze,drained,dies,ranged});
   else{sndImpact(sk,hit,crit);if(froze)sfx('freeze',{d:.25});
     if(!hit){float(d,'FALLO','#b8bcd0');tween(d,{ox:-dx*4,oy:-dy*4},80).then(()=>tween(d,{ox:0,oy:0},120))}
@@ -3099,10 +3141,10 @@ async function attack(a,d,o={}){
   if(!ANIM_ON||SC.on)camFollow((a.x+d.x)/2,(a.y+d.y)/2);
   const sc=await sceneOpen(a,d);
   await strike(a,d,o);
-  if(!d.dead&&!a.dead&&!o.noCounter&&canHit(d,a)){await strike(d,a,{});if(has(d,'contra2')&&!d.dead&&!a.dead)await strike(d,a,{})}
+  if(!d.dead&&!a.dead&&!o.noCounter&&canHit(d,a)){const co=has(d,'t_represalia')?{mult:1.3}:{};await strike(d,a,co);if(has(d,'contra2')&&!d.dead&&!a.dead)await strike(d,a,co)}
   if(sc)await sceneClose();
 }
-async function heal(u,t,n){
+async function heal(u,t,n){if(has(u,'t_sanador'))n+=6;
   const amt=Math.min(n,t.mhp-t.hp);t.hp+=amt;stat(u,'hl',amt);sfx('heal');burst(t.x,t.y,'#6fd26f',12);float(t,'+'+amt,'#6fd26f');gainXP(u,12);await wait(550);
 }
 async function blast(u,x,y,o){
@@ -3152,12 +3194,13 @@ async function kill(d,by){
     sfx('step');await tween(d,{alpha:0},380);return}
   if(d.team==='p'&&!d.summon&&by&&by.rv&&B&&B.rival)rivalOf().kills.push(d.name);
   if(d.team==='p'&&!d.summon&&hasRelic('totem')&&!B.totem){B.totem=true;d.hp=1;burst(d.x,d.y,'#e3b341',16);float(d,'🗿 ¡AGUANTA!','#ffe680',8);await wait(500);return}
+  if(d.team==='p'&&has(d,'t_aguante')&&!d.agUsed){d.agUsed=true;d.dead=false;d.hp=1;burst(d.x,d.y,'#e3b341',14);float(d,'✊ ¡AGUANTA!','#ffe680',8);await wait(450);return}
   if(d.team==='p'&&has(d,'filacteria')&&!d.revived){d.revived=true;d.hp=Math.ceil(d.mhp/2);burst(d.x,d.y,'#40e0ff',18);float(d,'¡RENACE!','#9fe8ff',9);sfx('heal');await wait(500);return}
   if(d.team==='p'&&!d.summon){buzz([90,60,160]);chron(by?`${heroTxt(d)} el ${d.cls.toLowerCase()} (Nv ${d.lvl}) cayó en combate. Su verdugo: ${by.name}.`:`${heroTxt(d)} el ${d.cls.toLowerCase()} (Nv ${d.lvl}) sucumbió al terreno.`)}
   d.dead=true;sfx(d.team==='e'||d.summon?'die_e':'die_p');burst(d.x,d.y,d.team==='p'?'#4aa3ff':'#e0524a',14);
   await tween(d,{alpha:0},380);
   if(aff(d,'explo'))await explode(d);
-  if(d.team==='e'){if(by){stat(by,'k');if(d.boss){stat(by,'bk');B.bossBy=by}}B.kills++;run.kills++;statAdd('kills');if(by&&by.team==='p'){gainXP(by,30+(d.boss?60:0));const lo=(has(by,'saqueo2')?25:has(by,'saqueo')?15:0)+(gSp(by,'oro')?10:0);if(lo){B.loot+=lo;float(by,'+'+lo+' oro','#e3b341')}}}
+  if(d.team==='e'){if(by){stat(by,'k');if(d.boss){stat(by,'bk');B.bossBy=by}}B.kills++;run.kills++;statAdd('kills');if(by&&by.team==='p'){gainXP(by,30+(d.boss?60:0));const lo=(has(by,'saqueo2')?25:has(by,'saqueo')?15:0)+(gSp(by,'oro')?10:0)+(has(by,'t_botin')?12:0);if(lo){B.loot+=lo;float(by,'+'+lo+' oro','#e3b341')}}}
   else if(!d.summon){run.fallen.push(d);run.squad=run.squad.filter(s=>s!==d);for(const sl in (d.gear||{}))unequip(d,sl);await bondGrief(d)}
 }
 
@@ -3194,6 +3237,7 @@ async function playerPhase(first){
     await tip('battle');if(B&&B.th==='mazmorra')await tip('ruins');if(B&&B.kind==='boss')await tip('boss');if(B&&B.wx)await tip('wx');if(B&&B.units.some(u=>u.aff))await tip('elite');if(B&&run.battles>=1)await tip('terrain');if(!B)return}
   else if(!players().some(u=>u.py+12>=B.cam.y&&u.py+12<=B.cam.y+VHZ()&&u.px+12>=B.cam.x&&u.px+12<=B.cam.x+VWZ())){const h=heroes()[0];if(h)camFollow(h.x,h.y,true)}
   await terrainTick('p');if(await checkEnd())return;
+  if(!first){let rg=false;for(const q of players())if(has(q,'t_regen')&&!q.dead&&q.hp<q.mhp){const h=Math.min(3,q.mhp-q.hp);q.hp+=h;float(q,'+'+h+' 🌿','#6fd26f',7);rg=true}if(rg)await wait(300)}
   if(!first){let sang=false;for(const b of players().filter(q=>has(q,'balada')))for(const q of players())if(!q.summon&&q.hp<q.mhp&&man(b,q)<=2){const h=Math.min(4,q.mhp-q.hp);q.hp+=h;float(q,'+'+h+' ♪','#ffe680',7);sang=true}if(sang)await wait(500)}
   updateHud();await banner(first?'¡A LAS ARMAS!':'TU TURNO','#4aa3ff');if(!B)return;
   B.phase='player';renderPanel();
@@ -3399,6 +3443,7 @@ function unitBlock(u){
     <div class="hpbar"><i style="width:${u.hp/u.mhp*100}%;background:${hpCol(u)}"></i></div>
     <div class="line"><b>${u.hp}/${u.mhp}</b> PV · ATQ <b>${u.atk}</b> · DEF <b>${u.def}${u.shield?'+'+u.shield:''}</b> · MOV <b>${u.mov}${mvB?'+'+mvB:''}</b> · ALC <b>${rng}</b></div>
     <div class="line"><b>${tName(B.m[u.y][u.x])}</b>${tt.def?` · DEF <b>${sg(tt.def)}</b>`:''}${tt.avo?` · EVA <b>${sg(tt.avo)}%</b>`:''}${tt.hit?` · Acierto <b>+${tt.hit}%</b>`:''}${coverAt(u.x,u.y)?` · <b style="color:#9fc8ff">a cubierto +${coverAt(u.x,u.y)}% EVA</b>`:''}${tt.heal?' · cura 20%':''}${tt.dmg?` · <b style="color:#ff9a4a">pierde ${tt.dmg*100}% PV/turno</b>`:''}${u.rooted?' · <b style="color:#8ad04a">Atrapado</b>':''}${u.bear?' · <b style="color:#e0a060">Forma de oso</b>':''}${u.potA?' · <b style="color:#ff9a4a">+4 ATQ</b>':''}${u.potD?' · <b style="color:#9fc8ff">+4 DEF</b>':''}${ab?` · ${ab}`:''}</div>
+    ${u.tal&&u.tal.length?`<div class="line">✨ ${talTxt(u)}</div>`:''}
     ${u.aff&&u.aff.length?`<div class="line">${u.aff.map(k=>`<b>${AFFIX[k].ic} ${AFFIX[k].n}</b>: ${AFFIX[k].d}`).join(' · ')}</div>`:''}
     ${u.team==='p'&&bondMate(u)?`<div class="line">🤝 Compañero de <b>${bondMate(u).name}</b>${bondNear(u)?' · <b style="color:#9fe0ff">a su lado: +1 DEF, +5% crít.</b>':''}</div>`:''}${grief(u)?'<div class="line" style="color:#ff9a9a">💔 De duelo: +3 ATQ, −2 DEF hasta el final del combate</div>':''}
     ${u.team==='p'&&!u.summon?`<div class="xpbar"><i style="width:${u.lvl>=MAX_LVL?100:u.xp}%${u.lvl>=MAX_LVL?';background:#e3b341':''}"></i></div>`:''}
@@ -4277,8 +4322,10 @@ function victory(){
     ${brewed?`<span style="color:#8fe08f">🧪 El alquimista destila ${brewed} ${brewed>1?'pociones':'poción'} para la mochila.</span>`:''}
     ${fallenNow.length?`<span style="color:var(--red)">Caídos: ${fallenNow.map(f=>f.name+' ('+f.cls+')').join(', ')}</span>`:''}
     ${campChat()}
+    ${run.squad.some(u=>talDue(u)>0)?'<span class="gold">✨ '+run.squad.filter(u=>talDue(u)>0).map(u=>u.name).join(', ')+' puede'+(run.squad.filter(u=>talDue(u)>0).length>1?'n':'')+' aprender un talento.</span>':''}
     ${run.squad.some(u=>u.tier<2&&u.lvl>=EVO_LVL[u.tier])?'<span class="gold">¡Hay héroes listos para evolucionar en la próxima taberna!</span>':''}${unlockMsg()}`;
   B=null;show('s-shop');renderShop('camp');$('#s-shop').scrollTop=0;
+  if(!rivalEnd&&!bk)talentQueue('camp');
   if(rivalEnd){run.rival.state='beaten';setTimeout(()=>rivalSurrender(),500)}
   if(bk)(async()=>{await storyBossFall(bk,bBio,bSt);
     if(bSt===REGIONS.length*REGION_LEN&&!run.ended&&!isEndless()){

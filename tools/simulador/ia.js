@@ -86,6 +86,7 @@ function equipBest(){let changed=true,n=0;while(changed&&n++<40){changed=false;
     if(bu){equip(bu,k);changed=true;break}}}}
 function spend(cat,c){run.gold-=c;S.spent[cat]=(S.spent[cat]||0)+c}
 function campAI(mode){
+  if(typeof talDue==='function')for(const u of run.squad)while(talDue(u)>0){const o=talOffer(u);if(!o.length)break;takeTalent(u,o[0]);S.tals=(S.tals||0)+1}
   if(mode==='tavern'){
     for(const u of run.squad)if(u.tier<2&&u.lvl>=EVO_LVL[u.tier]&&run.gold>=EVO_COST[u.tier]){S.spent.evo=(S.spent.evo||0)+EVO_COST[u.tier];evolve(u);S.evos++}
     const sorted=[...run.squad].sort((a,b)=>a.hp/a.mhp-b.hp/b.mhp);
