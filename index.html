@@ -319,6 +319,7 @@ h3{color:#d2bd92}
 .evtbox:not(.parch){border-color:#a8782a!important}.evtbox:not(.parch) h2{color:var(--gold)!important}
 .scroll .orn{width:60%;height:12px;color:#6a4a22}
 #swBar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;display:flex;gap:8px;align-items:center;background:#140d07;border:2px solid var(--gold-dk);border-radius:12px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.6);font-size:13px;color:var(--cream);width:max-content;max-width:calc(100vw - 32px)}
+.trait{display:inline-block;font-size:11px;font-weight:800;padding:1px 6px;border-radius:8px;border:1px solid}.trait.tg{color:#9fe09f;border-color:#3f7a3f;background:rgba(40,90,40,.25)}.trait.tb{color:#ffb0a0;border-color:#8a3a34;background:rgba(120,40,30,.25)}.trl{margin:4px 0;font-size:12px}
 .talb{display:flex;gap:10px;align-items:center;text-align:left;padding:10px;text-transform:none;letter-spacing:0}.talb .ic{font-size:26px}.talb b{font-size:14px}
 #swBar .btn{padding:7px 10px;font-size:12px}
 </style>
@@ -695,6 +696,27 @@ const TALENTS={
   t_botin:{ic:'💰',n:'Cazarrecompensas',d:'+12 oro por cada enemigo que derrota.'},
   t_sabio:{ic:'📖',n:'Aprendiz aplicado',d:'+25% de experiencia.'},
 };
+// ================= rasgos de carácter: cada recluta trae uno, visible antes de contratarlo =================
+// p = cambio de precio (+ más caro, − más barato); st = cambio de estadísticas al contratarlo
+const TRAITS={
+  valiente:{ic:'🦁',n:'Valiente',good:1,p:.2,d:'+2 ATQ contra élites y jefes.'},
+  robusto:{ic:'🐂',n:'Robusto',good:1,p:.15,d:'+6 PV máximos.',st:{mhp:6}},
+  afortunado:{ic:'🍀',n:'Afortunado',good:1,p:.2,d:'+5% de evasión y de crítico.',st:{eva:5,crit:5}},
+  avispado:{ic:'🦉',n:'Avispado',good:1,p:.15,d:'+20% de experiencia.'},
+  leal:{ic:'🐕',n:'Leal',good:1,p:.1,d:'Se hace compañero de armas en 2 batallas en vez de 3.'},
+  cobarde:{ic:'🐇',n:'Cobarde',good:0,p:-.25,d:'−3 ATQ y −2 DEF si no tiene ningún aliado a 2 casillas.'},
+  enfermizo:{ic:'🤧',n:'Enfermizo',good:0,p:-.2,d:'−6 PV máximos.',st:{mhp:-6}},
+  torpe:{ic:'🪨',n:'Torpe',good:0,p:-.15,d:'−10% de evasión.',st:{eva:-10}},
+  supersticioso:{ic:'🕯',n:'Supersticioso',good:0,p:-.15,d:'−2 ATQ de noche, con niebla y en ruinas.'},
+  avaricioso:{ic:'🪙',n:'Avaricioso',good:0,p:-.3,d:'Cobra su parte tras cada victoria (10 oro + 1 por etapa).'},
+  lento:{ic:'🐢',n:'Lento',good:0,p:-.15,d:'−20% de experiencia.'},
+};
+const rollTrait=()=>Math.random()<.2?null:pick(Object.keys(TRAITS));
+const trTag=k=>k?`<span class="trait ${TRAITS[k].good?'tg':'tb'}">${TRAITS[k].ic} ${TRAITS[k].n}</span>`:'';
+function applyTrait(u,k){if(!k)return u;u.trait=k;const st=TRAITS[k].st||{};for(const q in st){u[q]=Math.max(q==='eva'?0:1,u[q]+st[q]);if(q==='mhp')u.hp=u.mhp}return u}
+const allyNear=(u,r)=>B&&B.units.some(o=>o!==u&&!o.dead&&o.team===u.team&&!o.summon&&man(o,u)<=r);
+const trBad=u=>u.trait==='cobarde'&&B&&!allyNear(u,2);
+const trSup=u=>u.trait==='supersticioso'&&B&&(B.wx||B.th==='mazmorra');
 const isHealer=u=>['clerigo','paladin','druida','bardo','alquimista'].includes(u.kind);
 const talDue=u=>u.team==='p'&&!u.summon&&u.lvl>=5?Math.floor((u.lvl+5)/10)-((u.tal||[]).length):0;
 function talOffer(u){if(u.talOffer&&u.talOffer.length===2&&u.talOffer.every(k=>!(u.tal||[]).includes(k)))return u.talOffer;
@@ -2417,8 +2439,8 @@ function makeUnit(kind,team,lvl=1){
   return u;
 }
 function levelUp(u,silent){if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;return}u.lvl++;if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;if(!silent)setTimeout(()=>float(u,'¡NIVEL MÁXIMO!','#ffd23a',9),500)}u.mhp+=3;u.hp+=3;u.atk+=1;if(u.lvl%2===0)u.def+=1;if(!silent){float(u,'¡NIVEL '+u.lvl+'!','#ffd23a',10);sfx('levelup',{d:.3})}}
-function gainXP(u,n){if(u.team!=='p'||u.dead||u.summon||u.lvl>=MAX_LVL)return;if(gSp(u,'xp'))n*=1.5;if(has(u,'t_sabio'))n*=1.25;u.xp+=Math.max(1,n|0);while(u.xp>=100){u.xp-=100;levelUp(u)}}
-const recruitCost=(kind,lvl)=>CLASSES[kind].cost+45*(lvl-1);
+function gainXP(u,n){if(u.team!=='p'||u.dead||u.summon||u.lvl>=MAX_LVL)return;if(gSp(u,'xp'))n*=1.5;if(has(u,'t_sabio'))n*=1.25;if(u.trait==='avispado')n*=1.2;else if(u.trait==='lento')n*=.8;u.xp+=Math.max(1,n|0);while(u.xp>=100){u.xp-=100;levelUp(u)}}
+const recruitCost=(kind,lvl,tr)=>{const c=CLASSES[kind].cost+45*(lvl-1);return tr?Math.max(50,Math.round(c*(1+TRAITS[tr].p)/5)*5):c};
 function evolve(u){sfx('evolve');const e=EVO[u.kind][u.tier],d=e.d||{};chron(`${heroTxt(u)} dejó atrás su vida de ${u.cls.toLowerCase()} y se convirtió en ${e.name}.`);run.gold-=EVO_COST[u.tier];u.tier++;u.cls=e.name;
   u.mhp+=d.hp||0;u.hp+=d.hp||0;u.atk+=d.atk||0;u.def+=d.def||0;u.mov+=d.mov||0;u.eva+=d.eva||0;u.crit+=d.crit||0;
   if(e.mov)u.mov=e.mov+gSum(u,'mov');if(e.rng)u.rng=e.rng;if(e.abil)u.abil=e.abil;if(e.abil2)u.abil2=e.abil2;if(e.pas)u.pas=[...e.pas];return e}
@@ -2452,9 +2474,9 @@ function renderShop(mode){renderRelics();if(mode==='tavern')setTimeout(()=>tip('
   run.squad.forEach(u=>{
     const el=document.createElement('div');el.className='chip';
     const cv=document.createElement('canvas');cv.className='px';drawPortrait(cv,sprKey(u),'p');
-    el.appendChild(cv);el.insertAdjacentHTML('beforeend',`<div>${u.name}</div><div style="color:var(--muted)">Nv ${u.lvl}</div>`);
+    el.appendChild(cv);el.insertAdjacentHTML('beforeend',`<div>${u.name}</div><div style="color:var(--muted)">Nv ${u.lvl}${u.trait?' '+TRAITS[u.trait].ic:''}</div>`);
     if(start){const x=document.createElement('span');x.className='x';x.textContent='×';el.appendChild(x);
-      el.onclick=()=>{run.squad=run.squad.filter(s=>s!==u);run.gold+=recruitCost(u.kind,1);renderShop(mode)};el.title='Despedir y recuperar el oro'}
+      el.onclick=()=>{run.squad=run.squad.filter(s=>s!==u);run.gold+=u.paid??recruitCost(u.kind,1);renderShop(mode)};el.title='Despedir y recuperar el oro'}
     sq.appendChild(el);
   });
   const ex=$('#shopExtra');ex.innerHTML='';
@@ -2499,6 +2521,7 @@ function renderShop(mode){renderRelics();if(mode==='tavern')setTimeout(()=>tip('
         const cost=miss*DF().heal;b.textContent=miss?('Curar '+cost):'Sano';b.disabled=!miss||run.gold<cost;
         b.onclick=()=>{sfx('heal');run.gold-=cost;u.hp=u.mhp;renderShop(mode)};row.appendChild(b)}
       box.appendChild(row);
+      if(u.trait)row.querySelector('.grow').insertAdjacentHTML('beforeend',`<div class="note">${trTag(u.trait)} ${TRAITS[u.trait].d}</div>`);
       if(u.tal&&u.tal.length)row.querySelector('.grow').insertAdjacentHTML('beforeend',`<div class="note">✨ ${talTxt(u)}</div>`);
       if(talDue(u)>0&&!start){const tb=document.createElement('button');tb.className='btn evob';tb.innerHTML=`✨ <b>${u.name}</b> puede aprender un talento`;tb.onclick=()=>openTalent(u,()=>renderShop(mode));box.appendChild(tb)}
       if(care&&u.tier<2){const e=EVO[u.kind][u.tier],need=EVO_LVL[u.tier],ec=EVO_COST[u.tier];
@@ -2530,17 +2553,18 @@ function renderShop(mode){renderRelics();if(mode==='tavern')setTimeout(()=>tip('
   }
   // cartas
   const cards=$('#cards');cards.innerHTML='';
-  const offers=!tav?[]:care?run.offers:Object.keys(CLASSES).map(k=>({kind:k,lvl:1,locked:!isOpen(k)}));
+  const stTr=run.stTr||(run.stTr={});const offers=!tav?[]:care?run.offers:Object.keys(CLASSES).map(k=>{if(isOpen(k)&&!(k in stTr))stTr[k]=rollTrait();return{kind:k,lvl:1,locked:!isOpen(k),tr:stTr[k]}});
   $('#offerTitle').textContent=care?'Mercenarios en la taberna':'Mercenarios disponibles';
   offers.forEach((o,i)=>{
-    const d=CLASSES[o.kind],a=ABIL[d.abil],cost=recruitCost(o.kind,o.lvl);
+    const d=CLASSES[o.kind],a=ABIL[d.abil],cost=recruitCost(o.kind,o.lvl,o.tr),base=recruitCost(o.kind,o.lvl);
     const full=run.squad.length>=6,poor=run.gold<cost;
     if(o.locked){const el=document.createElement('button');el.className='card off locked';
       el.innerHTML=`<div class="head"><canvas class="px"></canvas><div class="grow"><div class="nm">???</div><div class="cost">🔒 Héroe secreto</div></div></div><div class="note">Reto: ${unlockTxt(d)}</div>`;
       {const c=el.querySelector('canvas');drawPortrait(c,o.kind,'p');silhouette(c)}el.onclick=()=>note('Reto para desbloquear este héroe: '+unlockTxt(d));cards.appendChild(el);return}
     const el=document.createElement('button');el.className='card'+(full||poor||o.taken?' off':'');
-    el.innerHTML=`<div class="head"><canvas class="px"></canvas><div class="grow"><div class="nm">${d.name}</div><div class="cost">${o.taken?'Contratado':cost+' oro'}</div>${o.lvl>1?'<div class="note">Nivel '+o.lvl+'</div>':''}</div></div>
+    el.innerHTML=`<div class="head"><canvas class="px"></canvas><div class="grow"><div class="nm">${d.name}</div><div class="cost">${o.taken?'Contratado':cost+' oro'}${!o.taken&&cost!==base?` <s class="note">${base}</s>`:''}</div>${o.lvl>1?'<div class="note">Nivel '+o.lvl+'</div>':''}</div></div>
       <div class="note">${d.lore}</div>
+      <div class="trl">${o.tr?trTag(o.tr)+` <span class="note">${TRAITS[o.tr].d}</span>`:'<span class="note">Corriente: sin rasgos destacables.</span>'}</div>
       <div class="stats"><span>PV <b>${d.hp+3*(o.lvl-1)}</b></span><span>ATQ <b>${d.atk+o.lvl-1}</b></span><span>DEF <b>${d.def+Math.floor(o.lvl/2)}</b></span><span>MOV <b>${d.mov}</b></span><span>ALC <b>${d.rng[0]===d.rng[1]?d.rng[0]:d.rng[0]+'-'+d.rng[1]}</b></span><span>EVA <b>${d.eva}</b></span></div>
       <div class="abil"><b>${a.name}</b> · ${a.desc}${(d.pas||[]).map(q=>'<br><b>Pasiva</b> · '+PAS[q]).join('')}<br><span class="note">Evoluciona: ${EVO[o.kind].map(e=>e.name).join(' → ')}</span></div>`;
     drawPortrait(el.querySelector('canvas'),o.kind,'p');
@@ -2548,7 +2572,7 @@ function renderShop(mode){renderRelics();if(mode==='tavern')setTimeout(()=>tip('
       if(o.taken)return;
       if(full){note('Tu compañía ya está completa (6).');return}
       if(poor){note('No tienes oro suficiente.');return}
-      sfx('coins');run.gold-=cost;const u=makeUnit(o.kind,'p',o.lvl);run.squad.push(u);if(care){o.taken=true;chron(`${u.name} el ${u.cls.toLowerCase()} se unió a la compañía en una taberna.`)}
+      sfx('coins');run.gold-=cost;const u=applyTrait(makeUnit(o.kind,'p',o.lvl),o.tr);u.paid=cost;run.squad.push(u);if(!care)stTr[o.kind]=rollTrait();if(care){o.taken=true;chron(`${u.name} el ${u.cls.toLowerCase()} se unió a la compañía en una taberna.`)}
       const bardNew=checkBard();renderShop(mode);note(u.name+' el '+d.name.toLowerCase()+' se une a la compañía.'+(bardNew?' 🔓 ¡Has desbloqueado un héroe secreto: el Bardo!':''));
     };
     cards.appendChild(el);
@@ -2565,7 +2589,7 @@ function renderShop(mode){renderRelics();if(mode==='tavern')setTimeout(()=>tip('
   musShop(mode);
 }
 function note(t){$('#shopNote').textContent=t}
-function rollOffers(){let ks=Object.keys(CLASSES).filter(isOpen);if(wrule('magia'))ks=ks.filter(k=>CLASSES[k].magic);run.offers=[];const lvl=Math.max(1,Math.round(run.stage*.5));for(let i=0;i<5;i++)run.offers.push({kind:pick(ks),lvl})}
+function rollOffers(){let ks=Object.keys(CLASSES).filter(isOpen);if(wrule('magia'))ks=ks.filter(k=>CLASSES[k].magic);run.offers=[];const lvl=Math.max(1,Math.round(run.stage*.5));for(let i=0;i<5;i++)run.offers.push({kind:pick(ks),lvl,tr:rollTrait()})}
 
 // ================= mapa de la región (caminos ramificados) =================
 const NODE={
@@ -3024,14 +3048,14 @@ function bondTrack(){if(!B||!run)return;const H=B.units.filter(u=>u.team==='p'&&
 // al ganar: cada pareja que combatió pegada suma una batalla juntos; a la tercera, se hacen compañeros
 function bondVictory(){const out=[];if(!B||!B.adj)return out;const bx=run.bondXP||(run.bondXP={});
   for(const k of B.adj){const[a,b]=k.split('-').map(Number),A=run.squad.find(u=>u.id===a),Bb=run.squad.find(u=>u.id===b);if(!A||!Bb)continue;
-    bx[k]=(bx[k]||0)+1;if(bx[k]>=3&&!bondMate(A)&&!bondMate(Bb)){A.bond=Bb.id;Bb.bond=A.id;statAdd('bonds');out.push(`🤝 ${A.name} y ${Bb.name} son ahora compañeros de armas.`);chron(`Tras tres batallas codo con codo, ${A.name} y ${Bb.name} se juraron cubrirse las espaldas.`)}}
+    bx[k]=(bx[k]||0)+1;if(bx[k]>=(A.trait==='leal'||Bb.trait==='leal'?2:3)&&!bondMate(A)&&!bondMate(Bb)){A.bond=Bb.id;Bb.bond=A.id;statAdd('bonds');out.push(`🤝 ${A.name} y ${Bb.name} son ahora compañeros de armas.`);chron(`Tras tres batallas codo con codo, ${A.name} y ${Bb.name} se juraron cubrirse las espaldas.`)}}
   return out}
 async function bondGrief(d){if(!B||d.team!=='p'||d.summon||!d.bond)return;const m=B.units.find(o=>o.id===d.bond&&!o.dead&&o.team==='p');if(!m)return;
   (B.grief||(B.grief=[])).push(m.id);float(m,'💔 ¡'+d.name+'!','#ff9a9a',8);chron(`${m.name} vio caer a ${d.name} y juró vengarlo.`);await wait(450)}
-function atkOf(a){let v=a.atk+(a.potA||0);if(grief(a))v+=3;if(B&&a.team==='e'&&B.units.some(o=>o!==a&&!o.dead&&o.team==='e'&&aff(o,'capitan')&&man(o,a)<=2))v+=2;if(a.team==='p'&&!a.summon&&hasRelic('estandarte'))v+=1;if(has(a,'rabia')&&a.hp<a.mhp/2)v+=3;if(a.bear)v+=4;
+function atkOf(a){let v=a.atk+(a.potA||0);if(grief(a))v+=3;if(B&&a.team==='e'&&B.units.some(o=>o!==a&&!o.dead&&o.team==='e'&&aff(o,'capitan')&&man(o,a)<=2))v+=2;if(a.team==='p'&&!a.summon&&hasRelic('estandarte'))v+=1;if(has(a,'rabia')&&a.hp<a.mhp/2)v+=3;if(a.bear)v+=4;if(a.trait&&B){if(a.trait==='valiente'&&(B.kind==='elite'||B.kind==='boss'))v+=2;if(trBad(a))v-=3;if(trSup(a))v-=2}
   if(B&&B.units.some(o=>o!==a&&!o.dead&&o.team===a.team&&has(o,'mando')&&man(o,a)<=2))v+=2;return v}
 function defBonus(d,x,y){let v=0;if(!B)return 0;const near=B.units.filter(o=>o!==d&&!o.dead&&o.team===d.team&&Math.abs(o.x-x)+Math.abs(o.y-y)===1);
-  if(near.some(o=>has(o,'aura')))v+=2;if(near.some(o=>has(o,'t_guardian')))v+=1;if(has(d,'falange'))v+=Math.min(3,near.length);if(has(d,'resistencia')&&d.hp<d.mhp/2)v+=4;if(d.bear)v+=3;if(d.potD)v+=d.potD;if(d.team==='p'&&!d.summon&&hasRelic('piedra'))v+=1;if(bondNear(d,x,y))v+=1;if(grief(d))v-=2;return v}
+  if(near.some(o=>has(o,'aura')))v+=2;if(near.some(o=>has(o,'t_guardian')))v+=1;if(has(d,'falange'))v+=Math.min(3,near.length);if(has(d,'resistencia')&&d.hp<d.mhp/2)v+=4;if(d.bear)v+=3;if(d.potD)v+=d.potD;if(d.team==='p'&&!d.summon&&hasRelic('piedra'))v+=1;if(bondNear(d,x,y))v+=1;if(grief(d))v-=2;if(trBad(d))v-=2;return v}
 function forecast(a,d,o={},dx=d.x,dy=d.y){
   const tt=terrAt(dx,dy);
   let def=d.def+tt.def+(d.shield||0)+defBonus(d,dx,dy);
@@ -3443,6 +3467,7 @@ function unitBlock(u){
     <div class="hpbar"><i style="width:${u.hp/u.mhp*100}%;background:${hpCol(u)}"></i></div>
     <div class="line"><b>${u.hp}/${u.mhp}</b> PV · ATQ <b>${u.atk}</b> · DEF <b>${u.def}${u.shield?'+'+u.shield:''}</b> · MOV <b>${u.mov}${mvB?'+'+mvB:''}</b> · ALC <b>${rng}</b></div>
     <div class="line"><b>${tName(B.m[u.y][u.x])}</b>${tt.def?` · DEF <b>${sg(tt.def)}</b>`:''}${tt.avo?` · EVA <b>${sg(tt.avo)}%</b>`:''}${tt.hit?` · Acierto <b>+${tt.hit}%</b>`:''}${coverAt(u.x,u.y)?` · <b style="color:#9fc8ff">a cubierto +${coverAt(u.x,u.y)}% EVA</b>`:''}${tt.heal?' · cura 20%':''}${tt.dmg?` · <b style="color:#ff9a4a">pierde ${tt.dmg*100}% PV/turno</b>`:''}${u.rooted?' · <b style="color:#8ad04a">Atrapado</b>':''}${u.bear?' · <b style="color:#e0a060">Forma de oso</b>':''}${u.potA?' · <b style="color:#ff9a4a">+4 ATQ</b>':''}${u.potD?' · <b style="color:#9fc8ff">+4 DEF</b>':''}${ab?` · ${ab}`:''}</div>
+    ${u.trait?`<div class="line">${TRAITS[u.trait].ic} <b>${TRAITS[u.trait].n}</b>: ${TRAITS[u.trait].d}${trBad(u)?' <b style="color:#ff9a9a">(solo: −3 ATQ, −2 DEF)</b>':trSup(u)?' <b style="color:#ff9a9a">(−2 ATQ)</b>':''}</div>`:''}
     ${u.tal&&u.tal.length?`<div class="line">✨ ${talTxt(u)}</div>`:''}
     ${u.aff&&u.aff.length?`<div class="line">${u.aff.map(k=>`<b>${AFFIX[k].ic} ${AFFIX[k].n}</b>: ${AFFIX[k].d}`).join(' · ')}</div>`:''}
     ${u.team==='p'&&bondMate(u)?`<div class="line">🤝 Compañero de <b>${bondMate(u).name}</b>${bondNear(u)?' · <b style="color:#9fe0ff">a su lado: +1 DEF, +5% crít.</b>':''}</div>`:''}${grief(u)?'<div class="line" style="color:#ff9a9a">💔 De duelo: +3 ATQ, −2 DEF hasta el final del combate</div>':''}
@@ -4285,7 +4310,8 @@ function pagesHTML(){const n=PAGE_ORDER.filter(k=>SAGA.pages[k]).length;
 function victory(){
   const mult=B.kind==='elite'?1.6:B.kind==='boss'?2.2:B.kind==='ruins'?1.4:1;
   const base=Math.round((130+11*B.stage)*mult*(run.bonus||1)*DF().loot*(hasRelic('bolsa')?1.2:1));run.bonus=0;
-  const total=base+B.loot;
+  const greedy=run.squad.filter(u=>u.trait==='avaricioso'),fee=greedy.length*(10+B.stage);
+  const total=Math.max(0,base+B.loot-fee);
   run.gold+=total;run.earned+=total;run.battles++;
   if(B.kind==='elite'&&B.start<=3)unlock('espartano');
   if(B.kind==='boss'&&B.stage>=20)unlock('samurai');
@@ -4314,7 +4340,7 @@ function victory(){
   if(run.legendJoin){const k=run.legendJoin,Lg=LEGENDS[k];run.legendJoin=null;if(run.squad.length<6){const u=joinLegend(k);epis.push(`${u.name} envaina el arma: «Me habéis convencido». ¡Se une a la compañía!`)}else{arsenal().push(Lg.gear);(run.legends||(run.legends=[])).push(k);epis.push(`${Lg.n} os regala ${GEAR[Lg.gear].n.toLowerCase()} (al arsenal).`)}}
   const fallenNow=run.fallen.filter(f=>f._noted!==true);fallenNow.forEach(f=>f._noted=true);
   run.report=`<b class="gold">Victoria en la etapa ${B.stage}</b>
-    <span>Botín: ${base} oro${B.loot?` + ${B.loot} de saqueo`:''} · Enemigos derrotados: ${B.kills} · Turnos: ${B.turn}</span>
+    <span>Botín: ${base} oro${B.loot?` + ${B.loot} de saqueo`:''}${fee?` <span class="note">(−${fee}: ${greedy.map(u=>u.name).join(' y ')} cobra${greedy.length>1?'n':''} su parte 🪙)</span>`:''} · Enemigos derrotados: ${B.kills} · Turnos: ${B.turn}</span>
     <span class="note">${cH?`La compañía recupera un ${Math.round(cH*100)}% de vida al acampar. `:'Las heridas no se curan solas. '}Para curarse del todo o evolucionar, busca una taberna 🍺 en el mapa.</span>
     ${relic?`<span class="gold">✦ Reliquia: ${relTxt(relic)} <span class="note">— ${RELICS[relic].d}</span></span>`:''}
     ${drop?`<span>🎁 Botín: <b>${gName(drop)}</b> <span class="note">(${gKind(drop).toLowerCase()}, al arsenal)</span></span>`:''}
