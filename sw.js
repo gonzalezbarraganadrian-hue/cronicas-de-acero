@@ -1,6 +1,6 @@
 // Service worker de Crónicas de Acero: guarda el juego para jugar sin conexión.
 // Al publicar una versión nueva, sube VERSION: el juego avisará de que hay una actualización.
-const VERSION = 'cda-v45';
+const VERSION = 'cda-v46';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

@@ -4227,7 +4227,12 @@ function drawActor(g,A){
   if(!A.cv||A.cv.width!==cw){A.cv=mk(cw,ch)}
   const c=A.cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cw,ch);
   c.setTransform(D,0,0,D,0,0);c.translate(32*S,40*S);c.rotate(A.lean*A.face);c.scale(A.face*S*(1+A.sq*.5),S*(1-A.sq));c.translate(-12,-22.4);c.lineJoin='round';c.lineCap='round';
-  c.imageSmoothingEnabled=false;if(A.mach||A.L.beast)c.drawImage(A.mach?pxSprite(A.u.kind==='porton'?'porton':A.cat?'catapulta':'torreta',4):pxBeastX(A.L,4,A.expr||''),0,-OFF,24,24+OFF);else c.drawImage(pxPose(A.L,A.arm,A.wr,4,A.expr||''),-PXPAD,-OFF-PXPAD,24+2*PXPAD,24+OFF+2*PXPAD)
+  c.imageSmoothingEnabled=false;
+  // a caballo: el animal debajo, el jinete sentado y el costado tapándole las piernas
+  const mnt=A.u&&A.u.team==='p'&&!A.mach&&!A.L.beast&&mntOn(A.u)?mountImg(A.u.gear.montura,A.L):null;
+  if(mnt){c.drawImage(mnt.full,-2,6.4,28,16);c.save();c.translate(12,22.4-mnt.up);c.scale(.84,.84);c.translate(-12,-22.4)}
+  if(A.mach||A.L.beast)c.drawImage(A.mach?pxSprite(A.u.kind==='porton'?'porton':A.cat?'catapulta':'torreta',4):pxBeastX(A.L,4,A.expr||''),0,-OFF,24,24+OFF);else c.drawImage(pxPose(A.L,A.arm,A.wr,4,A.expr||''),-PXPAD,-OFF-PXPAD,24+2*PXPAD,24+OFF+2*PXPAD);
+  if(mnt){c.restore();c.drawImage(mnt.over,-2,6.4,28,16)}
   if(A.flash>0){c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=`rgba(255,255,255,${A.flash})`;c.fillRect(0,0,cw,ch);c.globalCompositeOperation='source-over'}
   const y=SC.GY-A.dy;
   g.save();g.globalAlpha=A.alpha*.4;g.fillStyle='#000';g.beginPath();g.ellipse(A.x,SC.GY+S*.6,S*9*(1-A.dy/(S*30)),S*2.2,0,0,2*PI);g.fill();g.restore();
