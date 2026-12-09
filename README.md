@@ -106,6 +106,26 @@ Entre el Desierto y el Volcán está la **Costa de los Naufragios** (etapas 41�
 
 **Experiencia:** un héroe que supera en más de 5 niveles al enemigo que golpea o derrota gana menos experiencia: un 5% menos por cada nivel de más, hasta un mínimo del 20%. Así ningún héroe acapara toda la experiencia hasta niveles absurdos. Según el simulador, en Normal el 65% pasa el primer jefe, el 10% llega al final de la etapa 60 y el Volcán vuelve a ser la región más dura.
 
+## Monturas 🐎
+
+Cada héroe tiene un 4º hueco de equipo, **Montura**. Las monturas se compran al **mercader 🧳**, que ofrece dos de las de su región.
+
+| Montura | Región | Precio | Efecto |
+|---|---|---|---|
+| 🐴 Poni de montaña | Praderas, Ciénagas, Tundra | 110 | +1 MOV, las colinas le cuestan 1 |
+| 🐎 Caballo de guerra | Praderas, Desierto, Costa | 190 | +1 MOV y **carga**: +30% de daño si avanza 3 casillas o más antes de atacar (no lo montan magos, brujos ni alquimistas) |
+| 🦎 Lagarto de pantano | Ciénagas | 120 | Pantano y agua poco profunda a coste 1, y el pantano no le daña |
+| 🐺 Huargo | Tundra, Volcán | 180 | +1 MOV, +1 ATQ, −5 EVA |
+| 🐪 Camello | Desierto | 120 | +1 DEF, la arena le cuesta 1 |
+| 🐎 Caballo de las mareas | Costa | 180 | +1 MOV, arena y agua poco profunda a coste 1 |
+| 🦎 Salamandra gigante | Volcán | 280 | +1 ATQ, cruza la lava a coste 1 y sin quemarse |
+| 🦅 Grifo | — | no se vende | +1 MOV y vuela (todo el terreno le cuesta 1). Lo suelta a veces un jefe (15%) |
+
+- **Solo valen al aire libre.** En guaridas, ruinas y asedios el jinete desmonta.
+- **Un golpe crítico recibido** tira al jinete de la silla hasta el final de ese combate.
+- **En el tablero** el héroe aparece montado: cada animal está dibujado en pixel art y el jinete va sentado en la silla.
+- Las monturas no salen en cofres ni como botín normal.
+
 ## Bestiario y Fortaleza
 
 - **Bestiario** (en la guía): cada enemigo aparece como silueta hasta que lo derrotas. Después muestra cuántas veces lo has vencido y una línea de historia. Completarlo da un logro.
