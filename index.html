@@ -2987,6 +2987,7 @@ function startBattle(kind){
   B={m,v,biome,th,seed:Math.random()*1e6|0,map:null,mapK:0,units:[],turn:1,phase:'busy',sel:null,mode:'idle',reach:null,targets:[],pending:null,abilMode:false,floats:[],fx:[],banner:null,loot:0,kills:0,kind,stage:s,origin:null,shake:0,inspect:null,threat:null,cam:{y:0,ty:0}};
   // despliegue jugador
   const reachSet=reachableFrom(m,Math.floor(COLS/2),ROWS-1);
+  B.dz=new Set();for(let y=ROWS-1;y>=ROWS-3;y--)for(let x=0;x<COLS;x++)if(reachSet.has(key(x,y))&&TERR[m[y][x]].cost<99&&!'lsjvy'.includes(m[y][x]))B.dz.add(key(x,y));
   const pSpots=[];for(let y=ROWS-1;y>=ROWS-2;y--)for(let x=0;x<COLS;x++)if(reachSet.has(key(x,y)))pSpots.push([x,y]);
   pSpots.sort((a,b)=>Math.abs(a[0]-(COLS-1)/2)-Math.abs(b[0]-(COLS-1)/2));
   run.squad.forEach((u,i)=>{const[x,y]=pSpots[i];Object.assign(u,{x,y,px:x*T,py:y*T,ox:0,oy:0,arm:0,wr:0,face:1,walk:false,step:0,alpha:1,flash:0,acted:false,shield:0,rooted:0,cd:0,cd2:0,bear:0,potA:0,potD:0,revived:false,agUsed:false,dead:false});B.units.push(u)});
@@ -3252,6 +3253,14 @@ async function bossCheck(){if(!B)return;const u=B.units.find(o=>o.boss&&!o.dead)
   await camTo(u.x,u.y);if(!B)return;B.shake=performance.now()+500;sfx('explode');u.flash=performance.now()+400;burst(u.x,u.y,'#ff7a2a',22);
   float(u,'«'+P.q+'»','#ffd8a0',6);await banner(P.t,'#ff7a2a');if(!B)return;await P.run(u);chron(`${u.name} montó en cólera: ${P.t.replace(/[¡!]/g,'').toLowerCase()}.`);updateHud()}
 
+// ---------- despliegue: antes del primer turno se puede recolocar a la compañía en la zona azul ----------
+function deployPhase(){return new Promise(res=>{for(const k of [...B.dz])if(B.units.some(u=>u.team==='e'&&key(u.x,u.y)===k))B.dz.delete(k);
+  B.phase='deploy';B.dsel=null;B.deployDone=res;const h=heroes()[0];if(h)camFollow(h.x,h.y,true);renderPanel()})}
+function deployTap(x,y){const k=key(x,y),u=unitAt(x,y);
+  if(u&&u.team==='p'&&!u.summon){if(B.dsel===u){B.dsel=null}else if(B.dsel){swapUnits(B.dsel,u);B.dsel=null;sfx('step')}else{B.dsel=u;sfx('select')}renderPanel();return}
+  if(B.dsel&&B.dz.has(k)&&!u){const s=B.dsel;Object.assign(s,{x,y,px:x*T,py:y*T});B.dsel=null;sfx('step');renderPanel();return}
+  B.dsel=null;renderPanel()}
+function swapUnits(a,b){const ax=a.x,ay=a.y;Object.assign(a,{x:b.x,y:b.y,px:b.x*T,py:b.y*T});Object.assign(b,{x:ax,y:ay,px:ax*T,py:ay*T})}
 // ---------- fases ----------
 async function playerPhase(first){
   B.phase='busy';B.mode='idle';B.sel=null;
@@ -3263,6 +3272,7 @@ async function playerPhase(first){
   await terrainTick('p');if(await checkEnd())return;
   if(!first){let rg=false;for(const q of players())if(has(q,'t_regen')&&!q.dead&&q.hp<q.mhp){const h=Math.min(3,q.mhp-q.hp);q.hp+=h;float(q,'+'+h+' 🌿','#6fd26f',7);rg=true}if(rg)await wait(300)}
   if(!first){let sang=false;for(const b of players().filter(q=>has(q,'balada')))for(const q of players())if(!q.summon&&q.hp<q.mhp&&man(b,q)<=2){const h=Math.min(4,q.mhp-q.hp);q.hp+=h;float(q,'+'+h+' ♪','#ffe680',7);sang=true}if(sang)await wait(500)}
+  if(first&&!window.NO_STORY&&B.dz&&heroes().length>1){await deployPhase();if(!B)return}
   updateHud();await banner(first?'¡A LAS ARMAS!':'TU TURNO','#4aa3ff');if(!B)return;
   B.phase='player';renderPanel();
 }
@@ -3392,6 +3402,7 @@ async function goAttack(s,e,k){B.plan=null;B.origin={x:s.x,y:s.y,face:s.face,ev:
   if(!s.dead&&!e.dead&&canHit(s,e)){startTarget(false);B.pending=[e.x,e.y];await execute()}else renderPanel()}
 async function onTap(x,y){
   let u=unitAt(x,y);const k=key(x,y);if(u&&!seen(u))u=null;
+  if(B.phase==='deploy'){deployTap(x,y);return}
   // doble toque: dos toques seguidos en la misma casilla en menos de 420 ms
   const now=performance.now(),dbl=B.lastTap&&B.lastTap.k===k&&now-B.lastTap.t<420;B.lastTap={k,t:now};
   if(B.post){if(B.reach&&B.reach.has(k)&&canEnd(B.sel,k)){const s=B.sel;B.phase='busy';renderPanel();await moveAlong(s,B.reach,k);await finishUnit(s)}return}
@@ -3477,6 +3488,8 @@ function unitBlock(u){
 function renderPanel(){
   const p=$('#panel');if(!B)return;
   let h='';
+  if(B.phase==='deploy'){const d=B.dsel;p.innerHTML=(d?unitBlock(d):'')+`<p class="hint">${d?`Toca una casilla azul para colocar a <b>${d.name}</b>, u otro héroe para cambiarlos de sitio.`:'<b>Despliegue.</b> Toca un héroe y luego una casilla azul (o a otro héroe) para recolocar a la compañía antes de empezar.'}</p><div class="actions"><button class="btn" id="dGo">⚔ ¡A luchar!</button></div>`;
+    if(d)drawPortrait($('#pPort'),sprKey(d),'p');$('#dGo').onclick=()=>{B.phase='busy';B.dsel=null;const r=B.deployDone;B.deployDone=null;renderPanel();if(r)r()};return}
   if(B.phase==='busy'&&B.mode!=='busy'){p.innerHTML='<p class="hint">…</p>';return}
   if(B.phase==='busy'||B.phase==='end'){const u=B.sel;p.innerHTML=u?unitBlock(u):'<p class="hint">Turno enemigo…</p>';if(u)drawPortrait($('#pPort'),sprKey(u),u.team);return}
   const u=B.sel||B.inspect;
@@ -3623,6 +3636,7 @@ function render(now){
     const hl=(x,y,fill,edge)=>{g.beginPath();g.roundRect(x*T+1,y*T+1,T-2,T-2,3);g.fillStyle=fill;g.fill();g.lineWidth=.7;g.strokeStyle=edge;g.stroke();
       // modo daltónicos: las casillas de ataque y peligro llevan rayas, además del color
       if(OPT.cb&&/^rgba\((224,82,74|255,80,60)/.test(fill)){g.save();g.beginPath();g.rect(x*T+1,y*T+1,T-2,T-2);g.clip();g.strokeStyle='rgba(255,240,220,.55)';g.lineWidth=1;g.beginPath();for(let i=-T;i<T;i+=5){g.moveTo(x*T+i,y*T+T);g.lineTo(x*T+i+T,y*T)}g.stroke();g.restore()}};
+    if(B.phase==='deploy'){for(const k of B.dz)if(!unitAt(k%COLS,k/COLS|0))hl(k%COLS,k/COLS|0,`rgba(74,163,255,${.3*pulse})`,'rgba(190,225,255,.75)');if(B.dsel)hl(B.dsel.x,B.dsel.y,`rgba(255,210,80,${.5*pulse})`,'#ffe9a0')}
     if(B.threat)for(const k of B.threat)hl(k%COLS,k/COLS|0,`rgba(224,82,74,${.26*pulse})`,'rgba(255,130,120,.55)');
     if(B.mode==='move'&&B.reach){
       const atk=new Set();
