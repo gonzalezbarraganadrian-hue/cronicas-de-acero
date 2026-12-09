@@ -1902,63 +1902,88 @@ function machine(g,cat){const P=()=>g.beginPath();
     P();g.arc(12,10.4,.9,0,2*PI);paint(g,GOLD,.3)}
 }
 
-// ---------- monturas: pixel art generado por código (28×16 unidades, mirando a la derecha) ----------
-// devuelve dos capas: el animal entero y el «costado», que se pinta encima del jinete para que parezca sentado
+// ---------- monturas: pixel art con el mismo motor que los personajes (28×16 unidades, mirando a la derecha) ----------
+// devuelve dos capas: el animal entero y el «costado» (la parte de abajo del cuerpo), que se pinta encima del jinete para que parezca sentado
 const MLOOK={
-  m_poni:{f:'quad',sc:.86,b:'#c8beb0',m:'#5a4636',sd:'#6a4426',tr:'#c8a060'},
-  m_caballo:{f:'quad',b:'#7a4a2a',m:'#22160e',sd:'#8a1d12',tr:'#e3b341',bard:1},
-  m_playa:{f:'quad',b:'#ece6da',m:'#b8c0cc',sd:'#1e5a7a',tr:'#e8f4f8'},
-  m_camello:{f:'quad',b:'#c8a068',m:'#9a7444',sd:'#a83a1a',tr:'#e3b341',hump:1,neck:1.25},
-  m_huargo:{f:'wolf',b:'#5e5e6a',m:'#3a3a44',sd:'#4a3020',tr:'#a8a8b0'},
-  m_lagarto:{f:'liz',b:'#4a8a4a',m:'#a8c878',sd:'#5a3a1e',tr:'#c8a060'},
-  m_salam:{f:'liz',b:'#c0402a',m:'#ffb040',sd:'#2a1a1a',tr:'#ff8a2a',spots:1},
-  m_grifo:{f:'grif',b:'#c8a050',m:'#f2f0e8',sd:'#2a4a8a',tr:'#e3b341'}};
+  m_poni:{f:'horse',sc:.9,leg:.85,b:'#c9bca8',b2:'#f0e8da',m:'#5a4636',sd:'#5a7a3a',tr:'#d8c890',hoof:'#3a2e26'},
+  m_caballo:{f:'horse',b:'#7a4628',b2:'#a8704a',m:'#1e140c',sd:'#8a1d12',tr:'#e3b341',hoof:'#2a2018',bard:1},
+  m_playa:{f:'horse',b:'#ece6da',b2:'#ffffff',m:'#a8b4c4',sd:'#1e5a7a',tr:'#e8f4f8',hoof:'#5a5a64'},
+  m_camello:{f:'horse',b:'#c8a068',b2:'#e0c08c',m:'#8a6438',sd:'#a83a1a',tr:'#e3b341',hoof:'#5a4030',hump:1,neck:1,tail:'thin'},
+  m_huargo:{f:'horse',b:'#5e5e6a',b2:'#a0a0aa',m:'#34343e',sd:'#4a3020',tr:'#a8a8b0',hoof:'#1e1a2b',head:'wolf',tail:'wolf',leg:.9},
+  m_grifo:{f:'horse',b:'#c8a050',b2:'#e8cc88',m:'#f2f0e8',sd:'#2a4a8a',tr:'#e3b341',hoof:'#e3a030',head:'eagle',tail:'lion',wings:1},
+  m_lagarto:{f:'liz',b:'#4a8a4a',b2:'#b8d080',sd:'#5a3a1e',tr:'#c8a060',crest:'#2e6a3a'},
+  m_salam:{f:'liz',b:'#c0402a',b2:'#ffb040',sd:'#2a1a1a',tr:'#ff8a2a',crest:'#7a1a10',spots:'#ffcc40',glow:'#ff8a2a'}};
 const mountCache=new Map();
-function mountImg(k){if(mountCache.has(k))return mountCache.get(k);const L=MLOOK[k]||MLOOK.m_caballo,P=3,W=28*P,H=16*P;
-  const mkc=()=>{const c=mk(W,H),g=c.getContext('2d');g.scale(P,P);return[c,g]};const[full,g]=mkc(),[over,go]=mkc();
-  const E=(G,cx,cy,rx,ry,col,rot=0)=>{G.fillStyle=col;G.beginPath();G.ellipse(cx,cy,rx,ry,rot,0,2*PI);G.fill()};
-  const Q=(G,pts,col)=>{G.fillStyle=col;G.beginPath();G.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))G.lineTo(q[0],q[1]);G.closePath();G.fill()};
-  const Rr=(G,x,y,w,h,col)=>{G.fillStyle=col;G.fillRect(x,y,w,h)};
-  const dk=shade(L.b,-.25),lt=shade(L.b,.18),sc=L.sc||1;
-  g.save();go.save();for(const G of[g,go]){G.translate(14,16);G.scale(sc,sc);G.translate(-14,-16)}
-  if(L.f==='quad'||L.f==='wolf'||L.f==='grif'){const wolf=L.f==='wolf',nk=L.neck||1;
-    // patas de atrás (más oscuras), cola, cuerpo, patas de delante
-    for(const x of[8.4,16.2])Rr(g,x,11,1.5,5,dk);
-    if(wolf){Q(g,[[6.5,8],[2.4,9.6],[2,12],[4.4,11.4],[6.8,10]],L.b)}else{g.strokeStyle=L.m;g.lineWidth=1.5;g.lineCap='round';g.beginPath();g.moveTo(6.6,8);g.quadraticCurveTo(4,9,4.4,13.4);g.stroke()}
-    E(g,13,9.2,wolf?6.4:7,wolf?3:3.3,L.b);E(g,13,10.6,5.6,1.6,dk);E(g,12,8.2,4.6,1.2,lt);
-    if(L.hump)E(g,12.4,6,3,2.2,L.b);
-    for(const x of[10,18])Rr(g,x,11,1.6,5,L.b);for(const x of[8.4,10,16.2,18])Rr(g,x,15,1.6,1,L.f==='grif'?'#e3a030':'#2a2018');
-    if(L.f==='grif'){// cuello de plumas y cabeza de águila con pico
-      Q(g,[[17,7.6],[19.4,2.6],[22,3],[20.6,9]],L.m);E(g,21,3.6,2.4,1.9,L.m);Q(g,[[22.8,2.8],[25.6,4],[22.8,5.2]],'#f0b020');Rr(g,21.2,2.9,.9,.9,'#1a1420');
-      Q(g,[[19.6,2.2],[19,0],[20.8,1.8]],L.m)}
-    else if(wolf){Q(g,[[17,7],[20.8,4],[23.6,6.2],[20,10]],L.b);E(g,21.4,5.6,2.6,1.8,L.b);Q(g,[[22.8,5.4],[25.6,6.4],[22.6,7.2]],L.b);Q(g,[[20,4.4],[20.4,1.8],[21.6,4]],dk);Rr(g,21.8,4.8,.9,.8,'#ffd23a');
-      Q(g,[[17,6.6],[20,3.8],[19,6.4],[17.4,8]],L.m)}
-    else{const hx=20+1.6*(nk-1),hy=3-2*(nk-1);Q(g,[[16.4,7.4],[hx-.4,hy+.2],[hx+2.6,hy+.4],[19.6,9.4]],L.b);E(g,hx+2.4,hy+1.4,2.8,1.5,L.b,.35);E(g,hx+4.2,hy+2.2,1.2,1,dk);
-      Q(g,[[hx+.6,hy],[hx+.8,hy-1.8],[hx+1.8,hy-.2]],L.b);Rr(g,hx+2.2,hy+.6,.9,.8,'#1a1420');
-      g.strokeStyle=L.m;g.lineWidth=1.3;g.beginPath();g.moveTo(16.6,7);g.lineTo(hx,hy+.2);g.stroke()}
-    // silla, manta y (en el caballo de guerra) barda
-    Q(g,[[10.6,6.4],[16,6.4],[16.6,9.6],[10,9.6]],L.sd);Rr(g,10.2,9.2,6.4,.7,L.tr);Rr(g,11.4,5.6,4,1.2,'#3a2414');
-    if(L.bard){Q(g,[[17.2,6.8],[19.8,6.2],[20.2,9.6],[17.6,10.6]],L.sd);Rr(g,17.4,10,2.6,.6,L.tr)}
-    if(L.f==='grif'){Q(g,[[9,6.6],[4,1.2],[6.4,1.4],[8.4,3],[10.4,1.6],[12.6,6.4]],shade(L.b,-.12));for(const x of[5.4,7.6,9.8])Rr(g,x,2.6+(x-5)*.4,.6,2.4,shade(L.b,-.3))}
-    // costado: la parte del cuerpo que tapa las piernas del jinete
-    E(go,13,9.4,6.6,2.6,L.b);E(go,13,10.6,5.6,1.6,dk);Q(go,[[10.4,8],[16.2,8],[16.6,9.6],[10,9.6]],L.sd);Rr(go,10.2,9.2,6.4,.7,L.tr);go.fillStyle='rgba(0,0,0,0)'}
-  else{// lagarto: cuerpo bajo, patas cortas y cola larga
-    g.strokeStyle=L.b;g.lineWidth=2.2;g.lineCap='round';g.beginPath();g.moveTo(8,10.6);g.quadraticCurveTo(3,11,1,14);g.stroke();
-    for(const x of[8.6,16])Q(g,[[x,11],[x+2,11],[x+2.6,15.4],[x-.6,15.4]],dk);
-    E(g,13,10.4,7,2.8,L.b);E(g,13,11.8,6,1.2,L.m);
-    Q(g,[[18,8.6],[22.4,7.6],[25.6,9],[22.4,11.4],[18.4,11.8]],L.b);Rr(g,22,8.4,.9,.8,'#ffd23a');Rr(g,23,10.4,2.4,.4,shade(L.b,-.4));
-    for(const x of[10.6,18])Q(g,[[x,11.4],[x+2,11.4],[x+2.8,15.4],[x-.2,15.4]],L.b);
-    if(L.spots)for(const[x,y]of[[9,9],[12,8.4],[15,9],[11,10.6],[17.4,9.4]])Rr(g,x,y,.9,.8,L.m);
-    for(let x=7;x<18;x+=2)Q(g,[[x,7.8],[x+.8,6.4],[x+1.6,7.8]],shade(L.b,-.2));
-    Q(g,[[10.6,7.6],[16,7.6],[16.4,10.2],[10.2,10.2]],L.sd);Rr(g,10,9.8,6.6,.7,L.tr);
-    E(go,13,10.8,6.6,2.2,L.b);E(go,13,11.8,6,1.2,L.m);Q(go,[[10.4,9],[16.2,9],[16.4,10.2],[10.2,10.2]],L.sd);Rr(go,10,9.8,6.6,.7,L.tr)}
-  g.restore();go.restore();
-  // contorno de 1 píxel y píxeles duros (como el resto de sprites)
-  for(const c of[full,over]){const x=c.getContext('2d'),id=x.getImageData(0,0,W,H),d=id.data,a=new Uint8Array(W*H);
-    for(let i=0;i<W*H;i++){a[i]=d[i*4+3]>110?1:0;if(!a[i])d[i*4+3]=0;else d[i*4+3]=255}
-    const o=rgbOf(OL);for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){const i=y*W+xx;if(a[i])continue;if((xx>0&&a[i-1])||(xx<W-1&&a[i+1])||(y>0&&a[i-W])||(y<H-1&&a[i+W])){d[i*4]=o[0];d[i*4+1]=o[1];d[i*4+2]=o[2];d[i*4+3]=255}}
-    x.putImageData(id,0,0)}
-  const r={full,over};mountCache.set(k,r);return r}
+function mountImg(k,rl){const R=4,lc=rl?[rl.robe?rl.top:rl.pants||rl.top,rl.boots||'#3a2818']:null,ck=k+PXO.pal+PXO.dith+(lc?lc.join(''):'');if(mountCache.has(ck))return mountCache.get(ck);const L=MLOOK[k]||MLOOK.m_caballo;
+  const X=PXR,{fill,stroke,ell,glow}=X,P=PXP,ln=(pts,c,v,w=.35)=>stroke(pts,w,c,{b:v,nl:1}),px=pxBox;
+  X.begin(28*R,16*R,[R,0,0,R,0,0]);const sc=L.sc||1;X.tr(14,16);X.scl(sc,sc);X.tr(-14,-16);
+  if(L.f==='horse'){const lg=L.leg||1,ly=y=>16-(16-y)*lg,top=ly(11),nk=L.neck?2.2:0;
+    // patas del lado lejano (más oscuras)
+    if(L.head!=='wolf'){fill(P([[9,top],[10.6,top],[10.8,ly(13.2)],[10.2,ly(14.8)],[10.4,15.3],[8.9,15.3],[9.2,ly(13.4)]]),L.b,{b:-.7});fill(P([[17.8,top],[19.3,top],[19.2,15.3],[17.9,15.3]]),L.b,{b:-.7})}
+    else{fill(P([[9.4,top],[11,top],[11.2,15.3],[9.6,15.3]]),L.b,{b:-.7});fill(P([[17.6,top],[19.2,top],[19.4,15.3],[17.8,15.3]]),L.b,{b:-.7})}
+    for(const x of[9,17.9])px(x,15.2,1.5,.8,L.hoof);
+    // cola
+    if(L.tail==='wolf')fill(P([[7,8],[4.4,8.6],[2.2,10.6],[1.6,12.6],[3.4,11.8],[5.4,10.6],[7.2,10]]),L.b,{m:'y',n:.4});
+    else if(L.tail==='lion'){ln([[6.6,8.4],[4.6,9.6],[3.8,12.6],[2.6,13.4]],L.b,0,.7);ell(2.4,13.6,1,1.2,L.b2,{m:'s'})}
+    else if(L.tail==='thin'){ln([[6.6,8],[5.2,9.4],[4.8,12.4]],L.b,-.3,.6);ell(4.8,12.8,.6,.9,L.m,{m:'s'})}
+    else{fill(P([[7,7.4],[5,7.6],[3.4,9.4],[2.6,12],[2.8,14.2],[3.8,13],[4.4,11],[5.6,9.6],[7.2,9]]),L.m,{m:'x',n:.45});for(const[x,y]of[[4,10],[3.4,12]])ln([[x,y],[x+.8,y-1.4]],L.m,-1,.25)}
+    if(L.wings){fill(P([[9.4,7],[6,3.4],[3,.6],[5.6,.8],[8.6,2.2],[10.6,.6],[12.6,2.4],[13,6.6]]),L.b,{m:'y',b:-.15});for(const x of[5,7.4,9.8,11.8])ln([[x,1.6+(x-5)*.1],[x+1.2,5.4]],L.b,-1,.25)}
+    // cuerpo (barril), con vientre y pecho
+    fill(P([[6.4,8.2],[8.2,6.8],[12,7],[16,6.6],[19,7],[20.4,8.8],[20.2,10.8],[18.4,12.2],[13,12.4],[9,12.2],[7,11.2],[6.2,9.6]]),L.b,{m:'y',n:.25});
+    fill(P([[9,11.4],[13,11.6],[18,11.4],[18.4,12.2],[13,12.4],[9,12.2]]),L.b2,{m:'f',b:-.3,nl:1});
+    if(L.hump){fill(P([[9.6,7.4],[10.8,4.4],[12.6,3.6],[14.4,4.4],[15.4,7.2]]),L.b,{m:'s'})}
+    // cuello y cabeza
+    if(L.head==='eagle'){fill(P([[17.4,8.2],[18.6,5],[20.4,2.6],[22.6,2.2],[23.4,4.4],[22,7.4],[21,10],[18.8,9.8]]),L.m,{m:'x',n:.4});
+      for(const[x,y]of[[19,6.6],[20.2,5],[19.8,8.4],[21.2,7]])ln([[x,y],[x+.8,y+.8]],L.m,-1,.25);
+      ell(22.4,3.6,2.4,2,L.m,{m:'s'});fill(P([[23.8,2.8],[26.6,3.6],[26,5.2],[24,5]]),'#f0b020',{m:'y'});ln([[24.6,4.4],[26,4.6]],'#f0b020',-1.4,.25);
+      fill(P([[20.6,2.2],[20,0],[21.8,1.8]]),L.m,{b:-.3});px(22.7,2.9,.8,.8,'#1e1a2b');px(22.9,3,.3,.3,'#ffe36a')}
+    else if(L.head==='wolf'){fill(P([[17,8],[19.6,5],[22,5],[22.6,8],[21,10.6],[18.6,10.2]]),L.b,{m:'x',n:.3});for(const[x,y]of[[18.6,6.8],[19.8,6],[19.6,8.2]])ln([[x,y],[x-.4,y+1.2]],L.m,0,.25);
+      fill(P([[19.8,5.4],[21,3.8],[23,4.2],[24.8,5.4],[26.6,6.2],[26.6,7.4],[24.8,7.8],[22.4,8.2],[20.4,7.6]]),L.b,{m:'x'});fill(P([[23.4,6.6],[26.6,6.2],[26.6,7.4],[24.8,7.8],[22.8,7.8]]),L.b2,{m:'y'});
+      fill(P([[20.6,4.4],[20.8,1.8],[22.2,4]]),L.b,{b:-.4});fill(P([[21.8,4.2],[22.6,2],[23.2,4.4]]),L.b,{m:'x'});
+      px(26.2,5.9,.7,.6,'#1e1a2b');px(22.8,5.2,1,.5,'#ffd23a');glow(23.2,5.4,1.2,'#ffd23a');px(24.6,7.7,.35,.5,'#fffbe8');px(25.6,7.6,.35,.5,'#fffbe8')}
+    else{const hx=nk*.6,hy=-nk;// caballo / camello
+      fill(P([[17,7.8],[18.8,4.8+hy*.5],[20.4+hx,2.4+hy],[22.6+hx,2.4+hy],[22.6+hx,4.6+hy],[21.4,7.4],[20.6,10],[18.6,9.8]]),L.b,{m:'x',n:.2});
+      fill(P([[20.6+hx,2.4+hy],[22,1.4+hy],[23.8+hx,2.2+hy],[25.8+hx,4.8+hy],[26.6+hx,6.2+hy],[25.8+hx,7.2+hy],[24.2+hx,6.8+hy],[22.6+hx,5.2+hy]]),L.b,{m:'x'});
+      ell(25.6+hx,6.3+hy,1.2,1,L.b2,{m:'s',b:-.2});px(26+hx,5.9+hy,.5,.4,'#1e1a2b');
+      fill(P([[21.4+hx,1.8+hy],[21.6+hx,-.2+hy],[22.6+hx,1.6+hy]]),L.b,{b:-.2});px(23.2+hx,3.2+hy,.8,.7,'#1e1a2b');px(23.3+hx,3.2+hy,.3,.3,'#8a8a9a');
+      if(!L.hump)fill(P([[17.6,7.2],[19,4.4],[20.8,2],[22.2,1.6],[21.2,3.6],[19.8,6],[18.6,8.2]]),L.m,{m:'x',n:.45});
+      if(!L.hump)fill(P([[21.6+hx,1.6+hy],[22.8+hx,1.4+hy],[23.4+hx,2.6+hy],[22.2+hx,2.6+hy]]),L.m,{m:'f'});
+      // riendas y bocado
+      ln([[25.2+hx,6.4+hy],[23+hx,4.6+hy],[21.4,5.6],[16.6,7.4]],'#4a2e1a',-.4,.3);px(25+hx,6.1+hy,.5,.5,'#c8c8d0');
+      if(L.bard){fill(P([[22.2+hx,2.2+hy],[23.8+hx,2.4+hy],[25.6+hx,4.8+hy],[24.6+hx,5.4+hy],[22.6+hx,3.6+hy]]),'#9aa4b4',{m:'x'});px(23.6+hx,3+hy,.4,.4,L.tr)}}
+    // patas del lado cercano, con corvejón y cascos
+    if(L.head!=='wolf'){fill(P([[7.4,10],[10.4,10.2],[10.8,ly(12.4)],[10,ly(13.6)],[10.3,15.3],[8.7,15.3],[8.6,ly(13.6)],[7.8,ly(12.2)]]),L.b,{m:'x'});fill(P([[16.4,10.4],[18.8,10.4],[18.6,ly(13)],[18.6,15.3],[17.1,15.3],[16.9,ly(12.8)]]),L.b,{m:'x'})}
+    else{fill(P([[7.4,10],[10.4,10.2],[10.4,15.3],[8.6,15.3],[8.2,12.6]]),L.b,{m:'x'});fill(P([[16.4,10.4],[18.8,10.4],[18.6,15.3],[16.8,15.3]]),L.b,{m:'x'})}
+    for(const x of[8.7,17.1])px(x,15.2,1.6,.8,L.hoof);
+    if(L.head==='eagle')for(const x of[8.6,9.4,17,17.8])px(x,15.6,.4,.4,'#1e1a2b');
+    // silla: manta, asiento, cincha y estribo
+    fill(P([[10,6.8],[15.6,6.6],[16,10.6],[10.2,10.8]]),L.sd,{m:'x',n:.2});ln([[10.2,10.5],[15.9,10.3]],L.tr,.2,.5);ln([[10.1,7],[10.2,10.5]],L.tr,.1,.3);
+    fill(P([[10.6,7],[11.2,5.6],[12,6.2],[14,6.2],[14.8,5.4],[15.4,6.8]]),'#6a4426',{m:'y'});ln([[13.4,7],[13.6,12]],'#4a2e1a',-.3,.4);
+    if(L.bard){fill(P([[18.6,7],[21.4,6.6],[21.8,9.8],[19.8,11.4],[18.4,10.8]]),L.sd,{m:'x'});ln([[18.6,10.6],[21.6,9.6]],L.tr,.2,.4)}
+  }else{// lagarto: cuerpo bajo, patas abiertas y cola larga
+    fill(P([[8,9.6],[5,10.4],[2.6,12.2],[.6,14.8],[3,14],[5.6,12.6],[8.4,12]]),L.b,{m:'y'});
+    fill(P([[8.6,11.4],[10.6,11.4],[11,13.6],[10.2,15.4],[8.2,15.4],[8.8,13.4]]),L.b,{b:-.7});fill(P([[16.6,11.6],[18.4,11.6],[18.8,15.4],[16.8,15.4]]),L.b,{b:-.7});
+    fill(P([[6.6,10],[9,8.4],[13,8.2],[17.6,8.6],[20,9.8],[19.8,11.8],[17,12.8],[12,13],[8,12.6],[6.4,11.4]]),L.b,{m:'y',n:.3});
+    fill(P([[8,12],[12,12.4],[17,12.2],[17,12.8],[12,13],[8,12.6]]),L.b2,{m:'f',b:-.2,nl:1});
+    for(let x=6.6;x<18;x+=1.6)fill(P([[x,8.8],[x+.8,7.2],[x+1.6,8.8]]),L.crest,{m:'x'});
+    fill(P([[19,9.4],[21.6,8.2],[24.6,8.4],[26.6,9.6],[26.4,11],[24.2,11.6],[21.4,11.8],[19.4,11.6]]),L.b,{m:'x'});ln([[22.4,10.9],[26.2,10.6]],L.b,-1.4,.3);
+    px(23.2,8.9,1,.7,'#ffd23a');px(23.6,8.9,.4,.7,'#1e1a2b');if(L.glow)glow(23.4,9.2,1.4,L.glow);
+    fill(P([[8.4,11],[11,11],[11.6,13.4],[12.6,15.4],[9.6,15.4],[9.6,13.4]]),L.b,{m:'x'});fill(P([[16.2,11.4],[18.6,11.4],[19.4,13.6],[20.2,15.4],[17.4,15.4],[17,13.4]]),L.b,{m:'x'});
+    for(const x of[10,10.8,11.6,17.8,18.6,19.4])px(x,15.2,.4,.4,'#1e1a2b');
+    if(L.spots)for(const[x,y]of[[9,9.6],[12,9.2],[15,9.6],[11,11.2],[17.4,10],[4.6,11.6]])pxMk(x,y,L.spots,1.2);
+    fill(P([[10.2,8.4],[15.8,8.4],[16,11.4],[10.4,11.6]]),L.sd,{m:'x'});ln([[10.4,11.3],[15.9,11.1]],L.tr,.2,.45);
+    fill(P([[10.8,8.6],[11.4,7.2],[12.2,7.8],[14,7.8],[14.8,7],[15.4,8.4]]),'#6a4426',{m:'y'})}
+  const full=X.resolve();
+  // el jinete va sentado: la silla marca a qué altura se pinta y desde dónde el costado le tapa las piernas
+  const seat=L.f==='liz'?7.8:6,seatS=16-(16-seat)*sc,up=16-seatS-4,cut=Math.round((seatS+.7)*R);
+  const over=mk(full.width,full.height),og=over.getContext('2d');
+  og.drawImage(full,Math.round(5*R),cut,Math.round(17*R),full.height-cut,Math.round(5*R),cut,Math.round(17*R),full.height-cut);
+  if(lc){// pierna del jinete por el lado cercano: muslo, bota y estribo
+    X.begin(28*R,16*R,[R,0,0,R,0,0]);X.tr(14,16);X.scl(sc,sc);X.tr(-14,-16+(seat-6));
+    fill(P([[11.6,6.2],[14,6],[15,8.4],[13.8,9]]),lc[0],{m:'x'});fill(P([[13.6,8.4],[15,8.2],[14.9,10.4],[13.6,10.6]]),lc[0],{m:'x'});
+    fill(P([[13.3,10.2],[15,10.2],[16,11.2],[16,11.8],[13.3,11.8]]),lc[1],{m:'y'});ln([[13.1,11.9],[16.1,11.9]],'#9aa4b4',.2,.35);ln([[14,10.8],[14,12]],'#4a2e1a',-.3,.25);
+    og.drawImage(X.resolve(),0,0)}
+  const r={full,over,up};mountCache.set(ck,r);return r}
 const flipCache=new Map();
 function spriteFor(u,variant=''){
   const s=sprite(sprKey(u),variant);if(u.team!=='e')return s;
@@ -3913,8 +3938,8 @@ function render(now){
       g.lineWidth=.8;g.strokeStyle=u.team==='p'?'rgba(90,175,255,.9)':'rgba(240,90,80,.9)';g.beginPath();g.ellipse(x+12,y+21.8,7.6,2.7,0,0,2*PI);g.stroke();
       const variant=u.flash>now?'white':(still?'grey':''),L=LK(u);
       g.save();g.translate(x+12,y+22.4-lift);
-      const mnt=!u.dead&&u.team==='p'&&mntOn(u)?mountImg(u.gear.montura):null;
-      if(mnt){g.save();g.scale(f,1);g.imageSmoothingEnabled=false;g.drawImage(mnt.full,-14,-16,28,16);g.restore();g.translate(0,-5.6);g.scale(.84,.84)}
+      const mnt=!u.dead&&u.team==='p'&&mntOn(u)?mountImg(u.gear.montura,LK(u)):null;
+      if(mnt){g.save();g.scale(f,1);g.imageSmoothingEnabled=false;g.drawImage(mnt.full,-14,-16,28,16);g.restore();g.translate(0,-mnt.up);g.scale(.84,.84)}
       if(u.walk)g.rotate(.08*Math.sin(u.step*PI*2));
       if(u.dead)g.scale(1,.3+.7*u.alpha);
       g.scale(f*(1-br*.6),1+br);

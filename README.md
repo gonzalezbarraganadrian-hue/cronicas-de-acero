@@ -123,7 +123,7 @@ Cada héroe tiene un 4º hueco de equipo, **Montura**. Las monturas se compran a
 
 - **Solo valen al aire libre.** En guaridas, ruinas y asedios el jinete desmonta.
 - **Un golpe crítico recibido** tira al jinete de la silla hasta el final de ese combate.
-- **En el tablero** el héroe aparece montado: cada animal está dibujado en pixel art y el jinete va sentado en la silla.
+- **En el tablero** el héroe aparece montado. Cada animal se dibuja con el mismo motor de pixel art que los personajes, con la misma luz, paleta y contorno: crin, riendas, silla con cincha, cascos o garras. El jinete va sentado a la altura de la silla de cada animal, con la pierna, la bota y el estribo en el costado y los colores de su ropa.
 - Las monturas no salen en cofres ni como botín normal.
 
 ## Bestiario y Fortaleza
