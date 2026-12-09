@@ -320,6 +320,7 @@ h3{color:#d2bd92}
 .scroll .orn{width:60%;height:12px;color:#6a4a22}
 #swBar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;display:flex;gap:8px;align-items:center;background:#140d07;border:2px solid var(--gold-dk);border-radius:12px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.6);font-size:13px;color:var(--cream);width:max-content;max-width:calc(100vw - 32px)}
 .trait{display:inline-block;font-size:11px;font-weight:800;padding:1px 6px;border-radius:8px;border:1px solid}.trait.tg{color:#9fe09f;border-color:#3f7a3f;background:rgba(40,90,40,.25)}.trait.tb{color:#ffb0a0;border-color:#8a3a34;background:rgba(120,40,30,.25)}.trl{margin:4px 0;font-size:12px}
+.lore{font-family:var(--f-book,serif);font-style:italic;opacity:.85;margin-top:4px}
 .talb{display:flex;gap:10px;align-items:center;text-align:left;padding:10px;text-transform:none;letter-spacing:0}.talb .ic{font-size:26px}.talb b{font-size:14px}
 #swBar .btn{padding:7px 10px;font-size:12px}
 </style>
@@ -432,7 +433,7 @@ h3{color:#d2bd92}
   <div class="modal" id="guide" hidden>
     <div class="sheet box">
       <div class="row"><h2 class="grow">Guía</h2><button class="btn alt" id="gClose">Cerrar</button></div>
-      <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="terrenos">Terrenos</button><button class="tab" role="tab" data-tab="enemigos">Enemigos</button><button class="tab" role="tab" data-tab="heroes">Héroes</button><button class="tab" role="tab" data-tab="equipo">Equipo</button><button class="tab" role="tab" data-tab="reliquias">Reliquias</button><button class="tab" role="tab" data-tab="logros">Logros</button></div>
+      <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="terrenos">Terrenos</button><button class="tab" role="tab" data-tab="enemigos">Bestiario</button><button class="tab" role="tab" data-tab="heroes">Héroes</button><button class="tab" role="tab" data-tab="equipo">Equipo</button><button class="tab" role="tab" data-tab="reliquias">Reliquias</button><button class="tab" role="tab" data-tab="logros">Logros</button></div>
       <p class="note" id="gNote"></p>
       <div id="gList" class="glist"></div>
     </div>
@@ -770,6 +771,7 @@ const ACH={
   sangre:{ic:'⚔',n:'Primera sangre',d:'Gana tu primera batalla.',ok:()=>STATS.wins>=1,rew:{gold:50}},
   jefe1:{ic:'☠',n:'Matarreyes',d:'Derrota a un jefe.',ok:()=>STATS.bosses>=1,rew:{rel:'estandarte'}},
   cien:{ic:'🗡',n:'Centenar',d:'Derrota a 100 enemigos (sumando todas las partidas).',ok:()=>STATS.kills>=100,rew:{rel:'ojo'}},
+  bestias:{ic:'📖',n:'Naturalista',d:'Completa el bestiario: derrota al menos a uno de cada enemigo (sin contar al jefe secreto).',ok:()=>Object.keys(FOES).filter(k=>!FOES[k].secret).every(k=>foeKills(k)>0),rew:{gold:100}},
   asedio:{ic:'🏯',n:'Rompemurallas',d:'Gana un asedio.',ok:()=>STATS.sieges>=1,rew:{gold:50}},
   ruinas5:{ic:'🏰',n:'Explorador',d:'Limpia 5 ruinas.',ok:()=>STATS.ruins>=5,rew:{rel:'brujula'}},
   cofres10:{ic:'🎁',n:'Cazatesoros',d:'Abre 10 cofres.',ok:()=>STATS.chests>=10,rew:{rel:'bolsa'}},
@@ -3261,6 +3263,7 @@ async function kill(d,by){
   if(B&&B.mis&&!B.mis.ok){if(d.lead){B.mis.ok=true;await banner('¡CABECILLA ABATIDO!','#e3b341')}
     else if(d.kind==='carreta')await misFail('¡LA CARRETA HA CAÍDO!');
     else if(d.kind==='totem'&&!enemies().some(u=>u.kind==='totem')){await misWin('¡TÓTEMS DERRIBADOS!');return}}
+  if(d.team==='e'&&!d.obj&&FOES[d.kind])statAdd('f_'+d.kind);
   if(d.team==='e'){if(by){stat(by,'k');if(d.boss){stat(by,'bk');B.bossBy=by}}B.kills++;run.kills++;statAdd('kills');if(by&&by.team==='p'){gainXP(by,30+(d.boss?60:0));const lo=(has(by,'saqueo2')?25:has(by,'saqueo')?15:0)+(gSp(by,'oro')?10:0)+(has(by,'t_botin')?12:0);if(lo){B.loot+=lo;float(by,'+'+lo+' oro','#e3b341')}}}
   else if(!d.summon&&!(d.rescued&&!run.squad.includes(d))){run.fallen.push(d);run.squad=run.squad.filter(s=>s!==d);for(const sl in (d.gear||{}))unequip(d,sl);await bondGrief(d)}
 }
@@ -3326,7 +3329,7 @@ function misStatus(){const M=B.mis,D=MIS[M.t];let t='';
 async function misFail(txt){if(!B.mis||B.mis.ok||B.mis.failed)return;B.mis.failed=true;await banner(txt,'#e0524a');chron(`La misión salió mal: ${txt.toLowerCase().replace(/[¡!]/g,'')}.`)}
 // objetivo cumplido: el resto de enemigos huye y el combate se gana
 async function misWin(txt){if(!B||!B.mis||B.mis.ok)return;B.mis.ok=true;sfx('fanfare');await banner(txt,'#e3b341');if(!B)return;
-  const fl=enemies().filter(u=>!u.boss);for(const e of fl){e.dead=true;tween(e,{alpha:0,oy:-6},400)}if(fl.length)float(fl[0],'¡HUYEN!','#ffe0a0',8);await wait(450);await checkEnd()}
+  const fl=enemies().filter(u=>!u.boss);for(const e of fl){e.dead=true;tween(e,{alpha:0,oy:-6},400)}if(fl.length)float(fl[0],'¡HUYEN!','#ffe0a0',8);await wait(450)}
 async function misFree(u){const M=B.mis;if(!M||M.t!=='rescate'||M.ok)return;const cage=misUnit('cage');if(!cage||cage.dead||man(u,cage)!==1)return;
   cage.dead=true;sfx('evolve');burst(cage.x,cage.y,'#ffe680',18);let ks=Object.keys(CLASSES).filter(isOpen);const k=pick(ks);
   const h=applyTrait(makeUnit(k,'p',Math.max(1,Math.round(B.stage*.5))),rollTrait());Object.assign(h,{x:cage.x,y:cage.y,px:cage.x*T,py:cage.y*T,ox:0,oy:0,arm:0,wr:0,face:1,alpha:0,flash:0,acted:true,shield:0,rooted:0,cd:0,cd2:0,bear:0,potA:0,potD:0,dead:false,rescued:true});
@@ -3376,7 +3379,7 @@ async function endTurn(){
   for(const u of players())u.rooted=Math.max(0,u.rooted-1);
   if(B.mis&&!B.mis.ok){const M=B.mis;
     if(M.t==='escolta'){const c=misUnit('cart');if(c&&!c.dead){const res=reach(c),df=topField();let bk=key(c.x,c.y);for(const k of res.keys())if(canEnd(c,k)&&(df[k]<df[bk]||(df[k]===df[bk]&&res.get(k).c<res.get(bk).c)))bk=k;
-      B.sel=c;await camTo(c.x,c.y);if(bk!==key(c.x,c.y))await moveAlong(c,res,bk);B.sel=null;if(c.y===0){c.dead=true;await tween(c,{alpha:0},400);await misWin('¡LA CARRETA ESTÁ A SALVO!');return}}}
+      B.sel=c;await camTo(c.x,c.y);if(bk!==key(c.x,c.y))await moveAlong(c,res,bk);B.sel=null;if(c.y===0){c.dead=true;await tween(c,{alpha:0},400);await misWin('¡LA CARRETA ESTÁ A SALVO!');await checkEnd();return}}}
     if(M.t==='defensa'&&B.turn%2===0&&B.turn<6){const sp=[];for(let x=0;x<COLS;x++)for(let y=0;y<2;y++)if(!unitAt(x,y)&&TERR[B.m[y][x]].cost<99&&!'wl'.includes(B.m[y][x]))sp.push([x,y]);sp.sort(()=>Math.random()-.5);
       const pool=Object.keys(FOES).filter(k=>!FOES[k].boss&&FOES[k].reg===B.biome);if(pool.length){await camTo(4,1);await banner('¡REFUERZOS!','#e0524a');await spawnFoes([pick(pool),pick(pool)],sp,1+Math.floor((B.stage-1)*.6)+DF().lvl)}}
     if(M.t==='totems'){const tt=enemies().filter(u=>u.kind==='totem');if(tt.length){let h=false;for(const e of enemies())if(e.kind!=='totem'&&e.hp<e.mhp){const v=Math.min(4,e.mhp-e.hp);e.hp+=v;float(e,'+'+v+' 🗿','#c8a0ff',7);h=true}if(h)await wait(350);
@@ -3391,7 +3394,7 @@ async function endTurn(){
   if(B.mis&&!B.mis.ok&&!B.mis.failed){const M=B.mis;
     if(M.t==='defensa'&&B.units.some(u=>u.team==='e'&&!u.dead&&!u.obj&&key(u.x,u.y)===M.cell))await misFail('¡HAN TOMADO EL FORTÍN!');
     if(M.t==='cabecilla'){const l=misUnit('lead');if(l&&!l.dead&&l.y===0){l.dead=true;await camTo(l.x,l.y);float(l,'«¡Hasta nunca!»','#ffb0a0',8);await tween(l,{alpha:0,oy:-8},400);await misFail('¡EL CABECILLA ESCAPA!');if(await checkEnd())return}}
-    if(M.t==='defensa'&&!M.failed&&B.turn>=6){B.turn++;await misWin('¡FORTÍN DEFENDIDO!');return}}
+    if(M.t==='defensa'&&!M.failed&&B.turn>=6){B.turn++;await misWin('¡FORTÍN DEFENDIDO!');await checkEnd();return}}
   B.turn++;await playerPhase(false);
 }
 function nearest(e){return Math.min(...players().map(p=>man(p,e)))}
@@ -4546,6 +4549,36 @@ const HERO_INFO={
   samurai:['Duelista','Si no se mueve, el Iaido es crítico seguro: deja que el enemigo se acerque y córtalo de un tajo.'],
   ingeniero:['Constructor','Coloca la torreta en un bosque o colina y protégela: dispara sola cada turno y distrae a los enemigos.'],
 };
+// bestiario: una línea de historia por enemigo (se lee al derrotar al primero)
+const FOE_LORE={
+  goblin:'«Donde hay un goblin hay diez, y donde hay diez falta una gallina.» — refrán de las Praderas',
+  arquero:'Cobran por flecha disparada, no por flecha acertada. Se nota.',
+  lobo:'Los pastores dicen que el Jefe Orco los cría a mano y les da nombres. Nadie se ha quedado a comprobarlo.',
+  bandido:'Antes eran campesinos. Luego llegaron los impuestos del Jefe, y después los del rey, y después nada.',
+  chaman:'Hablan con espíritus que no contestan. Pero las heridas de sus amigos sí se cierran.',
+  jefe:'Unió a las tribus de las Praderas a golpe de hacha y se coronó con un caldero. Lleva la primera esquirla del Libro al cuello.',
+  esqueleto:'Soldados de una guerra que nadie recuerda. Siguen esperando la orden de retirada.',
+  lagarto:'Respiran bajo el agua y huelen el miedo a tres leguas. Por eso los pantanos están tan callados.',
+  arqesq:'Ya no tienen ojos, pero apuntan igual. Los sabios aún discuten cómo.',
+  bruja:'Vende pociones a quien se pierde en la Ciénaga. Nadie ha vuelto para quejarse del precio.',
+  reylagarto:'Se dice que mudó la piel cien veces y en cada muda se hizo más grande y más viejo. Duerme sobre la segunda esquirla.',
+  lobonieve:'Su pelaje es blanco para que no lo veas. Su aullido, para que sepas que ya es tarde.',
+  saqueador:'Bajaron de los fiordos buscando oro y encontraron una reina que les pagaba en hielo. Se quedaron igual.',
+  hechicera:'Discípulas de la Reina. Aprendieron a congelar el agua antes que a leer.',
+  yeti:'Los niños de la Tundra lo dibujan con una sonrisa. Los adultos, no.',
+  reina:'Congeló su propio corazón para no sentir el frío. Ahora tampoco siente nada más. Guarda la tercera esquirla en un trono de hielo.',
+  momia:'Los sacerdotes del Faraón juraron servirle para siempre. Lo dijeron muy en serio.',
+  nomada:'Conocen cada pozo del desierto y no comparten ninguno.',
+  tirador:'Lanzas arrojadizas, buen ojo y la paciencia de quien ha esperado al sol toda la mañana.',
+  cultista:'Rezan a la Forja y se tatúan las runas del Libro sin saber leerlas.',
+  faraon:'Murió hace mil años y no se dio por enterado. La cuarta esquirla brilla en su cetro.',
+  orco:'Los orcos del Volcán dicen que los de las Praderas son unos blandos. Tienen razón.',
+  diablillo:'Pequeños, rápidos y siempre riéndose de algo que solo ellos entienden.',
+  golem:'Roca fundida con una sola orden grabada dentro: aguantar.',
+  demonio:'Lo despertó el Libro roto. Quiere las cinco esquirlas para reescribir el mundo con su letra.',
+  cronista:'El que escribe la Crónica. Nadie sabe desde cuándo. Nadie sabe para quién.',
+};
+const foeKills=k=>(STATS['f_'+k]||0)+(STATS['b_'+k]||0);
 const FOE_INFO={
   goblin:'Rápido y débil. Ataca en grupo: no dejes a tus unidades frágiles aisladas.',
   arquero:'Dispara a 2-3 casillas pero no puede atacar adyacente. Acércate y no podrá contraatacar.',
@@ -4627,11 +4660,14 @@ function renderGuide(tab){
       const ic=document.createElement('div');ic.className='gico';ic.textContent=c?GTYPE[c].ic:'📿';
       L.appendChild(guideRow(ic,`<div class="tn">${c?(sl==='arma'?GTYPE[c].n:'Armadura de '+GTYPE[c].n.toLowerCase()):'Abalorios'}</div><div class="sub">${who}</div>`+
         ks.map(k=>`<p><b class="r${GEAR[k].t}">${GEAR[k].ic} ${GEAR[k].n}</b> · ${gearTxt(k)}${GEAR[k].b?` <span class="note">(${FOES[GEAR[k].b].name})</span>`:''}</p>`).join('')))}}
-  if(tab==='enemigos')for(const k in FOES){const f=FOES[k],desc=FOE_INFO[k],b=BIOMES[f.reg];if(f.secret&&!STATS['b_'+k]){const sc=portraitCanvas('cronista','e');sc.style.filter='brightness(0) opacity(.55)';L.appendChild(guideRow(sc,`<div class="tn">???</div><div class="sub">Jefe secreto</div><p>Dicen que solo se deja ver en la Forja ante una compañía que no ha perdido a nadie por el camino.</p>`));continue}
+  if(tab==='enemigos'){const all=Object.keys(FOES).filter(k=>!FOES[k].secret),kn=all.filter(k=>foeKills(k)>0).length;L.insertAdjacentHTML('beforeend',`<p class="note" style="margin:4px 2px 8px">📖 <b>Bestiario</b> · descubiertos <b>${kn}</b> de ${all.length}. Cada enemigo se descubre al derrotar al primero de su especie.</p>`)}
+  if(tab==='enemigos')for(const k in FOES){const f=FOES[k],desc=FOE_INFO[k],b=BIOMES[f.reg];
+    if(!f.secret&&!foeKills(k)){const sc=portraitCanvas(k,'e');silhouette(sc);L.appendChild(guideRow(sc,`<div class="tn">???</div><div class="sub">${f.boss?'Jefe de '+b.name.toLowerCase():'Vive en '+b.name.toLowerCase()}</div><p class="note">Derrota a uno para descubrir sus secretos.</p>`));continue}
+    if(f.secret&&!STATS['b_'+k]){const sc=portraitCanvas('cronista','e');sc.style.filter='brightness(0) opacity(.55)';L.appendChild(guideRow(sc,`<div class="tn">???</div><div class="sub">Jefe secreto</div><p>Dicen que solo se deja ver en la Forja ante una compañía que no ha perdido a nadie por el camino.</p>`));continue}
     const when=b.name+(f.secret?' · jefe secreto de la Forja':f.boss?' · jefe (etapa '+(b.from+REGION_LEN-1)+')':f.late?' · desde la etapa '+(b.from+REGION_LEN/2):' · desde la etapa '+b.from);
     const tags=statTags(f);if(f.magic)tags.push(['no','Mágico']);if(f.heals)tags.push(['up','Cura a aliados']);if(f.boss)tags.push(['dn','Jefe']);
     if(f.freeze)tags.push(['no','Congela']);if(f.regen)tags.push(['no','Se regenera']);if(f.amph)tags.push(['no','Anfibio']);if(f.ignis)tags.push(['no','Inmune a la lava']);
-    L.appendChild(guideRow(portraitCanvas(k,'e'),`<div class="tn">${f.name}</div><div class="sub">${when}</div>${tagHtml(tags)}<p>${desc}</p>`))}
+    L.appendChild(guideRow(portraitCanvas(k,'e'),`<div class="tn">${f.name}</div><div class="sub">${when} · ⚔ derrotados: <b>${foeKills(k)}</b></div>${tagHtml(tags)}<p>${desc}</p>${FOE_LORE[k]?`<p class="lore">${FOE_LORE[k]}</p>`:''}`))}
 }
 function openGuide(tab){sfx('page');renderGuide(typeof tab==='string'?tab:gTab);$('#guide').hidden=false}
 for(const b of document.querySelectorAll('#guide .tab'))b.onclick=()=>renderGuide(b.dataset.tab);
