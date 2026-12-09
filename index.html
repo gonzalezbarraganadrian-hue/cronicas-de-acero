@@ -165,7 +165,7 @@ canvas.px,canvas.por{image-rendering:pixelated;image-rendering:crisp-edges}
 .sheet{width:100%;max-height:100%;overflow-y:auto;padding:14px;display:grid;gap:10px;align-content:start}
 .glist{display:grid;gap:8px}
 .sndrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}.sndrow input{width:100%;accent-color:#e3b341}
-#evModal,#diffModal,#tipModal,#xferModal,#talModal{position:fixed;align-items:center}#tipModal{z-index:40}.chat{display:grid;gap:3px;margin:6px 0;padding:8px 10px;border-left:3px solid #e3833a;background:rgba(227,131,58,.08);border-radius:6px;font-style:italic}.chat b{font-style:normal;color:#f0a060}
+#evModal,#diffModal,#tipModal,#xferModal,#talModal,#fortModal{position:fixed;align-items:center}#tipModal{z-index:40}.chat{display:grid;gap:3px;margin:6px 0;padding:8px 10px;border-left:3px solid #e3833a;background:rgba(227,131,58,.08);border-radius:6px;font-style:italic}.chat b{font-style:normal;color:#f0a060}
 body.big #panel .hint{font-size:15px}body.big #panel .line,body.big #panel .fc,body.big #panel .actions .btn{font-size:14px}body.big #panel .nm{font-size:15px}
 body.big .modal .sheet,body.big #s-shop .box,body.big #s-over .box,body.big #story .stbox{zoom:1.14}
 .tipbox{max-width:420px;width:100%;display:grid;gap:10px;padding:16px!important}.tipbox h2{margin:0;font-size:19px;color:#5a2a08}.tipbox .etx{text-align:left;font-size:14.5px;line-height:1.45;color:#2a1808}.tipbox .etx p{margin:0 0 6px}.tiphd{font:800 11px var(--f-body,inherit);letter-spacing:.08em;text-transform:uppercase;color:#8a5a20}.dfbox{border-color:var(--line)!important}.dfbox h2{color:var(--gold,#e3b341)}.dfb{text-align:left;border-width:2px!important}.dfb small{display:block;font-weight:600;font-size:12px;text-transform:none;letter-spacing:0;opacity:.85;margin-top:3px;color:#dde1f5}.evtbox{max-width:440px;text-align:center;border-color:#7a4ab0!important;box-shadow:0 0 0 2px #2a1a40,0 20px 60px rgba(0,0,0,.6)}
@@ -320,6 +320,7 @@ h3{color:#d2bd92}
 .scroll .orn{width:60%;height:12px;color:#6a4a22}
 #swBar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;display:flex;gap:8px;align-items:center;background:#140d07;border:2px solid var(--gold-dk);border-radius:12px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.6);font-size:13px;color:var(--cream);width:max-content;max-width:calc(100vw - 32px)}
 .trait{display:inline-block;font-size:11px;font-weight:800;padding:1px 6px;border-radius:8px;border:1px solid}.trait.tg{color:#9fe09f;border-color:#3f7a3f;background:rgba(40,90,40,.25)}.trait.tb{color:#ffb0a0;border-color:#8a3a34;background:rgba(120,40,30,.25)}.trl{margin:4px 0;font-size:12px}
+#fortList .grow,#talOpts{text-align:left}
 .lore{font-family:var(--f-book,serif);font-style:italic;opacity:.85;margin-top:4px}
 .talb{display:flex;gap:10px;align-items:center;text-align:left;padding:10px;text-transform:none;letter-spacing:0}.talb .ic{font-size:26px}.talb b{font-size:14px}
 #swBar .btn{padding:7px 10px;font-size:12px}
@@ -377,6 +378,7 @@ h3{color:#d2bd92}
     <button class="btn alt" id="bSlots" hidden>📂 Partidas guardadas</button>
     <button class="btn alt" id="bGuideT">Guía</button>
     <button class="btn alt" id="bHall">🏛 Salón de la Fama</button>
+    <button class="btn alt" id="bFort">🏰 La Fortaleza</button>
     <button class="btn alt" id="bXfer" style="font-size:13px;opacity:.85">📦 Copia de seguridad</button>
     <button class="btn alt" id="bInstall" style="font-size:13px" hidden>📲 Instalar como app</button>
     <button class="btn alt" id="bSnd">🔊 Sonido: Sí</button>
@@ -487,6 +489,7 @@ h3{color:#d2bd92}
     </div>
   </div>
   <div class="modal" id="slotModal" hidden><div class="sheet box evtbox dfbox"><h2 id="slotH">Partidas guardadas</h2><p class="note" id="slotNote"></p><div id="slotList" style="display:grid;gap:10px"></div><button class="btn alt" id="slotX">Volver</button></div></div>
+  <div class="modal" id="fortModal" hidden><div class="sheet box evtbox dfbox"><h2>🏰 La Fortaleza</h2><p class="note">Al terminar cada partida, la compañía gana <b>fama ⚜</b> (etapa alcanzada, jefes, misiones y la campaña, más en dificultades altas). Con ella se mejoran estos edificios, que ayudan a todas tus partidas siguientes (no a los retos diario y semanal).</p><p class="gold" style="text-align:center;font-size:18px">⚜ <b id="fortFame">0</b> de fama</p><div id="fortList" style="display:grid;gap:8px"></div><button class="btn alt" id="fortX">Volver</button></div></div>
   <div class="modal" id="talModal" hidden><div class="sheet box evtbox dfbox"><h2 id="talH">Talento</h2><p class="note">Cada 10 niveles (5, 15, 25…) el héroe aprende un talento. Elige uno: es para siempre.</p><div id="talOpts" style="display:grid;gap:8px"></div><button class="btn alt" id="talX">Decidir más tarde</button></div></div>
   <div class="modal" id="xferModal" hidden><div class="sheet box evtbox dfbox"><h2>📦 Copia de seguridad</h2><p class="note">Guarda en un archivo (o en un código) <b>todo</b> lo de este dispositivo: las tres partidas, la Crónica, el Salón de la Fama, logros, desbloqueos, récords y opciones. Sirve para pasarlo a otro móvil o navegador.</p><div class="sndrow"><button class="btn" id="xDown">⬇ Descargar archivo</button><button class="btn alt" id="xCopy">📋 Copiar código</button></div><h2>Recuperar</h2><div class="sndrow"><button class="btn alt" id="xFile">📂 Abrir archivo</button><button class="btn alt" id="xPasteB">📋 Pegar código</button></div><input type="file" id="xIn" accept=".json,.txt,application/json,text/plain" hidden><textarea id="xTxt" rows="4" placeholder="Pega aquí el código (empieza por CDA1:)" hidden style="width:100%;font:12px monospace;border-radius:8px;padding:8px"></textarea><button class="btn" id="xLoad" hidden>Recuperar desde el código</button><p class="note" id="xNote"></p><button class="btn alt" id="xX">Volver</button></div></div>
   <div class="modal" id="gearModal" hidden><div class="sheet parch" id="gearBody"></div></div>
@@ -2258,7 +2261,39 @@ const dailyRec=()=>{try{const d=JSON.parse(localStorage.getItem('cda_daily')||'{
 const dailySave=d=>{try{localStorage.setItem('cda_daily',JSON.stringify(d))}catch(e){}};
 function newRun(diff='normal'){const weekly=NEW_MODE==='weekly',daily=NEW_MODE==='daily'?dayKey():weekly?weekKey():null;dailySeed('co',daily);run={company:pick(COMPANIES),log:[],diff,steel:!daily&&NEW_MODE==='campaign'?Math.min(NEW_STEEL,steelMax()):0,weekly,wrule:weekly?weekRule().k:null,mode:daily?'endless':NEW_MODE,daily,slot:NEW_SLOT,relics:[],gold:DIFF[diff].gold+achGold(),stage:0,squad:[],fallen:[],kills:0,earned:0,offers:[],first:true,battles:0,items:{}};
   if(ACHD.campana){const pool=Object.keys(RELICS).filter(relOpen);if(pool.length)run.relics.push(pick(pool))}
+  fortApply();
   if(daily){if(weekly){const w=weekRec();w.tries++;weekSave(w)}else{const d=dailyRec();d.tries++;dailySave(d)}dailySeed('tavern')}}
+// ================= la Fortaleza: mejoras permanentes que se pagan con fama ⚜ (se gana al terminar cada partida) =================
+const FORT_B={
+  herreria:{ic:'⚒',n:'Herrería',cost:[20,50,100],d:['Empiezas con una pieza de equipo común en el arsenal.','Empiezas con dos piezas de equipo comunes.','Empiezas con dos piezas de equipo: una común y una rara.']},
+  biblioteca:{ic:'📚',n:'Biblioteca',cost:[25,60,120],d:['Los mercenarios de la taberna inicial llegan con 1 nivel más, al mismo precio.','…con 2 niveles más.','…con 3 niveles más.']},
+  tesoreria:{ic:'💰',n:'Tesorería',cost:[15,40,90],d:['Empiezas con +75 oro.','Empiezas con +150 oro.','Empiezas con +225 oro.']},
+  capilla:{ic:'⛪',n:'Capilla',cost:[20,45,90],d:['Empiezas con una poción en la mochila.','Empiezas con dos pociones.','Empiezas con dos pociones y una gran poción.']},
+  cuartel:{ic:'🛡',n:'Cuartel',cost:[35,80],d:['Los mercenarios de las tabernas del mapa cuestan un 10% menos.','…un 20% menos.']},
+  enfermeria:{ic:'✚',n:'Enfermería',cost:[30,70],d:['Curar en las tabernas cuesta un 20% menos.','…un 40% menos.']},
+};
+const FORT=(()=>{try{const o=JSON.parse(localStorage.getItem('cda_fort')||'{}');return{fame:o.fame||0,total:o.total||0,lv:o.lv||{}}}catch(e){return{fame:0,total:0,lv:{}}}})();
+const fortSave=()=>{try{localStorage.setItem('cda_fort',JSON.stringify(FORT))}catch(e){}fortLabel()};
+function fortLabel(){const b=document.getElementById('bFort');if(b)b.textContent='🏰 La Fortaleza'+(FORT.fame?' · ⚜ '+FORT.fame:'')}
+const fl=k=>(run&&run.fort&&run.fort[k])||0;
+const healP=()=>DF().heal*(1-.2*fl('enfermeria'));
+// fama de una partida: etapa + jefes + misiones + campaña ganada, según la dificultad y el grado de Acero
+function fameOf(r){const m={facil:.7,normal:1,dificil:1.3,pesadilla:1.6}[r.diff]||1;return Math.round((r.stage+8*(r.bossK||0)+3*(r.misOk||0)+(r.won?40:0))*m*(1+.1*(r.steel||0)))}
+function awardFame(){if(!run||run.test||run.fameGiven)return '';run.fameGiven=true;const f=fameOf(run);if(!f)return '';FORT.fame+=f;FORT.total+=f;fortSave();
+  const can=Object.keys(FORT_B).some(k=>{const l=FORT.lv[k]||0,b=FORT_B[k];return l<b.cost.length&&FORT.fame>=b.cost[l]});
+  return `<p class="gold">⚜ +${f} de fama para la Fortaleza (tienes ${FORT.fame}).${can?' ¡Ya puedes mejorar algún edificio!':''}</p>`}
+function fortApply(){if(run.daily){run.fort={};return}run.fort=Object.assign({},FORT.lv);const L=run.fort;
+  if(L.tesoreria)run.gold+=75*L.tesoreria;
+  if(L.capilla){addPot('pocion',Math.min(2,L.capilla));if(L.capilla>=3)addPot('granpocion',1)}
+  if(L.herreria){const a=arsenal(),g1=rollGear(1);if(g1)a.push(g1);if(L.herreria>=2){const g2=rollGear(L.herreria>=3?2:1,.75,[g1]);if(g2)a.push(g2)}}}
+function openFort(){const box=$('#fortList');box.innerHTML='';$('#fortFame').textContent=FORT.fame;
+  for(const k in FORT_B){const b=FORT_B[k],l=FORT.lv[k]||0,mx=b.cost.length,row=document.createElement('div');row.className='slot itrow';
+    row.innerHTML=`<span class="ic">${b.ic}</span><div class="grow"><b>${b.n}</b> <span class="note">· nivel ${l}/${mx}</span><div class="note">${l?b.d[l-1]:'Sin construir.'}</div>${l<mx?`<div class="note"><b>Siguiente:</b> ${b.d[l]}</div>`:''}</div>`;
+    const bt=document.createElement('button');bt.className='btn ibtn';
+    if(l>=mx){bt.textContent='Completo';bt.disabled=true}else{bt.textContent=(l?'Mejorar':'Construir')+' · '+b.cost[l]+' ⚜';bt.disabled=FORT.fame<b.cost[l];
+      bt.onclick=()=>{if(FORT.fame<b.cost[l])return;FORT.fame-=b.cost[l];FORT.lv[k]=l+1;fortSave();sfx('evolve');openFort()}}
+    row.appendChild(bt);box.appendChild(row)}
+  $('#fortModal').hidden=false}
 // ================= objetos (mochila) =================
 // Pensado para crecer: cada objeto tiene un tipo (consumible ahora; equipo en el futuro).
 const ITEMS={
@@ -2530,7 +2565,7 @@ function renderShop(mode){renderRelics();if(mode==='tavern')setTimeout(()=>tip('
         row.appendChild(b);box.appendChild(row)});
     }
     // estado de la compañía (+ enfermería y evolución solo en la taberna)
-    box.insertAdjacentHTML('beforeend',care?`<h3>Enfermería · ${DF().heal} oro por PV</h3>`:'<h3>Estado de la compañía</h3>');
+    box.insertAdjacentHTML('beforeend',care?`<h3>Enfermería · ${+healP().toFixed(2)} oro por PV</h3>`:'<h3>Estado de la compañía</h3>');
     const mapPots=Object.keys(inv()).filter(k=>ITEMS[k].map);
     if(!care&&!shop&&!start)box.insertAdjacentHTML('beforeend','<span class="note">Aquí no hay curanderos: cura y evoluciona en las tabernas 🍺 del mapa, o usa pociones de la mochila.</span>');
     let missingAll=0;
@@ -2546,7 +2581,7 @@ function renderShop(mode){renderRelics();if(mode==='tavern')setTimeout(()=>tip('
       row.querySelectorAll('[data-gs]').forEach(gb=>gb.onclick=()=>openGear(u,gb.dataset.gs,mode));
       row.querySelectorAll('[data-pot]').forEach(pb=>pb.onclick=()=>{const k=pb.dataset.pot,r=useItem(k,u);renderShop(mode);if(r)note(`${u.name} bebe ${ITEMS[k].name.toLowerCase()}: ${r.txt} PV.`)});
       if(care){const b=document.createElement('button');b.className='btn alt';b.style.padding='8px';b.style.fontSize='11px';
-        const cost=miss*DF().heal;b.textContent=miss?('Curar '+cost):'Sano';b.disabled=!miss||run.gold<cost;
+        const cost=Math.ceil(miss*healP());b.textContent=miss?('Curar '+cost):'Sano';b.disabled=!miss||run.gold<cost;
         b.onclick=()=>{sfx('heal');run.gold-=cost;u.hp=u.mhp;renderShop(mode)};row.appendChild(b)}
       box.appendChild(row);
       if(u.trait)row.querySelector('.grow').insertAdjacentHTML('beforeend',`<div class="note">${trTag(u.trait)} ${TRAITS[u.trait].d}</div>`);
@@ -2568,7 +2603,7 @@ function renderShop(mode){renderRelics();if(mode==='tavern')setTimeout(()=>tip('
         b.onclick=()=>{run.resUsed=true;run.fallen=run.fallen.filter(x=>x!==f);Object.assign(f,{dead:false,alpha:1,hp:Math.ceil(f.mhp/2)});run.squad.push(f);renderShop(mode);note(`¡${f.name} vuelve de entre los muertos!`)};
         row.appendChild(b);box.appendChild(row)});
     }
-    if(care&&missingAll){const all=document.createElement('button');all.className='btn alt';const c=missingAll*DF().heal;all.textContent='Curar a todos · '+c+' oro';all.disabled=run.gold<c;all.onclick=()=>{sfx('heal');run.gold-=c;run.squad.forEach(u=>u.hp=u.mhp);renderShop(mode)};box.appendChild(all)}
+    if(care&&missingAll){const all=document.createElement('button');all.className='btn alt';const c=Math.ceil(missingAll*healP());all.textContent='Curar a todos · '+c+' oro';all.disabled=run.gold<c;all.onclick=()=>{sfx('heal');run.gold-=c;run.squad.forEach(u=>u.hp=u.mhp);renderShop(mode)};box.appendChild(all)}
     if(arsenal().length){box.insertAdjacentHTML('beforeend',`<h3>Arsenal de la compañía (${arsenal().length})</h3>`);
       const cnt={};for(const k of arsenal())cnt[k]=(cnt[k]||0)+1;
       Object.keys(cnt).sort((a,b)=>GEAR[b].t-GEAR[a].t).forEach(k=>{const g=GEAR[k],row=document.createElement('div');row.className='slot itrow';
@@ -2584,7 +2619,7 @@ function renderShop(mode){renderRelics();if(mode==='tavern')setTimeout(()=>tip('
   const stTr=run.stTr||(run.stTr={});const offers=!tav?[]:care?run.offers:Object.keys(CLASSES).map(k=>{if(isOpen(k)&&!(k in stTr))stTr[k]=rollTrait();return{kind:k,lvl:1,locked:!isOpen(k),tr:stTr[k]}});
   $('#offerTitle').textContent=care?'Mercenarios en la taberna':'Mercenarios disponibles';
   offers.forEach((o,i)=>{
-    const d=CLASSES[o.kind],a=ABIL[d.abil],cost=recruitCost(o.kind,o.lvl,o.tr),base=recruitCost(o.kind,o.lvl);
+    const d=CLASSES[o.kind],a=ABIL[d.abil],disc=c=>care&&fl('cuartel')?Math.round(c*(1-.1*fl('cuartel'))/5)*5:c,cost=disc(recruitCost(o.kind,o.lvl,o.tr)),base=disc(recruitCost(o.kind,o.lvl));
     const full=run.squad.length>=6,poor=run.gold<cost;
     if(o.locked){const el=document.createElement('button');el.className='card off locked';
       el.innerHTML=`<div class="head"><canvas class="px"></canvas><div class="grow"><div class="nm">???</div><div class="cost">🔒 Héroe secreto</div></div></div><div class="note">Reto: ${unlockTxt(d)}</div>`;
@@ -2600,7 +2635,7 @@ function renderShop(mode){renderRelics();if(mode==='tavern')setTimeout(()=>tip('
       if(o.taken)return;
       if(full){note('Tu compañía ya está completa (6).');return}
       if(poor){note('No tienes oro suficiente.');return}
-      sfx('coins');run.gold-=cost;const u=applyTrait(makeUnit(o.kind,'p',o.lvl),o.tr);u.paid=cost;run.squad.push(u);if(!care)stTr[o.kind]=rollTrait();if(care){o.taken=true;chron(`${u.name} el ${u.cls.toLowerCase()} se unió a la compañía en una taberna.`)}
+      sfx('coins');run.gold-=cost;const u=applyTrait(makeUnit(o.kind,'p',o.lvl),o.tr);u.paid=cost;if(!care&&fl('biblioteca'))for(let i=0;i<fl('biblioteca');i++)levelUp(u,true);run.squad.push(u);if(!care)stTr[o.kind]=rollTrait();if(care){o.taken=true;chron(`${u.name} el ${u.cls.toLowerCase()} se unió a la compañía en una taberna.`)}
       const bardNew=checkBard();renderShop(mode);note(u.name+' el '+d.name.toLowerCase()+' se une a la compañía.'+(bardNew?' 🔓 ¡Has desbloqueado un héroe secreto: el Bardo!':''));
     };
     cards.appendChild(el);
@@ -4444,11 +4479,12 @@ function victory(){
   if(mok&&!drop&&['defensa','cabecilla','totems'].includes(B.mis.t))drop=rollGear(Math.min(3,gearTier(B.stage)+(Math.random()<.3?1:0)));
   if(drop)arsenal().push(drop);
   const misLines=[];if(B.mis){const D=MIS[B.mis.t];misLines.push(mok?`<span class="gold">⚑ Misión cumplida · ${D.ic} ${D.n}: +60% de oro${B.mis.t==='escolta'?' y la mitad de la carga':''}.</span>`:`<span style="color:#ff9a9a">⚑ Misión fallida · ${D.ic} ${D.n}. Se cobra lo normal.</span>`);
-    if(mok)statAdd('missions');
+    if(mok){statAdd('missions');run.misOk=(run.misOk||0)+1}
     const h=B.units.find(u=>u.id===B.mis.whoId);if(h&&!h.dead){if(run.squad.length<6){h.alpha=1;run.squad.push(h);misLines.push(`<span class="gold">⛓ ${h.name} el ${h.cls.toLowerCase()} se une a la compañía.</span>`)}else{const g=80+B.stage*8;run.gold+=g;misLines.push(`<span>⛓ ${h.name} no cabe en la compañía (6): os da ${g} oro que tenía escondidos y se marcha.</span>`)}}}
   // estadísticas para los logros y reliquias del botín
   if(run.daily&&B.stage>=10&&!run.dailyOk){run.dailyOk=1;statAdd('dailies')}
   statAdd('wins');if(B.th==='asedio')statAdd('sieges');if(B.kind==='ruins')statAdd('ruins');
+  if(B.kind==='boss')run.bossK=(run.bossK||0)+1;
   if(B.kind==='boss'){const bu=B.units.find(u=>u.boss);statAdd('bosses');if(bu){statAdd('b_'+bu.kind);if(bu.ph2)statAdd('furias')}if(heroes().length>=B.start)statAdd('clean')}
   const relic=B.kind==='boss'||(B.kind==='ruins'&&Math.random()<.3)||(B.kind==='elite'&&Math.random()<.12)||(mok&&B.mis.t==='totems'&&Math.random()<.5)?gainRelic():null;
   checkAch();
@@ -4491,7 +4527,7 @@ function closeChronicle(){
   $('#overChron').innerHTML=chronHTML(run,false);
   $('#overLog').innerHTML=`<p>La <b class="gold">${run.company}</b> llevó las cinco esquirlas a la Forja (${DF().n}).</p>
     <p>Batallas ganadas: <b>${run.battles}</b> · Enemigos derrotados: <b>${run.kills}</b> · Oro ganado: <b>${run.earned}</b></p>
-    <p class="note">Caídos por el camino: ${run.fallen.map(f=>f.name+' el '+f.cls.toLowerCase()+' (Nv '+f.lvl+')').join(', ')||'ninguno'}</p><p>${unlockMsg()}</p>`;
+    <p class="note">Caídos por el camino: ${run.fallen.map(f=>f.name+' el '+f.cls.toLowerCase()+' (Nv '+f.lvl+')').join(', ')||'ninguno'}</p><p>${unlockMsg()}</p>${awardFame()}`;
   B=null;show('s-over');clearSave()}
 function defeat(){
   let byName=null,rec=false;if(run.daily&&!run.test){if(run.weekly){const w=weekRec();if(w.week===run.daily&&run.stage>w.best){w.best=run.stage;rec=true;weekSave(w)}}else{const d=dailyRec();if(d.day===run.daily&&run.stage>d.best){d.best=run.stage;rec=true;dailySave(d)}}}
@@ -4508,6 +4544,7 @@ function defeat(){
     <p class="note">Caídos en combate: ${run.fallen.map(f=>f.name+' el '+f.cls.toLowerCase()+' (Nv '+f.lvl+')').join(', ')||'ninguno'}</p><p style="font-family:var(--f-book);font-style:italic;font-size:16px">«${sec?pick(LORD_TX.cronista.won):epitaph(byName)}» — El Cronista</p><p>${unlockMsg()}</p>`;
   shareRun=run.daily&&!run.test?{day:run.daily,weekly:run.weekly,rule:run.wrule,stage:run.stage,kills:run.kills,battles:run.battles,co:run.company,diff:run.diff,best:dailyRec().best,
     units:[...run.squad,...run.fallen].map(u=>({k:sprKey(u),n:u.name,dead:run.fallen.includes(u)}))}:null;
+  $('#overLog').insertAdjacentHTML('beforeend',awardFame());
   $('#bShare').hidden=!shareRun;$('#bShare').textContent=shareRun&&shareRun.weekly?'📤 Compartir el reto semanal':'📤 Compartir el reto del día';
   B=null;show('s-over');clearSave();
 }
@@ -4675,7 +4712,7 @@ function thumbCanvas(k){const src=terrainThumb(k);const c=mk(src.width,src.heigh
 $('#gClose').onclick=()=>$('#guide').hidden=true;
 $('#guide').onclick=e=>{if(e.target.id==='guide')$('#guide').hidden=true};
 $('#bGuideT').onclick=()=>openGuide();
-$('#bHall').onclick=()=>openHall();$('#hallX').onclick=()=>$('#hallModal').hidden=true;
+$('#bHall').onclick=()=>openHall();$('#bFort').onclick=()=>openFort();fortLabel();$('#fortX').onclick=()=>$('#fortModal').hidden=true;$('#hallX').onclick=()=>$('#hallModal').hidden=true;
 $('#mChron').onclick=()=>{$('#menu').hidden=true;openChron(run,true)};
 
 // ---------- menú y guardado ----------
