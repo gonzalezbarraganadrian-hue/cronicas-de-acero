@@ -217,6 +217,7 @@ body.big .modal .sheet,body.big #s-shop .box,body.big #s-over .box,body.big #sto
 .evtbox.parch .eres{background:rgba(255,248,225,.55);border:1px solid #a08050;color:var(--inkb)}
 .evtbox.parch .evtic{background:radial-gradient(circle,#fff3d0,#d8bf8a 70%);border-color:#6a4a22}
 .evtbox.parch #evG{color:#6a5232}
+.sumg{display:grid;gap:8px}.sumc{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(227,179,65,.2);border-radius:10px;padding:6px 8px;font-size:13.5px;line-height:1.35}.sumc canvas{width:52px;height:52px;flex:none}.sumc.mvp{border-color:var(--gold);background:rgba(227,179,65,.1)}.sumc.dead canvas{opacity:.45;filter:grayscale(.8)}
 .chron{font-family:var(--f-book);font-size:16.5px;line-height:1.5;display:grid;gap:10px;padding:18px 16px!important}
 .chron .ctitle{text-align:center;font-family:var(--f-display);font-weight:900;color:var(--inkr);font-size:20px;line-height:1.15}
 .chron .csub{text-align:center;font-style:italic;color:#6a5232;font-size:14px;margin-top:-4px}
@@ -860,11 +861,11 @@ const FOES={
   capitan:{name:'Capitán Ahogado',reg:'costa',boss:true,hp:66,atk:15,def:5,mov:4,rng:[1,1],eva:10,crit:15,amph:true,
     look:{skin:'#7aa090',eyes:'#40ffd0',glow:true,hair:'#22302c',hairStyle:'long',top:'#1e3a4a',top2:'#e3b341',buttons:true,pants:'#2a2a34',boots:'#1a1a20',head:'tricorn',hat:'#1e1e2a',cape:'#0e2a3a',extras:['beard','patch'],weapon:'sword',blade:'#9ab0b0',off:'pistol',scale:1.16}},
   // --- Volcán ---
-  orco:{name:'Orco',reg:'volcan',hp:28,atk:10,def:3,mov:4,rng:[1,1],eva:0,crit:5,
+  orco:{name:'Orco',reg:'volcan',hp:26,atk:9,def:3,mov:4,rng:[1,1],eva:0,crit:5,
     look:{skin:'#5f8a4a',eyes:'#ffdd33',hair:'#2a2a22',hairStyle:'wild',top:'#4a4a52',top2:'#7a3a2a',armor:true,pants:'#3a3a40',boots:'#2a2a2a',extras:['tusks'],weapon:'axe',scale:1.06}},
-  diablillo:{name:'Diablillo',reg:'volcan',hp:16,atk:9,def:1,mov:5,rng:[1,2],eva:20,crit:10,magic:true,ignis:true,
+  diablillo:{name:'Diablillo',reg:'volcan',hp:15,atk:8,def:1,mov:5,rng:[1,2],eva:20,crit:10,magic:true,ignis:true,
     look:{skin:'#d04030',eyes:'#ffe040',glow:true,hairStyle:'bald',horns:true,top:'#d04030',top2:'#5a1a1a',bare:true,pants:'#5a1a1a',boots:'#3a0a0a',scale:.9,weapon:'staff',orb:'#ff8a20'}},
-  golem:{name:'Gólem de lava',reg:'volcan',late:true,hp:40,atk:12,def:6,mov:3,rng:[1,1],eva:0,crit:5,ignis:true,
+  golem:{name:'Gólem de lava',reg:'volcan',late:true,hp:36,atk:11,def:5,mov:3,rng:[1,1],eva:0,crit:5,ignis:true,
     look:{skin:'#4a3a3a',eyes:'#ffa020',glow:true,hairStyle:'bald',top:'#4a3a3a',top2:'#2a2020',bare:true,pants:'#3a2a2a',boots:'#2a1a1a',extras:['cracks'],scale:1.2}},
   demonio:{name:'Demonio de fuego',reg:'volcan',boss:true,hp:70,atk:15,def:6,mov:4,rng:[1,1],eva:5,crit:10,ignis:true,
     look:{skin:'#a02020',eyes:'#ffe040',glow:true,hairStyle:'bald',horns:true,top:'#3a1a1a',top2:'#ff8a20',armor:true,pants:'#2a1010',boots:'#1a0a0a',cape:'#3a0a0a',extras:['cracks'],weapon:'axeBig',scale:1.2}},
@@ -2276,7 +2277,7 @@ const NAMES=['Aldric','Brenna','Corvo','Dalia','Ebro','Fausto','Greta','Hugo','I
 let run=null, uid=1;
 // ================= dificultad =================
 const DIFF={
-  facil:{n:'Fácil',ic:'🌱',col:'#6fd26f',d:'Tras cada victoria la compañía recupera un 20% de vida. Enemigos algo más débiles y más oro.',gold:1100,lvl:-1,cnt:-1,atk:0,loot:1.2,heal:1,camp:.2,rest:.6,price:.85,late:.8},
+  facil:{n:'Fácil',ic:'🌱',col:'#6fd26f',d:'Tras cada victoria la compañía recupera un 20% de vida. Enemigos algo más débiles y más oro. Un héroe que cae solo queda herido; si vuelve a caer antes de pasar por una taberna, muere.',gold:1100,lvl:-1,cnt:-1,atk:0,loot:1.2,heal:1,camp:.2,rest:.6,price:.85,late:.8},
   normal:{n:'Normal',ic:'⚔',col:'#8fb0ff',d:'Solo te curas en tabernas 🍺, santuarios y con pociones. La experiencia pensada.',gold:1000,lvl:0,cnt:0,atk:0,loot:1,heal:2,camp:0,rest:.6,price:1,late:1},
   dificil:{n:'Difícil',ic:'🔥',col:'#e3a341',d:'Sin curación tras el combate. Enemigos de mayor nivel y uno más por batalla, que se endurecen más al final del viaje. Menos oro y curar cuesta más.',gold:900,lvl:1,cnt:1,atk:0,loot:.9,heal:3,camp:0,rest:.5,price:1.2,late:1.25},
   pesadilla:{n:'Pesadilla',ic:'☠',col:'#e0524a',d:'Para veteranos: enemigos más fuertes (+1 nivel, +1 ATQ) y uno más por batalla, que se endurecen aún más al final del viaje. Menos oro, santuarios débiles y todo más caro.',gold:900,lvl:1,cnt:1,atk:1,loot:.8,heal:4,camp:0,rest:.35,price:1.4,late:1.5},
@@ -2573,6 +2574,10 @@ const gSum=(u,st)=>u&&u.gear?Object.values(u.gear).reduce((a,k)=>a+((k&&GEAR[k]&
 // montura: la de su hueco, y solo cuenta montado y al aire libre
 const mntOf=u=>u&&u.team==='p'&&u.gear&&u.gear.montura&&GEAR[u.gear.montura]||null;
 const mntOn=u=>{const g=mntOf(u);return g&&!u.unhorsed&&!(B&&B.th&&!THEMES[B.th].out)?g:null};
+// la montura se encariña con su jinete: a los 4 combates juntos recibe nombre (+5 EVA montado) y a los 10 es veterana (+1 ATQ)
+const MNT_NAMES=['Trueno','Canela','Centella','Sombra','la Vieja','Rayo','Ceniza','Bravo','Lucero','Tormenta','Pimienta','Galerna','Brasa','Niebla','Cascabel','Duque','Morena','Azabache','Chispa','Terco'];
+const mBond=u=>u&&u.mrec&&u.gear&&u.gear.montura===u.mrec.k&&mntOn(u)?u.mrec.n:0;
+const mName=u=>u&&u.mrec&&u.mrec.name&&u.gear&&u.gear.montura===u.mrec.k?u.mrec.name:'';
 const ownsGear=k=>arsenal().includes(k)||run.squad.some(u=>Object.values(u.gear||{}).includes(k));
 function mountStock(){const reg=biomeOf(run.stage),wild=regionIdx(run.stage)>=REGIONS.length,pool=Object.keys(GEAR).filter(k=>GEAR[k].s==='montura'&&GEAR[k].rg&&!GEAR[k].wild&&(wild||GEAR[k].rg.includes(reg)));return pool.sort(()=>Math.random()-.5).slice(0,2)}
 const gName=k=>`<span class="r${GEAR[k].t}">${GEAR[k].ic} ${GEAR[k].n}</span>`;
@@ -2707,7 +2712,7 @@ function renderShop(mode){renderRelics();if(mode==='tavern')setTimeout(()=>tip('
       const row=document.createElement('div');row.className='slot';
       const cv=document.createElement('canvas');cv.className='px';drawPortrait(cv,sprKey(u),'p');row.appendChild(cv);
       const evoTxt=u.tier<2?(()=>{const e=EVO[u.kind][u.tier],need=EVO_LVL[u.tier];return u.lvl>=need?` · <span class="gold">lista para ser ${e.name}</span>`:''})():'';
-      row.insertAdjacentHTML('beforeend',`<div class="grow"><div><b>${u.name}</b>${epiTag(u)} <span class="note">${u.cls} · Nv ${u.lvl}</span></div>
+      row.insertAdjacentHTML('beforeend',`<div class="grow"><div><b>${u.name}</b>${epiTag(u)} <span class="note">${u.cls} · Nv ${u.lvl}</span>${mName(u)?` <span class="note">🐎 «${mName(u)}»</span>`:''}${u.wound?' <span style="color:#ffb070" title="Herido: si vuelve a caer antes de una taberna, muere">🩹 herido</span>':''}</div>
         <div class="hpbar"><i style="width:${u.hp/u.mhp*100}%;background:${hpCol(u)}"></i></div><div class="note">${u.hp}/${u.mhp} PV · ATQ ${u.atk} · DEF ${u.def} · EVA ${u.eva}${u.mov!==CLASSES[u.kind].mov||gSum(u,'mov')?' · MOV '+u.mov:''} · ${u.lvl>=MAX_LVL?'<span class="gold">Nivel máximo</span>':'XP '+u.xp+'/100'}${care?'':evoTxt}</div>
         <div class="gearbar">${Object.keys(SLOTS).map(sl=>{const k=gearOf(u)[sl];return k?`<button class="btn alt gbtn" data-gs="${sl}">${gName(k)}</button>`:`<button class="btn alt gbtn empty" data-gs="${sl}">＋ ${SLOTS[sl]}</button>`}).join('')}</div>
         ${miss&&mapPots.length?`<div class="potbar">${mapPots.map(k=>`<button class="btn alt ibtn" data-pot="${k}">${ITEMS[k].ic} ${ITEMS[k].name} ×${inv()[k]}</button>`).join('')}</div>`:''}</div>`);
@@ -2993,7 +2998,7 @@ function travel(n){sfx('travel');
   switch(n.type){
     case'normal':case'elite':if(rivalDue(n)){run.rivalNow=true;run.forceRival=false}startBattle(n.type);break;
     case'boss':case'ruins':startBattle(n.type);break;
-    case'tavern':sfx('mug');rollOffers();camp('Taberna','Un fuego cálido, camas limpias y mercenarios buscando trabajo. Aquí puedes curar, evolucionar y contratar.','tavern');break;
+    case'tavern':{sfx('mug');rollOffers();const hw=run.squad.filter(u=>u.wound);hw.forEach(u=>u.wound=false);camp('Taberna','Un fuego cálido, camas limpias y mercenarios buscando trabajo. Aquí puedes curar, evolucionar y contratar.'+(hw.length?` El médico del pueblo venda a ${hw.map(u=>u.name).join(', ')}: ya no ${hw.length>1?'están heridos':'está herido'}.`:''),'tavern');break}
     case'merchant':sfx('shopbell');stockMerchant();camp('Mercader','Un mercader ha montado su puesto junto al camino. «¡Pociones frescas y buen acero, valientes!»','merchant');break;
     case'rest':{sfx('heal');const f=Math.min(1,DF().rest*(hasRelic('caliz')?2:1));run.squad.forEach(u=>u.hp=Math.min(u.mhp,u.hp+Math.ceil(u.mhp*f)));camp('Santuario',`La compañía descansa y recupera un ${Math.round(f*100)}% de vida.`)};break;
     case'treasure':{sfx('coins');const g=60+15*run.stage;run.gold+=g;run.earned+=g;const it=Math.random()<.45?rollGear(gearTier(run.stage)):null;if(it)arsenal().push(it);const rl=Math.random()<.35?gainRelic():null;camp('Tesoro',`Encontráis un cofre olvidado: <b class="gold">+${g} oro</b>${it?` y ${gName(it)} (al arsenal)`:''}${rl?`. Dentro, envuelto en tela, hay una reliquia: ${relTxt(rl)} — ${RELICS[rl].d}`:''}.`);break}
@@ -3277,7 +3282,7 @@ function bondVictory(){const out=[];if(!B||!B.adj)return out;const bx=run.bondXP
 async function bondGrief(d){if(!B||d.team!=='p'||d.summon||!d.bond)return;const m=B.units.find(o=>o.id===d.bond&&!o.dead&&o.team==='p');if(!m)return;
   (B.grief||(B.grief=[])).push(m.id);float(m,'💔 ¡'+d.name+'!','#ff9a9a',8);chron(`${m.name} vio caer a ${d.name} y juró vengarlo.`);await wait(450)}
 function atkOf(a){let v=a.atk+(a.potA||0);if(grief(a))v+=3;if(B&&a.team==='e'&&B.units.some(o=>o!==a&&!o.dead&&o.team==='e'&&aff(o,'capitan')&&man(o,a)<=2))v+=2;if(a.team==='p'&&!a.summon&&hasRelic('estandarte'))v+=1;if(has(a,'rabia')&&a.hp<a.mhp/2)v+=3;if(a.bear)v+=4;if(a.trait&&B){if(a.trait==='valiente'&&(B.kind==='elite'||B.kind==='boss'))v+=2;if(trBad(a))v-=3;if(trSup(a))v-=2}
-  if(B&&B.units.some(o=>o!==a&&!o.dead&&o.team===a.team&&has(o,'mando')&&man(o,a)<=2))v+=2;const mg=mntOn(a);if(mg&&mg.matk)v+=mg.matk;return v}
+  if(B&&B.units.some(o=>o!==a&&!o.dead&&o.team===a.team&&has(o,'mando')&&man(o,a)<=2))v+=2;const mg=mntOn(a);if(mg&&mg.matk)v+=mg.matk;if(mBond(a)>=10)v+=1;return v}
 function defBonus(d,x,y){let v=0;if(!B)return 0;const near=B.units.filter(o=>o!==d&&!o.dead&&o.team===d.team&&Math.abs(o.x-x)+Math.abs(o.y-y)===1);
   if(near.some(o=>has(o,'aura')))v+=2;if(near.some(o=>has(o,'t_guardian')))v+=1;if(has(d,'falange'))v+=Math.min(3,near.length);if(has(d,'resistencia')&&d.hp<d.mhp/2)v+=4;if(d.bear)v+=3;if(d.potD)v+=d.potD;if(d.team==='p'&&!d.summon&&hasRelic('piedra'))v+=1;if(bondNear(d,x,y))v+=1;if(grief(d))v-=2;if(trBad(d))v-=2;const mg=mntOn(d);if(mg&&mg.mdef)v+=mg.mdef;return v}
 function forecast(a,d,o={},dx=d.x,dy=d.y){
@@ -3285,7 +3290,7 @@ function forecast(a,d,o={},dx=d.x,dy=d.y){
   let def=d.def+tt.def+(d.shield||0)+defBonus(d,dx,dy);
   const magic=o.magic??a.magic;if(magic)def=Math.floor(def/2);if(o.ignoreDef)def=0;
   let dmg=Math.max(1,Math.round(atkOf(a)*(o.mult||1))-def);if(has(a,'t_verdugo')&&d.hp<d.mhp/2)dmg=Math.ceil(dmg*1.3);if(aff(d,'blind')&&Math.abs(a.x-dx)+Math.abs(a.y-dy)>=2)dmg=Math.max(1,Math.ceil(dmg/2));{const mg=mntOn(a);if(mg&&mg.charge&&(a.chg||0)>=3)dmg=Math.ceil(dmg*1.3)}
-  const hit=o.sure?100:clamp(92+(terrAt(a.x,a.y).hit||0)-d.eva-((mntOn(d)||{}).meva||0)-tt.avo-coverAt(dx,dy)-(d.team==='p'&&!d.summon&&hasRelic('pluma')?5:0),10,100);
+  const hit=o.sure?100:clamp(92+(terrAt(a.x,a.y).hit||0)-d.eva-((mntOn(d)||{}).meva||0)-(mBond(d)>=4?5:0)-tt.avo-coverAt(dx,dy)-(d.team==='p'&&!d.summon&&hasRelic('pluma')?5:0),10,100);
   const crit=clamp(a.crit+(o.critBonus||0)+(a.team==='p'&&!a.summon&&hasRelic('diente')?10:0)+(bondNear(a)?5:0),0,100);
   return{dmg,hit,crit};
 }
@@ -3358,7 +3363,7 @@ async function strike(a,d,o={}){
   let froze=false,drained=0;
   if(crit)stat(a,'cr');if(!hit)stat(d,'ev');
   if(hit){
-    d.hp=Math.max(0,d.hp-dmg);if(d.team==='p'&&!d.summon)buzz(crit?[70,40,70]:30);else if(crit)buzz(20);
+    d.hp=Math.max(0,d.hp-dmg);if(dmg&&a.team==='p'&&!a.summon&&run&&(!run.best||dmg>run.best.d))run.best={d:dmg,a:a.name,c:a.cls,v:d.name,st:B.stage,cr:crit};if(d.team==='p'&&!d.summon)buzz(crit?[70,40,70]:30);else if(crit)buzz(20);
     if(a.freeze&&d.hp>0&&!d.rooted){d.rooted=1;froze=true}
     if(o.drain&&dmg>0){drained=Math.min(a.mhp-a.hp,Math.ceil(dmg*o.drain));a.hp+=drained}
     if(dmg>0&&gSp(a,'vamp')){const v=Math.min(a.mhp-a.hp,Math.ceil(dmg*.3));a.hp+=v;drained+=v}
@@ -3447,7 +3452,9 @@ async function kill(d,by){
   if(d.team==='p'&&!d.summon&&hasRelic('totem')&&!B.totem){B.totem=true;d.hp=1;burst(d.x,d.y,'#e3b341',16);float(d,'🗿 ¡AGUANTA!','#ffe680',8);await wait(500);return}
   if(d.team==='p'&&has(d,'t_aguante')&&!d.agUsed){d.agUsed=true;d.dead=false;d.hp=1;burst(d.x,d.y,'#e3b341',14);float(d,'✊ ¡AGUANTA!','#ffe680',8);await wait(450);return}
   if(d.team==='p'&&has(d,'filacteria')&&!d.revived){d.revived=true;d.hp=Math.ceil(d.mhp/2);burst(d.x,d.y,'#40e0ff',18);float(d,'¡RENACE!','#9fe8ff',9);sfx('heal');await wait(500);return}
-  if(d.team==='p'&&!d.summon){buzz([90,60,160]);chron(by?`${heroTxt(d)} el ${d.cls.toLowerCase()} (Nv ${d.lvl}) cayó en combate. Su verdugo: ${by.name}.`:`${heroTxt(d)} el ${d.cls.toLowerCase()} (Nv ${d.lvl}) sucumbió al terreno.`)}
+  // en Fácil, el primer golpe mortal solo hiere: sus compañeros lo sacan del campo. Si vuelve a caer antes de pasar por una taberna, muere
+  if(d.team==='p'&&!d.summon&&run.diff==='facil'&&!d.wound&&run.squad.includes(d)){d.wound=true;d.dead=true;d.hp=0;sfx('die_p');burst(d.x,d.y,'#e3b341',12);float(d,'🩹 ¡HERIDO!','#ffe0a0',8);chron(`${heroTxt(d)} cayó herido${by?' ante '+by.name:''}; sus compañeros lo sacaron del campo.`);await tween(d,{alpha:0},380);return}
+  if(d.team==='p'&&!d.summon){d.killer=by?by.name:'el terreno';d.fellAt=B.stage;buzz([90,60,160]);chron(by?`${heroTxt(d)} el ${d.cls.toLowerCase()} (Nv ${d.lvl}) cayó en combate. Su verdugo: ${by.name}.`:`${heroTxt(d)} el ${d.cls.toLowerCase()} (Nv ${d.lvl}) sucumbió al terreno.`)}
   d.dead=true;sfx(d.team!=='p'||d.summon?'die_e':'die_p');burst(d.x,d.y,d.team==='p'?'#4aa3ff':'#e0524a',14);
   await tween(d,{alpha:0},380);
   if(d.wild){if(B)float(d,'Se ha perdido…','#ffb0a0',8);chron(`${d.name} murió en la batalla sin que nadie lo domara.`);return}
@@ -3457,7 +3464,7 @@ async function kill(d,by){
     else if(d.kind==='totem'&&!enemies().some(u=>u.kind==='totem')){await misWin('¡TÓTEMS DERRIBADOS!');return}}
   if(d.team==='e'&&!d.obj&&FOES[d.kind])statAdd('f_'+d.kind);
   if(d.team==='e'){if(by){stat(by,'k');if(d.boss){stat(by,'bk');B.bossBy=by}}B.kills++;run.kills++;statAdd('kills');if(by&&by.team==='p'){gainXP(by,(30+(d.boss?60:0))*xpScale(by,d));const lo=(has(by,'saqueo2')?25:has(by,'saqueo')?15:0)+(gSp(by,'oro')?10:0)+(has(by,'t_botin')?12:0);if(lo){B.loot+=lo;float(by,'+'+lo+' oro','#e3b341')}}}
-  else if(!d.summon&&!(d.rescued&&!run.squad.includes(d))){run.fallen.push(d);run.squad=run.squad.filter(s=>s!==d);for(const sl in (d.gear||{}))unequip(d,sl);await bondGrief(d)}
+  else if(!d.summon&&!(d.rescued&&!run.squad.includes(d))){run.fallen.push(d);run.squad=run.squad.filter(s=>s!==d);{const mn=mName(d),mg=mntOf(d);if(mg){chron(`${mn?'«'+mn+'»':'La montura de '+d.name} volvió al campamento sin jinete, con la silla vacía.`);setTimeout(()=>{if(B)float(d,`${mg.ic} ${mn?'«'+mn+'»':'Su montura'} vuelve al campamento`,'#ffe0a0',7)},300)}}for(const sl in (d.gear||{}))unequip(d,sl);await bondGrief(d)}
 }
 
 // ---------- furia de los jefes (al bajar de la mitad de vida) ----------
@@ -3568,6 +3575,7 @@ async function playerPhase(first){
 async function terrainTick(team){
   let any=false;
   for(const u of B.units.filter(u=>u.team===team&&!u.dead)){const t=terrAt(u.x,u.y);
+    if(B.demor&&u.team==='e')continue;
     if(t.heal&&u.hp<u.mhp){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*(u.team==='p'&&hasRelic('caliz')?.4:.2)));u.hp+=h;float(u,'+'+h,'#6fd26f');burst(u.x,u.y,'#6fd26f',6);any=true}
     if(gSp(u,'regen')&&u.hp<u.mhp){const h=Math.min(u.mhp-u.hp,Math.max(3,Math.ceil(u.mhp*.08)));u.hp+=h;float(u,'+'+h+' ✚','#9fe08f');any=true}
     if(u.regen&&u.hp<u.mhp){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*.1));u.hp+=h;float(u,'+'+h,'#c8e080');burst(u.x,u.y,'#c8e080',6);any=true}
@@ -3589,9 +3597,14 @@ async function endTurn(){
       B.sel=c;await camTo(c.x,c.y);if(bk!==key(c.x,c.y))await moveAlong(c,res,bk);B.sel=null;if(c.y===0){c.dead=true;await tween(c,{alpha:0},400);await misWin('¡LA CARRETA ESTÁ A SALVO!');await checkEnd();return}}}
     if(M.t==='defensa'&&B.turn%2===0&&B.turn<6){const sp=[];for(let x=0;x<COLS;x++)for(let y=0;y<2;y++)if(!unitAt(x,y)&&TERR[B.m[y][x]].cost<99&&!'wl'.includes(B.m[y][x]))sp.push([x,y]);sp.sort(()=>Math.random()-.5);
       const pool=Object.keys(FOES).filter(k=>!FOES[k].boss&&FOES[k].reg===B.biome);if(pool.length){await camTo(4,1);await banner('¡REFUERZOS!','#e0524a');await spawnFoes([pick(pool),pick(pool)],sp,1+Math.floor((B.stage-1)*.6)+DF().lvl)}}
-    if(M.t==='totems'){const tt=enemies().filter(u=>u.kind==='totem');if(tt.length){let h=false;for(const e of enemies())if(e.kind!=='totem'&&e.hp<e.mhp){const v=Math.min(4,e.mhp-e.hp);e.hp+=v;float(e,'+'+v+' 🗿','#c8a0ff',7);h=true}if(h)await wait(350);
+    if(M.t==='totems'){const tt=enemies().filter(u=>u.kind==='totem');if(tt.length){let h=false;for(const e of enemies())if(!B.demor&&e.kind!=='totem'&&e.hp<e.mhp){const v=Math.min(4,e.mhp-e.hp);e.hp+=v;float(e,'+'+v+' 🗿','#c8a0ff',7);h=true}if(h)await wait(350);
       if(B.turn%3===0){const t0=pick(tt),sp=freeNear(t0.x,t0.y,1);const pool=Object.keys(FOES).filter(k=>!FOES[k].boss&&FOES[k].reg===B.biome);if(pool.length&&sp.length){await camTo(t0.x,t0.y);await spawnFoes([pick(pool)],sp,1+Math.floor((B.stage-1)*.6)+DF().lvl)}}}}}
   await banner('TURNO ENEMIGO','#e0524a');
+  // contra el atasco: desde el turno 15 los enemigos flaquean (no se curan, −2 DEF) y en el 20 huyen todos menos el jefe
+  if(B.turn>=15&&!B.demor){B.demor=true;for(const e of enemies())if(!e.obj){e.def=Math.max(0,e.def-2);float(e,'😨','#ffe0a0',7)}await banner('😨 ¡EL ENEMIGO FLAQUEA!','#e3b341');chron('La batalla se alargó tanto que el enemigo empezó a flaquear.')}
+  // y el jefe, si sigue en pie pasado el turno 20, se agota: pierde un 8% de su vida máxima cada turno
+  if(B.turn>20)for(const e of enemies())if(e.boss&&!e.dead){const d=Math.max(1,Math.ceil(e.mhp*.08));e.hp=Math.max(0,e.hp-d);float(e,'😮‍💨 −'+d,'#ffe0a0',7);if(e.hp<=0){await wait(400);await kill(e,null);if(await checkEnd())return}}
+  if(B.turn>=20&&!B.fled){B.fled=true;const fl=enemies().filter(e=>!e.boss&&!e.obj);if(fl.length){for(const e of fl){e.dead=true;tween(e,{alpha:0,oy:-6},400)}float(fl[0],'¡HUYEN!','#ffe0a0',8);await banner('🏳 ¡SE RETIRAN!','#e3b341');await wait(300);if(await checkEnd())return}}
   await bossCheck();if(B.lavaRise)await lavaRise(1);if(B.tide&&B.turn%2===0)await tideTick();
   for(const e of enemies())e.shield=0;
   await terrainTick('e');if(await checkEnd())return;
@@ -3630,7 +3643,7 @@ async function enemyAct(e){
     if(bk!==key(e.x,e.y)){await moveAlong(e,res,bk);const ts=players().filter(p=>canHit(e,p));if(ts.length){ts.sort((a,b)=>a.hp-b.hp);await attack(e,ts[0])}await wait(120);B.sel=null;return}}
   let best=null;
   // chamanes: curar
-  if(e.heals){for(const k of tiles){const x=k%COLS,y=k/COLS|0;for(const a of enemies()){if(a.hp>=a.mhp*.7)continue;const d=Math.abs(a.x-x)+Math.abs(a.y-y);if(d<=2){const s=(a.mhp-a.hp)+30;if(!best||s>best.s)best={s,k,t:a,heal:true}}}}}
+  if(e.heals&&!B.demor){for(const k of tiles){const x=k%COLS,y=k/COLS|0;for(const a of enemies()){if(a.hp>=a.mhp*.7)continue;const d=Math.abs(a.x-x)+Math.abs(a.y-y);if(d<=2){const s=(a.mhp-a.hp)+30;if(!best||s>best.s)best={s,k,t:a,heal:true}}}}}
   for(const k of tiles){const x=k%COLS,y=k/COLS|0;
     for(const p of players()){const d=Math.abs(p.x-x)+Math.abs(p.y-y);const er=rngOf(e,x,y);if(d<er[0]||d>er[1]||(d>1&&!los(x,y,p.x,p.y)))continue;
       const f=forecast(e,p);let s=f.dmg*f.hit/100+(f.dmg>=p.hp?40:0)+(1-p.hp/p.mhp)*6+terrAt(x,y).def*.8-(terrAt(x,y).dmg||0)*60;
@@ -3784,6 +3797,8 @@ function unitBlock(u){
     <div class="hpbar"><i style="width:${u.hp/u.mhp*100}%;background:${hpCol(u)}"></i></div>
     <div class="line"><b>${u.hp}/${u.mhp}</b> PV · ATQ <b>${u.atk}</b> · DEF <b>${u.def}${u.shield?'+'+u.shield:''}</b> · MOV <b>${u.mov}${mvB?'+'+mvB:''}</b> · ALC <b>${rng}</b></div>
     <div class="line"><b>${tName(B.m[u.y][u.x])}</b>${tt.def?` · DEF <b>${sg(tt.def)}</b>`:''}${tt.avo?` · EVA <b>${sg(tt.avo)}%</b>`:''}${tt.hit?` · Acierto <b>+${tt.hit}%</b>`:''}${coverAt(u.x,u.y)?` · <b style="color:#9fc8ff">a cubierto +${coverAt(u.x,u.y)}% EVA</b>`:''}${tt.heal?' · cura 20%':''}${tt.dmg?` · <b style="color:#ff9a4a">pierde ${tt.dmg*100}% PV/turno</b>`:''}${u.rooted?' · <b style="color:#8ad04a">Atrapado</b>':''}${u.bear?' · <b style="color:#e0a060">Forma de oso</b>':''}${u.potA?' · <b style="color:#ff9a4a">+4 ATQ</b>':''}${u.potD?' · <b style="color:#9fc8ff">+4 DEF</b>':''}${ab?` · ${ab}`:''}</div>
+    ${u.team==='p'&&mntOf(u)?`<div class="line">${mntOf(u).ic} ${mName(u)?`<b>«${mName(u)}»</b> · `:''}${mntOf(u).n}${mntOn(u)?'':' (desmontado)'}${mName(u)?` · ${u.mrec.n} combates juntos: +5 EVA${u.mrec.n>=10?', +1 ATQ':''}`:''}</div>`:''}
+    ${u.wound?'<div class="line" style="color:#ffb070">🩹 <b>Herido</b>: si vuelve a caer antes de pasar por una taberna, muere.</div>':''}
     ${u.trait?`<div class="line">${TRAITS[u.trait].ic} <b>${TRAITS[u.trait].n}</b>: ${TRAITS[u.trait].d}${trBad(u)?' <b style="color:#ff9a9a">(solo: −3 ATQ, −2 DEF)</b>':trSup(u)?' <b style="color:#ff9a9a">(−2 ATQ)</b>':''}</div>`:''}
     ${u.tal&&u.tal.length?`<div class="line">✨ ${talTxt(u)}</div>`:''}
     ${u.wild?`<div class="line">🐾 <b>Bestia salvaje</b>: pon un héroe a su lado y pulsa <b>Domar</b>. Más herida, más fácil; si muere, se pierde. Montura: ${GEAR[u.wild].d}</div>`:''}
@@ -3803,7 +3818,7 @@ function renderPanel(){
   if(!u){
     const left=players().filter(p=>!p.acted).length;
     h=`<p class="hint">Toca un guerrero azul para ver a dónde puede moverse. Toca un enemigo para ver su alcance en rojo. Arrastra el mapa para verlo entero.</p>${B.wx==='noche'?'<p class="line">🌙 <b>Noche</b>: solo ves a los enemigos a 3 casillas de tus héroes.</p>':B.wx==='niebla'?'<p class="line">🌫 <b>Niebla</b>: los ataques a distancia pierden 1 de alcance.</p>':''}
-       <p class="line">Te quedan <b>${left}</b> guerreros por mover · Enemigos: <b>${enemies().filter(e=>!e.obj).length}</b></p>${B.mis?`<p class="line">${misStatus()}</p>`:''}`;
+       <p class="line">Te quedan <b>${left}</b> guerreros por mover · Enemigos: <b>${enemies().filter(e=>!e.obj).length}</b></p>${B.mis?`<p class="line">${misStatus()}</p>`:''}${B.demor&&!B.fled?'<p class="line">😨 El enemigo flaquea: no se cura y tiene −2 DEF. En el turno 20 se retiran todos menos el jefe, que desde entonces se agota cada turno.</p>':!B.demor&&B.turn>=10?`<p class="line">⏳ Si el combate llega al turno 15, el enemigo empezará a flaquear.</p>`:''}`;
     const ud=B.undo;if(ud&&!ud.u.dead)h+=`<div class="actions"><button class="btn alt" id="aUndo">↶ Deshacer: ${ud.u.name} vuelve a moverse</button></div>`;
     p.innerHTML=h;
     if(ud&&!ud.u.dead)$('#aUndo').onclick=()=>{const u=ud.u;B.undo=null;if(unitAt(ud.x,ud.y)&&unitAt(ud.x,ud.y)!==u){toast('Su casilla de partida ya está ocupada');renderPanel();return}
@@ -4665,6 +4680,10 @@ function victory(){
   if(B.kind==='boss'&&B.stage>=20)unlock('samurai');
   if(B.kind==='boss'&&['dificil','pesadilla'].includes(run.diff))unlock('valquiria');
   const heals=[];
+  const rode=[];for(const u of run.squad){const g=!u.dead&&mntOn(u);if(!g)continue;const k=u.gear.montura;if(!u.mrec||u.mrec.k!==k)u.mrec={k,n:0};u.mrec.n++;
+    if(u.mrec.n===4){const used=run.squad.map(q=>q.mrec&&q.mrec.name);u.mrec.name=pick(MNT_NAMES.filter(n=>!used.includes(n)));rode.push(`🐎 Tras tantas batallas juntos, ${u.name} ya llama a su ${g.n.toLowerCase()} <b>«${u.mrec.name}»</b>: +5 EVA cuando va montado.`);chron(`${u.name} bautizó a su montura: «${u.mrec.name}».`)}
+    if(u.mrec.n===10)rode.push(`🐎 <b>«${u.mrec.name}»</b> ya es una montura veterana: +1 ATQ para ${u.name} cuando va montado.`)}
+  const hurt=run.squad.filter(u=>u.wound&&u.dead);for(const u of hurt){u.dead=false;u.alpha=1}
   const cH=DF().camp+(hasRelic('vendas')?.12:0);for(const u of run.squad){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*cH));u.hp+=h;u.potA=u.potD=0}
   let brewed=0;for(const u of run.squad)brewed+=has(u,'herbolario2')?2:has(u,'herbolario')?1:0;if(brewed)brewed=addPot('pocion',brewed);
   for(const u of run.squad){stat(u,'bt');if(u.hp<=Math.ceil(u.mhp*.15))stat(u,'cl')}
@@ -4677,7 +4696,7 @@ function victory(){
   else if(B.kind==='elite')drop=rollGear(Math.min(3,gearTier(B.stage)+(Math.random()<.25?1:0)));
   if(mok&&!drop&&['defensa','cabecilla','totems'].includes(B.mis.t))drop=rollGear(Math.min(3,gearTier(B.stage)+(Math.random()<.3?1:0)));
   if(drop)arsenal().push(drop);
-  const misLines=[];{const w=B.wildId&&B.units.find(u=>u.id===B.wildId);if(w)misLines.push(w.tamed?`<span class="gold">🐾 ${GEAR[w.wild].n} domado: ya está en el arsenal.</span>`:w.dead?'<span style="color:#ff9a9a">🐾 La bestia salvaje murió en el combate.</span>':'<span>🐾 La bestia salvaje huyó al acabar el combate.</span>')}if(B.kind==='boss'&&!run.daily&&Math.random()<.1&&!ownsGear('m_grifo')){arsenal().push('m_grifo');misLines.push('<span class="gold">🦅 Entre los restos de la guarida, un grifo joven se deja montar. Ya está en el arsenal.</span>');chron('En la guarida del jefe, la compañía encontró un grifo que aceptó jinete.')}if(B.mis){const D=MIS[B.mis.t];misLines.push(mok?`<span class="gold">⚑ Misión cumplida · ${D.ic} ${D.n}: +60% de oro${B.mis.t==='escolta'?' y la mitad de la carga':''}.</span>`:`<span style="color:#ff9a9a">⚑ Misión fallida · ${D.ic} ${D.n}. Se cobra lo normal.</span>`);
+  const misLines=rode.map(t=>`<span class="gold">${t}</span>`).concat(hurt.map(u=>`<span style="color:#ffb070">🩹 ${u.name} está herido: si vuelve a caer antes de pasar por una taberna, muere.</span>`));{const w=B.wildId&&B.units.find(u=>u.id===B.wildId);if(w)misLines.push(w.tamed?`<span class="gold">🐾 ${GEAR[w.wild].n} domado: ya está en el arsenal.</span>`:w.dead?'<span style="color:#ff9a9a">🐾 La bestia salvaje murió en el combate.</span>':'<span>🐾 La bestia salvaje huyó al acabar el combate.</span>')}if(B.kind==='boss'&&!run.daily&&Math.random()<.1&&!ownsGear('m_grifo')){arsenal().push('m_grifo');misLines.push('<span class="gold">🦅 Entre los restos de la guarida, un grifo joven se deja montar. Ya está en el arsenal.</span>');chron('En la guarida del jefe, la compañía encontró un grifo que aceptó jinete.')}if(B.mis){const D=MIS[B.mis.t];misLines.push(mok?`<span class="gold">⚑ Misión cumplida · ${D.ic} ${D.n}: +60% de oro${B.mis.t==='escolta'?' y la mitad de la carga':''}.</span>`:`<span style="color:#ff9a9a">⚑ Misión fallida · ${D.ic} ${D.n}. Se cobra lo normal.</span>`);
     if(mok){statAdd('missions');run.misOk=(run.misOk||0)+1}
     const h=B.units.find(u=>u.id===B.mis.whoId);if(h&&!h.dead){if(run.squad.length<6){h.alpha=1;run.squad.push(h);misLines.push(`<span class="gold">⛓ ${h.name} el ${h.cls.toLowerCase()} se une a la compañía.</span>`)}else{const g=80+B.stage*8;run.gold+=g;misLines.push(`<span>⛓ ${h.name} no cabe en la compañía (6): os da ${g} oro que tenía escondidos y se marcha.</span>`)}}}
   // estadísticas para los logros y reliquias del botín
@@ -4726,7 +4745,7 @@ function closeChronicle(){
   $('#overChron').innerHTML=chronHTML(run,false);
   $('#overLog').innerHTML=`<p>La <b class="gold">${run.company}</b> llevó las seis esquirlas a la Forja (${DF().n}).</p>
     <p>Batallas ganadas: <b>${run.battles}</b> · Enemigos derrotados: <b>${run.kills}</b> · Oro ganado: <b>${run.earned}</b></p>
-    <p class="note">Caídos por el camino: ${run.fallen.map(f=>f.name+' el '+f.cls.toLowerCase()+' (Nv '+f.lvl+')').join(', ')||'ninguno'}</p><p>${unlockMsg()}</p>${awardFame()}`;
+    <p class="note">Caídos por el camino: ${run.fallen.map(f=>f.name+' el '+f.cls.toLowerCase()+' (Nv '+f.lvl+')').join(', ')||'ninguno'}</p><p>${unlockMsg()}</p>${awardFame()}${runSummary()}`;drawSummary();
   B=null;show('s-over');clearSave()}
 function defeat(){
   let byName=null,rec=false;if(run.daily&&!run.test){if(run.weekly){const w=weekRec();if(w.week===run.daily&&run.stage>w.best){w.best=run.stage;rec=true;weekSave(w)}}else{const d=dailyRec();if(d.day===run.daily&&run.stage>d.best){d.best=run.stage;rec=true;dailySave(d)}}}
@@ -4743,10 +4762,19 @@ function defeat(){
     <p class="note">Caídos en combate: ${run.fallen.map(f=>f.name+' el '+f.cls.toLowerCase()+' (Nv '+f.lvl+')').join(', ')||'ninguno'}</p><p style="font-family:var(--f-book);font-style:italic;font-size:16px">«${sec?pick(LORD_TX.cronista.won):epitaph(byName)}» — El Cronista</p><p>${unlockMsg()}</p>`;
   shareRun=run.daily&&!run.test?{day:run.daily,weekly:run.weekly,rule:run.wrule,stage:run.stage,kills:run.kills,battles:run.battles,co:run.company,diff:run.diff,best:dailyRec().best,
     units:[...run.squad,...run.fallen].map(u=>({k:sprKey(u),n:u.name,dead:run.fallen.includes(u)}))}:null;
-  $('#overLog').insertAdjacentHTML('beforeend',awardFame());
+  $('#overLog').insertAdjacentHTML('beforeend',awardFame()+runSummary());drawSummary();
   $('#bShare').hidden=!shareRun;$('#bShare').textContent=shareRun&&shareRun.weekly?'📤 Compartir el reto semanal':'📤 Compartir el reto del día';
   B=null;show('s-over');clearSave();
 }
+// ---------- resumen de la partida: cada héroe, sus bajas, quién le mató, el MVP y la mejor jugada ----------
+function runSummary(){const all=[...run.squad,...run.fallen].filter(u=>!u.summon);if(!all.length)return '';
+  const sc=u=>{const o=stOf(u);return (o.k||0)*3+(o.bk||0)*12+(o.hl||0)/8+(o.cr||0)+(o.jt||0)*2+(o.tm||0)*5+u.lvl*.5};
+  const mvp=all.reduce((a,b)=>sc(b)>sc(a)?b:a);
+  const card=(u,i)=>{const o=stOf(u),dead=run.fallen.includes(u);return `<div class="sumc${u===mvp?' mvp':''}${dead?' dead':''}"><canvas class="px" data-sum="${i}"></canvas><div><b>${u.name}</b>${u===mvp?' <span class="gold">★ MVP</span>':''}<br><span class="note">${u.cls} · Nv ${u.lvl}</span><br>
+    ⚔ ${o.k||0} bajas${o.bk?` · ☠ ${o.bk} jefe${o.bk>1?'s':''}`:''}${o.hl?` · ✚ ${o.hl} PV curados`:''}<br>${dead?`<span style="color:#ff9a9a">✝ Cayó en la etapa ${u.fellAt||'?'}${u.killer?' ante '+u.killer:''}</span>`:'<span style="color:#8fe08f">Sigue en pie</span>'}</div></div>`};
+  const b=run.best;
+  return `<h3 style="margin:14px 0 6px">La compañía</h3><div class="sumg">${all.map(card).join('')}</div>${b?`<p class="note" style="margin-top:8px">💥 <b>Mejor golpe:</b> ${b.a} el ${b.c.toLowerCase()}, ${b.d} de daño${b.cr?' (crítico)':''} a ${b.v} en la etapa ${b.st}.</p>`:''}`}
+function drawSummary(){const all=[...run.squad,...run.fallen].filter(u=>!u.summon);document.querySelectorAll('[data-sum]').forEach(cv=>{const u=all[+cv.dataset.sum];if(u)drawPortrait(cv,sprKey(u),'p')})}
 // ---------- compartir el reto diario: texto (y una imagen si el móvil la acepta) ----------
 let shareRun=null;
 const REG_IC={pradera:'🌿',cienaga:'🐸',tundra:'❄️',desierto:'🏜️',costa:'🌊',volcan:'🌋'};
