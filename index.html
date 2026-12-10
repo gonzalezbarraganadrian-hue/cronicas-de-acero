@@ -3655,7 +3655,7 @@ board.addEventListener('pointermove',ev=>{if(!B||!ptrs.has(ev.pointerId))return;
   if(drag.moved){const c=B.cam;c.x=c.tx=clamp(drag.cx-dx/r.width*VWZ(),0,camMaxX());c.y=c.ty=clamp(drag.cy-dy/r.height*VHZ(),0,camMax());B.drag=true}});
 function ptrEnd(ev,cancel){ptrs.delete(ev.pointerId);if(!B){drag=pin=null;return}
   if(pin){if(ptrs.size<2){const p=pin;pin=null;setZoom(snapZoom(ZOOM),p.fx,p.fy);zoomSave()}if(!ptrs.size)B.drag=false;return}
-  const d=drag;drag=null;B.drag=false;if(cancel||!d||d.moved||B.phase!=='player')return;
+  const d=drag;drag=null;B.drag=false;if(cancel||!d||d.moved||(B.phase!=='player'&&B.phase!=='deploy'))return;
   const r=board.getBoundingClientRect(),[fx,fy]=pfrac(r,ev.clientX,ev.clientY);
   const x=Math.floor((B.cam.x+fx*VWZ())/T),y=Math.floor((B.cam.y+fy*VHZ())/T);
   if(!inb(x,y))return;onTap(x,y)}
