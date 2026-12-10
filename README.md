@@ -108,18 +108,22 @@ Entre el Desierto y el Volcán está la **Costa de los Naufragios** (etapas 41�
 
 ## Monturas 🐎
 
-Cada héroe tiene un 4º hueco de equipo, **Montura**. Las monturas se compran al **mercader 🧳**, que ofrece dos de las de su región.
+Cada héroe tiene un 4º hueco de equipo, **Montura**. Las monturas son difíciles de conseguir: el mercader normal no las vende. Hay tres formas:
 
-| Montura | Región | Precio | Efecto |
+- **Mercader ambulante 🐎**: un lugar del mapa que sale en algo más de la mitad de las regiones (como mucho uno por región). Trae **una sola montura** de la región, al **doble de precio**. Si no la compras, se va y no vuelve.
+- **Domar bestias salvajes 🐾**: desde la etapa 4, en un 14% de las escaramuzas y emboscadas al aire libre aparece una bestia salvaje (anillo dorado) en mitad del campo. No ataca a nadie salvo que la ataquen. Pon un héroe a su lado y pulsa **🐾 Domar**: la probabilidad va del 25% (sana) al 85% (casi muerta), con +15% para druidas y cazadores. Si falla, embiste. Si muere, se pierde, y si acaba el combate sin domarla, huye. El Caballo de las mareas y la Salamandra gigante **solo** se consiguen así.
+- **El grifo**: a veces (10%) lo suelta un jefe.
+
+| Montura | Región | Precio (ambulante: el doble) | Efecto |
 |---|---|---|---|
 | 🐴 Poni de montaña | Praderas, Ciénagas, Tundra | 110 | +1 MOV, las colinas le cuestan 1 |
 | 🐎 Caballo de guerra | Praderas, Desierto, Costa | 190 | +1 MOV y **carga**: +30% de daño si avanza 3 casillas o más antes de atacar (no lo montan magos, brujos ni alquimistas) |
 | 🦎 Lagarto de pantano | Ciénagas | 120 | Pantano y agua poco profunda a coste 1, y el pantano no le daña |
 | 🐺 Huargo | Tundra, Volcán | 180 | +1 MOV, +1 ATQ, −5 EVA |
 | 🐪 Camello | Desierto | 120 | +1 DEF, la arena le cuesta 1 |
-| 🐎 Caballo de las mareas | Costa | 180 | +1 MOV, arena y agua poco profunda a coste 1 |
-| 🦎 Salamandra gigante | Volcán | 280 | +1 ATQ, cruza la lava a coste 1 y sin quemarse |
-| 🦅 Grifo | — | no se vende | +1 MOV y vuela (todo el terreno le cuesta 1). Lo suelta a veces un jefe (15%) |
+| 🐎 Caballo de las mareas | Costa | solo domándolo | +1 MOV, arena y agua poco profunda a coste 1 |
+| 🦎 Salamandra gigante | Volcán | solo domándola | +1 ATQ, cruza la lava a coste 1 y sin quemarse |
+| 🦅 Grifo | — | no se vende | +1 MOV y vuela (todo el terreno le cuesta 1). Lo suelta a veces un jefe (10%) |
 
 - **Solo valen al aire libre.** En guaridas, ruinas y asedios el jinete desmonta.
 - **Un golpe crítico recibido** tira al jinete de la silla hasta el final de ese combate.
