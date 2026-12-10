@@ -103,8 +103,17 @@ Entre el Desierto y el Volcán está la **Costa de los Naufragios** (etapas 41�
   - Cazar al cabecilla antes de que huya.
   - Derribar tres tótems.
   - Escoltar una carreta hasta el otro lado del mapa.
+- **Contra el atasco:** si un combate llega al turno 15, el enemigo flaquea: no se cura y pierde 2 DEF. En el turno 20 se retiran todos menos el jefe (también los que aparezcan después), y el jefe se agota: pierde un 8% de su vida máxima cada turno. Así ningún combate se eterniza (en el simulador, 0 atascos en 400 partidas).
+- **Eventos de región:** como mucho uno por región (un 22% de las escaramuzas y emboscadas al aire libre, desde la 3ª etapa de la región). Cambian las reglas de ese combate y, si se gana, dan **+50% de oro**:
+  - ⛈ Praderas · Tormenta de verano: −20% de acierto a 2 casillas o más, para todos.
+  - 🦟 Ciénagas · Miasma: los hechizos de curación curan la mitad.
+  - 🌨 Tundra · Ventisca: −1 MOV para todos.
+  - 🌪 Desierto · Tormenta de arena: el alcance máximo de los ataques a distancia baja en 1.
+  - 🔥 Costa · Puerto en llamas: al empezar cada turno tuyo, tres combatientes al azar se queman (10% de su vida).
+  - 🌑 Volcán · Eclipse: es de noche y los enemigos ganan +1 ATQ.
+- **Heridas (solo en Fácil):** un héroe que cae queda herido y sale del combate. Si vuelve a caer antes de pasar por una taberna, muere. El médico de la taberna cura las heridas.
 
-**Experiencia:** un héroe que supera en más de 5 niveles al enemigo que golpea o derrota gana menos experiencia: un 5% menos por cada nivel de más, hasta un mínimo del 20%. Así ningún héroe acapara toda la experiencia hasta niveles absurdos. Según el simulador, en Normal el 65% pasa el primer jefe, el 10% llega al final de la etapa 60 y el Volcán vuelve a ser la región más dura.
+**Experiencia:** un héroe que supera en más de 5 niveles al enemigo que golpea o derrota gana menos experiencia: un 5% menos por cada nivel de más, hasta un mínimo del 20%. Así ningún héroe acapara toda la experiencia hasta niveles absurdos. Según el simulador, en Normal el 65–75% pasa el primer jefe y un 5–10% llega al final de la etapa 60. El Volcán (orcos, diablillos y gólems algo más débiles desde esta versión) sigue siendo donde más compañías caen, pero sobre todo porque llegan allí muy mermadas tras el jefe de la Costa.
 
 ## Monturas 🐎
 
@@ -129,6 +138,8 @@ Cada héroe tiene un 4º hueco de equipo, **Montura**. Las monturas son difícil
 - **Un golpe crítico recibido** tira al jinete de la silla hasta el final de ese combate.
 - **En el tablero** el héroe aparece montado. Cada animal se dibuja con el mismo motor de pixel art que los personajes, con la misma luz, paleta y contorno: crin, riendas, silla con cincha, cascos o garras. El jinete va sentado a la altura de la silla de cada animal, con la pierna, la bota y el estribo en el costado y los colores de su ropa.
 - **En las escenas de ataque cara a cara** el héroe también sale montado: el animal debajo, el jinete en la silla y la pierna por el costado. Si lo han desmontado o el combate es bajo techo, sale a pie.
+- **Nombre y veteranía:** una montura que hace 4 combates seguidos con el mismo jinete recibe nombre («Trueno», «la Vieja», «Centella»…) y da +5 EVA a su jinete cuando va montado. A los 10 combates es veterana: +1 ATQ. Si se la das a otro héroe, empieza de cero con él.
+- **Si el jinete cae**, la montura vuelve sola al campamento (al arsenal).
 - Las monturas no salen en cofres ni como botín normal.
 
 ## Bestiario y Fortaleza
@@ -167,6 +178,8 @@ La Corona de Acero se rompió en seis esquirlas, y cada una convirtió en tirano
 - **📤 Compartir el reto diario:** al caer en el diario, un botón comparte (o copia) el resultado: fecha, regiones superadas, etapa, batallas, enemigos y caídos, con una imagen de la compañía si el móvil la acepta.
 - **↺ Reiniciar la historia** (pantalla de título, hay que tocar dos veces): olvida las crónicas pasadas y la historia vuelve a empezar desde el principio.
 - **📦 Copia de seguridad** (pantalla de título): guarda en un archivo `.json`, o en un código de texto que empieza por `CDA1:`, **todo** lo de ese dispositivo: las tres partidas, la Crónica, el Salón de la Fama, logros, desbloqueos, récords, grados de Acero y opciones. En otro móvil o navegador, «Abrir archivo» o «Pegar código» lo recupera (sustituye lo que hubiera, tras confirmar). Sirve también para no perder nada si se borran los datos del navegador.
+- **Resumen de la partida:** al caer o al cerrar la crónica, cada héroe aparece con sus bajas, jefes derrotados, vida curada y, si cayó, en qué etapa y ante quién. Se elige un ★ MVP y se muestra el mejor golpe de toda la partida.
+- **👁 El séptimo señor:** si ya has ganado la campaña en Pesadilla alguna vez, en las siguientes partidas de Pesadilla, tras el jefe final, aparece el Sin Nombre, un caballero negro que se regenera y llama a una guardia de sombras al montar en cólera. Enfrentarse a él es opcional, y caer ante él no quita la victoria. Derrotarlo da el logro «El séptimo señor».
 - **Tres ranuras de guardado.** «Nueva partida» usa la primera ranura libre; si las tres están ocupadas, pregunta cuál sobrescribir. «Partidas guardadas» muestra cada ranura (compañía, modo, dificultad, etapa y fecha) para jugarla o borrarla. «Continuar» abre la partida más reciente. Una partida guardada con una versión anterior pasa sola a la ranura 1.
 
 ## Interiores

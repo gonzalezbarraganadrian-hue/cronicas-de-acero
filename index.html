@@ -798,6 +798,7 @@ const ACH={
   hermanos:{ic:'🤝',n:'Hermanos de armas',d:'Dos héroes se hacen compañeros tras luchar juntos.',ok:()=>STATS.bonds>=1,rew:{gold:40}},
   templado:{ic:'⚒',n:'Templado en acero',d:'Gana la campaña en un grado de Acero.',ok:()=>STATS.steelWins>=1,rew:{gold:100}},
   leyenda:{ic:'★',n:'Leyenda viva',d:'Recluta a un héroe legendario.',ok:()=>STATS.legends>=1,rew:{gold:60}},
+  septimo:{ic:'👁',n:'El séptimo señor',d:'Derrota al Sin Nombre (solo aparece en Pesadilla, cuando ya la has ganado alguna vez).',ok:()=>STATS.b_sinnombre>=1,rew:{gold:200}},
   cronista:{ic:'✒',n:'La pluma rota',d:'Derrota al jefe secreto (???).',ok:()=>STATS.b_cronista>=1,rew:{gold:100}},
   diaria:{ic:'📅',n:'Rutina de mercenario',d:'Completa 3 desafíos diarios (llegando a la etapa 10).',ok:()=>STATS.dailies>=3,rew:{gold:50}}};
 const rewTxt=r=>r.rel?`Desbloquea la reliquia ${RELICS[r.rel].ic} ${RELICS[r.rel].n}`:r.gold?`+${r.gold} oro al empezar cada partida`:'Empiezas cada partida con una reliquia al azar';
@@ -873,6 +874,9 @@ const FOES={
   cronista:{name:'El Cronista',reg:'volcan',boss:true,secret:true,hp:95,atk:16,def:5,mov:4,rng:[1,2],eva:10,crit:10,magic:true,ignis:true,
     look:{skin:'#d8c8b0',eyes:'#60a0ff',glow:true,hair:'#ececf0',hairStyle:'long',head:'crown',top:'#1e1a2e',top2:'#e3b341',robe:true,cape:'#3a1a4a',pants:'#1e1a2e',boots:'#1a1420',extras:['beard'],weapon:'staff',orb:'#7a50ff',scale:1.2}},
 };
+// séptimo señor: solo en Pesadilla, para quien ya la ha ganado alguna vez
+FOES.sinnombre={name:'El Sin Nombre',reg:'volcan',boss:true,secret:true,hp:110,atk:18,def:6,mov:5,rng:[1,1],eva:15,crit:15,regen:true,
+  look:{skin:'#3a3a46',eyes:'#ff3030',glow:true,top:'#16161e',top2:'#6a0a1a',armor:true,pants:'#16161e',boots:'#0a0a10',head:'fullhelm',helm:'#22222c',plume:'#6a0a1a',cape:'#0a0a10',weapon:'sword',off:'shield',bigShield:true,shield:'#16161e',emblem:'#6a0a1a',scale:1.25}};
 const FOE_FLAGS=['freeze','regen','amph','ignis'];
 // rasgos de los campeones (en las élites y, más adelante, en algún combate normal)
 const AFFIX={
@@ -2036,7 +2040,7 @@ const TERR={
 };
 const TERR_ORDER=['g','r','f','m','t','h','w','s','n','i','a','l','o','k','e','p','j','v','q','y','c','b','x'];
 // ambientaciones de interior
-const LAIR_TH={jefe:'fortin',reylagarto:'templo',reina:'palacio',faraon:'piramide',capitan:'barco',demonio:'forja',cronista:'forja'};
+const LAIR_TH={sinnombre:'forja',jefe:'fortin',reylagarto:'templo',reina:'palacio',faraon:'piramide',capitan:'barco',demonio:'forja',cronista:'forja'};
 const THEMES={
   fortin:{n:'Salón del Señor de la Guerra',pat:'plank',fl:'#9a6a3e',wl:'#8a8076',wt:'#aaa196',cp:'#9a2a22',ds:'#b08a5a',lt:['rgba(255,180,100,.06)','rgba(30,14,6,.36)']},
   templo:{n:'Templo hundido',pat:'flag',moss:1,fl:'#7c8670',wl:'#56624e',wt:'#86927a',cp:'#2a6a5a',ds:'#9aa48a',lt:['rgba(180,240,200,.05)','rgba(6,26,22,.38)']},
@@ -2060,7 +2064,7 @@ const regionIdx=st=>Math.floor((st-1)/REGION_LEN);
 function biomeOf(st){const i=regionIdx(Math.max(1,st));return i<REGIONS.length?REGIONS[i]:REGIONS[(i*7+3)%REGIONS.length]}
 const biomeName=st=>regionIdx(Math.max(1,st))>=REGIONS.length?'Tierras salvajes ('+BIOMES[biomeOf(st)].name+')':BIOMES[biomeOf(st)].name;
 const tName=k=>B&&B.th&&TH_NAME[k]&&TH_NAME[k][B.th]?TH_NAME[k][B.th]:k==='g'&&B?({desierto:'Tierra firme',costa:'Hierba costera',volcan:'Roca volcánica',tundra:'Llanura nevada'}[B.biome]||TERR.g.name):TERR[k].name;
-const rngOf=(u,x=u.x,y=u.y)=>{let r=u.rng;if(B&&B.wx==='niebla'&&r[1]>=2)r=[r[0],Math.max(r[0],Math.max(1,r[1]-1))];return(B&&r[1]>=2&&TERR[B.m[y][x]].rngB)?[r[0],r[1]+TERR[B.m[y][x]].rngB]:r};
+const rngOf=(u,x=u.x,y=u.y)=>{let r=u.rng;if(B&&(B.wx==='niebla'||B.rev==='arena')&&r[1]>=2)r=[r[0],Math.max(r[0],Math.max(1,r[1]-1))];return(B&&r[1]>=2&&TERR[B.m[y][x]].rngB)?[r[0],r[1]+TERR[B.m[y][x]].rngB]:r};
 
 function vnoise(seed){const p=new Float32Array(65536);const r=rng(seed);for(let i=0;i<65536;i++)p[i]=r();
   return(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
@@ -3203,7 +3207,7 @@ function genSiege1(biome){
 
 function startBattle(kind){
   dailySeed('b'+(run.stage)+kind);const s=run.stage;COLS=10;ROWS=(regionIdx(s)===0?14:16)+(kind==='boss'?2:0);
-  const biome=biomeOf(run.stage),bossK=kind==='boss'?(run.secret?'cronista':Object.keys(FOES).find(k=>FOES[k].boss&&!FOES[k].secret&&FOES[k].reg===biome)):null;
+  const biome=biomeOf(run.stage),bossK=kind==='boss'?(run.lord7?'sinnombre':run.secret?'cronista':Object.keys(FOES).find(k=>FOES[k].boss&&!FOES[k].secret&&FOES[k].reg===biome)):null;
   const th=kind==='boss'?(LAIR_TH[bossK]||'fortin'):kind==='ruins'?'mazmorra':kind==='elite'&&Math.random()<.38?'asedio':null;
   let m,v;if(th==='asedio')({m,v}=genSiege(biome));else if(th){m=th==='mazmorra'?genDungeon(biome):genLair(th);v=m.map(r=>r.map(()=>R(0,2)))}else({m,v}=genMap(biome));
   B={m,v,biome,th,seed:Math.random()*1e6|0,map:null,mapK:0,units:[],turn:1,phase:'busy',sel:null,mode:'idle',reach:null,targets:[],pending:null,abilMode:false,floats:[],fx:[],banner:null,loot:0,kills:0,kind,stage:s,origin:null,shake:0,inspect:null,threat:null,cam:{y:0,ty:0}};
@@ -3240,8 +3244,11 @@ function startBattle(kind){
   if(hasRelic('reloj'))for(const e of B.units)if(e.team==='e'&&!e.obj)e.hp=Math.max(1,Math.round(e.hp*.9));
   if(th==='mazmorra'){B.traps=[];const cand=[];for(let y=5;y<ROWS-3;y++)for(let x=0;x<COLS;x++)if(m[y][x]==='o'&&!unitAt(x,y))cand.push(key(x,y));cand.sort(()=>Math.random()-.5);B.traps=cand.slice(0,R(3,5));B.sprung=[]}
   if(run.misNow){const t=run.misNow;run.misNow=null;setupMission(t,lvl,reachSet)}
+  // evento de región (antes de la bestia: no coinciden)
+  {const ri=regionIdx(s),done=run.revDone||(run.revDone=[]);if((kind==='normal'||kind==='elite')&&!th&&!B.mis&&!B.rival&&!run.daily&&(s-1)%REGION_LEN>=2&&!done.includes(ri)&&(run.forceRev||Math.random()<.22)){
+    const ks=Object.keys(REV),k=run.forceRev&&REV[run.forceRev]?run.forceRev:ks.find(x=>REV[x].reg===biome)||pick(ks);run.forceRev=null;B.rev=k;done.push(ri);run.bonus=Math.max(run.bonus||1,1.5);if(k==='eclipse')B.wx='noche';chron(`${REV[k].ic} ${REV[k].n}: la compañía tuvo que luchar en medio del caos.`)}}
   // a veces una bestia salvaje pasta en mitad del campo: se puede domar
-  if((kind==='normal'||kind==='elite')&&!th&&!B.mis&&!B.rival&&!run.daily&&s>=4&&(run.forceWild||Math.random()<.14)){run.forceWild=false;spawnWild(reachSet,lvl)}
+  if((kind==='normal'||kind==='elite')&&!th&&!B.mis&&!B.rival&&!B.rev&&!run.daily&&s>=4&&(run.forceWild||Math.random()<.14)){run.forceWild=false;spawnWild(reachSet,lvl)}
   // la marea: la arena junto al mar se inunda y se seca cada dos turnos
   if(biome==='costa'&&!th){const td=[];for(let y=2;y<ROWS-2;y++)for(let x=0;x<COLS;x++)if(m[y][x]==='a'&&DIRS.some(([dx,dy])=>inb(x+dx,y+dy)&&'hw'.includes(m[y+dy][x+dx])))td.push([x,y]);if(td.length>=3){B.tide=td;B.tideUp=false}}
   if(hasRelic('ron'))for(const u of players())if(u.hp<u.mhp)u.hp=Math.min(u.mhp,u.hp+Math.ceil(u.mhp*.1));
@@ -3258,7 +3265,7 @@ const zocAt=(u,x,y)=>B.units.some(o=>!o.dead&&o.team!==u.team&&has(o,'zoc')&&Mat
 function reach(u,mo){
   const res=new Map();const s=key(u.x,u.y);res.set(s,{c:0,prev:-1});
   if(u.rooted)return res;
-  const mg=mntOn(u),mv=mo??(u.mov+(mg&&mg.mmov||0)+(terrAt(u.x,u.y).movB||0)+(u.team==='p'&&B.turn===1&&hasRelic('cuerno')?1:0));
+  const mg=mntOn(u),mv=mo??(u.mov+(mg&&mg.mmov||0)+(terrAt(u.x,u.y).movB||0)+(u.team==='p'&&B.turn===1&&hasRelic('cuerno')?1:0)-(B.rev==='ventisca'&&(u.mov||0)>1?1:0));
   const q=[s];
   while(q.length){q.sort((a,b)=>res.get(a).c-res.get(b).c);const k=q.shift();const c=res.get(k).c;const x=k%COLS,y=k/COLS|0;
     for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const t=terrAt(nx,ny);if(t.cost>=99)continue;const o=unitAt(nx,ny);if(o&&o.team!==u.team)continue;
@@ -3282,7 +3289,7 @@ function bondVictory(){const out=[];if(!B||!B.adj)return out;const bx=run.bondXP
 async function bondGrief(d){if(!B||d.team!=='p'||d.summon||!d.bond)return;const m=B.units.find(o=>o.id===d.bond&&!o.dead&&o.team==='p');if(!m)return;
   (B.grief||(B.grief=[])).push(m.id);float(m,'💔 ¡'+d.name+'!','#ff9a9a',8);chron(`${m.name} vio caer a ${d.name} y juró vengarlo.`);await wait(450)}
 function atkOf(a){let v=a.atk+(a.potA||0);if(grief(a))v+=3;if(B&&a.team==='e'&&B.units.some(o=>o!==a&&!o.dead&&o.team==='e'&&aff(o,'capitan')&&man(o,a)<=2))v+=2;if(a.team==='p'&&!a.summon&&hasRelic('estandarte'))v+=1;if(has(a,'rabia')&&a.hp<a.mhp/2)v+=3;if(a.bear)v+=4;if(a.trait&&B){if(a.trait==='valiente'&&(B.kind==='elite'||B.kind==='boss'))v+=2;if(trBad(a))v-=3;if(trSup(a))v-=2}
-  if(B&&B.units.some(o=>o!==a&&!o.dead&&o.team===a.team&&has(o,'mando')&&man(o,a)<=2))v+=2;const mg=mntOn(a);if(mg&&mg.matk)v+=mg.matk;if(mBond(a)>=10)v+=1;return v}
+  if(B&&B.units.some(o=>o!==a&&!o.dead&&o.team===a.team&&has(o,'mando')&&man(o,a)<=2))v+=2;const mg=mntOn(a);if(mg&&mg.matk)v+=mg.matk;if(mBond(a)>=10)v+=1;if(B&&B.rev==='eclipse'&&a.team==='e')v+=1;return v}
 function defBonus(d,x,y){let v=0;if(!B)return 0;const near=B.units.filter(o=>o!==d&&!o.dead&&o.team===d.team&&Math.abs(o.x-x)+Math.abs(o.y-y)===1);
   if(near.some(o=>has(o,'aura')))v+=2;if(near.some(o=>has(o,'t_guardian')))v+=1;if(has(d,'falange'))v+=Math.min(3,near.length);if(has(d,'resistencia')&&d.hp<d.mhp/2)v+=4;if(d.bear)v+=3;if(d.potD)v+=d.potD;if(d.team==='p'&&!d.summon&&hasRelic('piedra'))v+=1;if(bondNear(d,x,y))v+=1;if(grief(d))v-=2;if(trBad(d))v-=2;const mg=mntOn(d);if(mg&&mg.mdef)v+=mg.mdef;return v}
 function forecast(a,d,o={},dx=d.x,dy=d.y){
@@ -3290,7 +3297,7 @@ function forecast(a,d,o={},dx=d.x,dy=d.y){
   let def=d.def+tt.def+(d.shield||0)+defBonus(d,dx,dy);
   const magic=o.magic??a.magic;if(magic)def=Math.floor(def/2);if(o.ignoreDef)def=0;
   let dmg=Math.max(1,Math.round(atkOf(a)*(o.mult||1))-def);if(has(a,'t_verdugo')&&d.hp<d.mhp/2)dmg=Math.ceil(dmg*1.3);if(aff(d,'blind')&&Math.abs(a.x-dx)+Math.abs(a.y-dy)>=2)dmg=Math.max(1,Math.ceil(dmg/2));{const mg=mntOn(a);if(mg&&mg.charge&&(a.chg||0)>=3)dmg=Math.ceil(dmg*1.3)}
-  const hit=o.sure?100:clamp(92+(terrAt(a.x,a.y).hit||0)-d.eva-((mntOn(d)||{}).meva||0)-(mBond(d)>=4?5:0)-tt.avo-coverAt(dx,dy)-(d.team==='p'&&!d.summon&&hasRelic('pluma')?5:0),10,100);
+  const hit=o.sure?100:clamp(92+(terrAt(a.x,a.y).hit||0)-d.eva-((mntOn(d)||{}).meva||0)-(mBond(d)>=4?5:0)-tt.avo-coverAt(dx,dy)-(B&&B.rev==='tormenta'&&Math.abs(a.x-dx)+Math.abs(a.y-dy)>=2?20:0)-(d.team==='p'&&!d.summon&&hasRelic('pluma')?5:0),10,100);
   const crit=clamp(a.crit+(o.critBonus||0)+(a.team==='p'&&!a.summon&&hasRelic('diente')?10:0)+(bondNear(a)?5:0),0,100);
   return{dmg,hit,crit};
 }
@@ -3400,7 +3407,7 @@ async function attack(a,d,o={}){
   if(!d.dead&&!a.dead&&!o.noCounter&&canHit(d,a)){const co=has(d,'t_represalia')?{mult:1.3}:{};await strike(d,a,co);if(has(d,'contra2')&&!d.dead&&!a.dead)await strike(d,a,co)}
   if(sc)await sceneClose();
 }
-async function heal(u,t,n){if(has(u,'t_sanador'))n+=6;
+async function heal(u,t,n){if(has(u,'t_sanador'))n+=6;if(B&&B.rev==='miasma')n=Math.ceil(n/2);
   const amt=Math.min(n,t.mhp-t.hp);t.hp+=amt;stat(u,'hl',amt);sfx('heal');burst(t.x,t.y,'#6fd26f',12);float(t,'+'+amt,'#6fd26f');gainXP(u,12);await wait(550);
 }
 async function blast(u,x,y,o){
@@ -3488,6 +3495,7 @@ const PHASE2={
 async function tideTick(){B.tideUp=!B.tideUp;const c=B.tide[(B.tide.length/2)|0];if(c)await camTo(c[0],c[1]);retile(B.tide,B.tideUp?'h':'a');sfx('acid');await banner(B.tideUp?'🌊 ¡SUBE LA MAREA!':'🌊 BAJA LA MAREA','#7ac8e8');tip('marea')}
 async function lavaRise(n=3){const fl=floorTiles((x,y)=>y<ROWS-2&&DIRS.some(([dx,dy])=>inb(x+dx,y+dy)&&B.m[y+dy][x+dx]==='l')&&!(unitAt(x,y)&&unitAt(x,y).team==='p')).sort(()=>Math.random()-.5).slice(0,n);
   if(!fl.length)return;retile(fl,'l');sfx('explode');B.shake=performance.now()+250;await wait(450)}
+PHASE2.sinnombre={t:'¡LA GUARDIA DE SOMBRAS!',q:'Nadie recuerda a los que me sirvieron. Ni siquiera ellos.',run:async u=>{u.atk+=3;float(u,'+3 ATQ','#ff8a8a',8);await spawnFoes(['orco','golem','diablillo'],freeNear(u.x,u.y,2),u.lvl-4)}};
 PHASE2.cronista={t:'¡LA TINTA SE DERRAMA!',q:'Si no hay caídos, los escribiré yo.',run:async u=>{u.atk+=2;float(u,'+2 ATQ','#9fb0ff',8);u.hp=Math.min(u.mhp,u.hp+Math.round(u.mhp*.15));await spawnFoes(['cultista','cultista'],freeNear(u.x,u.y,2),u.lvl-2)}};
 async function bossCheck(){if(!B)return;const u=B.units.find(o=>o.boss&&!o.dead);if(!u)return;const again=run.steel>=4&&u.ph2&&!u.ph3&&u.hp<=u.mhp/4;if(!again&&(u.ph2||u.hp>u.mhp/2))return;if(again)u.ph3=true;else u.ph2=true;buzz([120,60,120]);const P=PHASE2[u.kind];if(!P)return;
   await camTo(u.x,u.y);if(!B)return;B.shake=performance.now()+500;sfx('explode');u.flash=performance.now()+400;burst(u.x,u.y,'#ff7a2a',22);
@@ -3530,6 +3538,16 @@ async function tameTry(u,w){if(!w||w.dead)return;float(u,'🐾','#ffe680',8);sfx
   if(Math.random()*100<tameChance(w,u)){const G=GEAR[w.wild];w.dead=true;w.tamed=true;sfx('evolve');burst(w.x,w.y,'#ffe680',18);float(w,'¡DOMADO!','#ffe680',9);arsenal().push(w.wild);stat(u,'tm');
     chron(`${u.name} domó ${G.n.toLowerCase()} en plena batalla.`);await tween(w,{alpha:0},500);if(B)await banner('🐾 ¡NUEVA MONTURA!','#e3b341')}
   else{float(w,'¡SE RESISTE!','#ffb0a0',8);await wait(400);if(B&&!u.dead)await attack(w,u,{noCounter:true})}}
+// ---------- eventos de región: como mucho uno por región, cambian las reglas de un combate (+50% de oro) ----------
+const REV={
+  tormenta:{reg:'pradera',ic:'⛈',n:'Tormenta de verano',d:'Llueve a cántaros: los ataques a 2 casillas o más tienen −20% de acierto, para todos.'},
+  miasma:{reg:'cienaga',ic:'🦟',n:'Miasma',d:'El aire del pantano está podrido: los hechizos de curación curan la mitad.'},
+  ventisca:{reg:'tundra',ic:'🌨',n:'Ventisca',d:'El viento helado frena a todos: −1 MOV.'},
+  arena:{reg:'desierto',ic:'🌪',n:'Tormenta de arena',d:'No se ve nada: el alcance máximo de los ataques a distancia baja en 1.'},
+  llamas:{reg:'costa',ic:'🔥',n:'Puerto en llamas',d:'Llueve ceniza ardiente: al empezar cada turno tuyo, tres combatientes al azar se queman (10% de su vida).'},
+  eclipse:{reg:'volcan',ic:'🌑',n:'Eclipse',d:'El sol se apaga: es de noche y los enemigos, envalentonados, ganan +1 ATQ.'},
+};
+function evNote(t,html){if(window.NO_STORY)return Promise.resolve();return new Promise(res=>{const M=$('#tipModal'),off=$('#tipOff');$('#tipN').textContent='Evento de región · +50% de oro';$('#tipT').textContent=t;$('#tipD').innerHTML=html;off.hidden=true;M.hidden=false;$('#tipOk').onclick=()=>{M.hidden=true;off.hidden=false;res()}})}
 const misUnit=k=>B&&B.mis&&B.units.find(u=>u.id===B.mis[k]);
 function misStatus(){const M=B.mis,D=MIS[M.t];let t='';
   if(M.ok)t='<b style="color:#9fe09f">¡cumplida!</b>';else if(M.failed)t='<b style="color:#ff9a9a">fallida</b> (se cobra lo normal)';
@@ -3566,6 +3584,8 @@ async function playerPhase(first){
   await terrainTick('p');if(await checkEnd())return;
   if(!first){let rg=false;for(const q of players())if(has(q,'t_regen')&&!q.dead&&q.hp<q.mhp){const h=Math.min(3,q.mhp-q.hp);q.hp+=h;float(q,'+'+h+' 🌿','#6fd26f',7);rg=true}if(rg)await wait(300)}
   if(!first){let sang=false;for(const b of players().filter(q=>has(q,'balada')))for(const q of players())if(!q.summon&&q.hp<q.mhp&&man(b,q)<=2){const h=Math.min(4,q.mhp-q.hp);q.hp+=h;float(q,'+'+h+' ♪','#ffe680',7);sang=true}if(sang)await wait(500)}
+  if(!first&&B.rev==='llamas'){const c=B.units.filter(u=>!u.dead&&!u.obj&&!u.boss&&!u.wild).sort(()=>Math.random()-.5).slice(0,3);for(const u of c){const d=Math.max(1,Math.ceil(u.mhp*.1));u.hp=Math.max(0,u.hp-d);u.flash=performance.now()+180;burst(u.x,u.y,'#ff7a2a',8);float(u,'🔥 '+d,'#ff9a4a',7)}if(c.length){sfx('explode');await wait(550)}for(const u of c)if(u.hp<=0&&!u.dead)await kill(u,null);if(await checkEnd())return}
+  if(first&&B.rev){const E=REV[B.rev];await banner(E.ic+' '+E.n.toUpperCase(),'#e3c060');if(!B)return;await evNote(E.ic+' '+E.n,`<p>${E.d}</p><p>Dura todo el combate. Si ganáis, <b>+50% de oro</b>.</p>`);if(!B)return}
   if(first&&B.mis){const D=MIS[B.mis.t];await banner('⚑ '+D.n.toUpperCase(),'#e3b341');if(!B)return;await tip('mision');if(!B)return}
   if(first&&wildUnit()){const w=wildUnit();await camTo(w.x,w.y);if(!B)return;await banner('🐾 BESTIA SALVAJE','#e3c060');if(!B)return;await tip('doma');if(!B)return}
   if(first&&!window.NO_STORY&&B.dz&&heroes().length>1){await tip('deploy');if(!B)return;await deployPhase();if(!B)return}
@@ -3604,7 +3624,7 @@ async function endTurn(){
   if(B.turn>=15&&!B.demor){B.demor=true;for(const e of enemies())if(!e.obj){e.def=Math.max(0,e.def-2);float(e,'😨','#ffe0a0',7)}await banner('😨 ¡EL ENEMIGO FLAQUEA!','#e3b341');chron('La batalla se alargó tanto que el enemigo empezó a flaquear.')}
   // y el jefe, si sigue en pie pasado el turno 20, se agota: pierde un 8% de su vida máxima cada turno
   if(B.turn>20)for(const e of enemies())if(e.boss&&!e.dead){const d=Math.max(1,Math.ceil(e.mhp*.08));e.hp=Math.max(0,e.hp-d);float(e,'😮‍💨 −'+d,'#ffe0a0',7);if(e.hp<=0){await wait(400);await kill(e,null);if(await checkEnd())return}}
-  if(B.turn>=20&&!B.fled){B.fled=true;const fl=enemies().filter(e=>!e.boss&&!e.obj);if(fl.length){for(const e of fl){e.dead=true;tween(e,{alpha:0,oy:-6},400)}float(fl[0],'¡HUYEN!','#ffe0a0',8);await banner('🏳 ¡SE RETIRAN!','#e3b341');await wait(300);if(await checkEnd())return}}
+  if(B.turn>=20){const fl=enemies().filter(e=>!e.boss&&!e.obj);if(fl.length){for(const e of fl){e.dead=true;tween(e,{alpha:0,oy:-6},400)}float(fl[0],'¡HUYEN!','#ffe0a0',8);if(!B.fled)await banner('🏳 ¡SE RETIRAN!','#e3b341');await wait(300);B.fled=true;if(await checkEnd())return}B.fled=true}
   await bossCheck();if(B.lavaRise)await lavaRise(1);if(B.tide&&B.turn%2===0)await tideTick();
   for(const e of enemies())e.shield=0;
   await terrainTick('e');if(await checkEnd())return;
@@ -3818,7 +3838,7 @@ function renderPanel(){
   if(!u){
     const left=players().filter(p=>!p.acted).length;
     h=`<p class="hint">Toca un guerrero azul para ver a dónde puede moverse. Toca un enemigo para ver su alcance en rojo. Arrastra el mapa para verlo entero.</p>${B.wx==='noche'?'<p class="line">🌙 <b>Noche</b>: solo ves a los enemigos a 3 casillas de tus héroes.</p>':B.wx==='niebla'?'<p class="line">🌫 <b>Niebla</b>: los ataques a distancia pierden 1 de alcance.</p>':''}
-       <p class="line">Te quedan <b>${left}</b> guerreros por mover · Enemigos: <b>${enemies().filter(e=>!e.obj).length}</b></p>${B.mis?`<p class="line">${misStatus()}</p>`:''}${B.demor&&!B.fled?'<p class="line">😨 El enemigo flaquea: no se cura y tiene −2 DEF. En el turno 20 se retiran todos menos el jefe, que desde entonces se agota cada turno.</p>':!B.demor&&B.turn>=10?`<p class="line">⏳ Si el combate llega al turno 15, el enemigo empezará a flaquear.</p>`:''}`;
+       <p class="line">Te quedan <b>${left}</b> guerreros por mover · Enemigos: <b>${enemies().filter(e=>!e.obj).length}</b></p>${B.mis?`<p class="line">${misStatus()}</p>`:''}${B.rev?`<p class="line">${REV[B.rev].ic} <b>${REV[B.rev].n}</b>: ${REV[B.rev].d}</p>`:''}${B.demor&&!B.fled?'<p class="line">😨 El enemigo flaquea: no se cura y tiene −2 DEF. En el turno 20 se retiran todos menos el jefe, que desde entonces se agota cada turno.</p>':!B.demor&&B.turn>=10?`<p class="line">⏳ Si el combate llega al turno 15, el enemigo empezará a flaquear.</p>`:''}`;
     const ud=B.undo;if(ud&&!ud.u.dead)h+=`<div class="actions"><button class="btn alt" id="aUndo">↶ Deshacer: ${ud.u.name} vuelve a moverse</button></div>`;
     p.innerHTML=h;
     if(ud&&!ud.u.dead)$('#aUndo').onclick=()=>{const u=ud.u;B.undo=null;if(unitAt(ud.x,ud.y)&&unitAt(ud.x,ud.y)!==u){toast('Su casilla de partida ya está ocupada');renderPanel();return}
@@ -4434,6 +4454,11 @@ const LORD_TX={
           'Ya sé cómo termina esto. Lo he leído. Vosotros no.'],
     fall:['No... yo nunca quise la corona... yo quería que esto acabara... es el que escribe... el que siempre... escribe...',
           'Echadla al fuego, si os atrevéis. Pero el fuego... ya no me obedece... a mí...']},
+  sinnombre:{
+    meet:['Seis señores. Seis esquirlas. ¿Nunca os preguntasteis quién repartió la corona? Yo la forjé. Yo la rompí. Y ahora vengo a por ella.',
+          'Ningún cronista escribió mi nombre. Por eso sigo aquí. Lo que no se escribe, no muere.'],
+    won:['Otra vez vosotros. Os recuerdo aunque nadie me recuerde a mí.'],lost:['Me vencisteis una vez. Pero lo que no tiene nombre vuelve siempre.'],
+    fall:['Decidlo... decid mi nombre... alguien... tiene que... decirlo...','Por fin... alguien lo escribirá...']},
   cronista:{
     meet:['Ni un solo caído. Ni una página. ¿Sabéis lo que es un libro sin muertos? Un libro que nadie lee. Si no me dais un final, lo escribiré yo... con vuestra sangre.',
           'Os he seguido desde la primera taberna. Cada paso, cada golpe. Y no me habéis dejado ni una lápida que contar. Bajad las armas... o bajaré yo la pluma.'],
@@ -4619,6 +4644,8 @@ function storyBossFall(k,bio,stage){if(isEndless())return Promise.resolve();
   if(k==='cronista'){const newPage=!SAGA.pages.secreto;SAGA.pages.secreto=1;sagaSave();
     return story([{who:'El Cronista',art:{sc:'fall',bio,key:k,seed:stage},tx:pick(LORD_TX.cronista.fall)},
       {who:CR,art:{sc:'scribe'},tx:`La pluma se partió en dos. Por primera vez en mil años, nadie escribía. La ${run.company} había llegado entera hasta el final.`+(newPage?` 📜 Nueva página perdida: «${PAGES.secreto[0]}».`:'')}])}
+  if(k==='sinnombre')return story([{who:'El Sin Nombre',art:{sc:'fall',bio,key:k,seed:stage},tx:pick(LORD_TX.sinnombre.fall)},
+      {who:CR,art:{sc:'scribe'},tx:`Y el Cronista, por primera vez, escribió un nombre que nadie conocía. Desde aquel día, en la última página de la Crónica, junto al de la ${run.company}, hay uno más.`}]);
   if(!k||!LORD_TX[k]||stage>REGIONS.length*REGION_LEN)return Promise.resolve();
   const n=LORDS.indexOf(k)+1,newPage=!SAGA.pages[k];SAGA.bw[k]=(SAGA.bw[k]||0)+1;SAGA.pages[k]=1;sagaSave();
   const P=[{who:FOES[k].name,art:{sc:'fall',bio,key:k,seed:stage},tx:stFill(pick(LORD_TX[k].fall))}];
@@ -4733,7 +4760,12 @@ function victory(){
         const c=await story([{who:CR,art:{sc:'scribe'},dark:true,tx:`Ni un solo caído. En mil años, ninguna compañía me había dejado sin páginas que escribir. La tinta tiembla en el tintero...`},
           {who:'El Cronista',art:{sc:'scribe'},tx:'«Bajad a la Forja una vez más, compañía perfecta. Si no me dais un final, lo escribiré yo.» (Si caéis ante él, la campaña seguirá contando como ganada.)',btns:[['Enfrentarse al Cronista','fight'],['Dejarlo estar','skip']]}],true);
         if(c==='fight'){run.secret=true;saveGame();startBattle('boss');return}}
-      run.secret=false;run.ended=true;run.won=true;statAdd('won');steelWin();if(['dificil','pesadilla'].includes(run.diff))statAdd('wonHard');checkAch();saveGame();
+      // el séptimo señor: en Pesadilla, si ya la habías ganado antes
+      if(bk!=='sinnombre'&&run.diff==='pesadilla'&&(STATS.wonPes||0)>=1&&!run.l7Seen){run.l7Seen=true;saveGame();
+        const c=await story([{who:CR,art:{sc:'scribe'},dark:true,tx:'La sexta esquirla aún humea cuando la Forja se queda en silencio. Al fondo, una armadura negra que nadie había visto se pone en pie. No aparece en ninguna página.'},
+          {who:'El Sin Nombre',art:{sc:'boss',bio:'volcan',key:'sinnombre',seed:bSt},tx:'«Os he visto romper a mis seis herederos. Ahora queda el que los coronó.» (Si caéis ante él, la campaña seguirá contando como ganada.)',btns:[['Enfrentarse al séptimo señor','fight'],['Dejarlo en la sombra','skip']]}],true);
+        if(c==='fight'){run.secret=false;run.lord7=true;saveGame();startBattle('boss');return}}
+      run.secret=false;run.lord7=false;run.ended=true;run.won=true;statAdd('won');if(run.diff==='pesadilla')statAdd('wonPes');steelWin();if(['dificil','pesadilla'].includes(run.diff))statAdd('wonHard');checkAch();saveGame();
       if(bk==='cronista'&&!SAGA.free){SAGA.free=true;SAGA.pages.fin3=1;sagaSave()}
       const v=await storyEnding();if(v==='close')closeChronicle();else if(STORY_ON())toast('La compañía sigue: más allá esperan las Tierras salvajes')}})();
 }
@@ -4753,13 +4785,13 @@ function defeat(){
   if(!isEndless()&&B&&B.kind==='boss'&&B.stage<=REGIONS.length*REGION_LEN){const k=bossKeyOf();if(k){SAGA.bl[k]=(SAGA.bl[k]||0)+1;SAGA.bk[k]=run.company;byName=k}}
   if(!isEndless()){SAGA.last={co:run.company,st:run.stage,reg:biomeOf(run.stage),by:byName,won:!!run.won,fallen:run.fallen.map(u=>u.name)};sagaSave()}
   // caer ante el jefe secreto no borra la campaña: la corona ya estaba rota
-  const sec=run.secret&&!run.won&&!isEndless();if(sec){run.won=true;run.ended=true;statAdd('won');steelWin();if(['dificil','pesadilla'].includes(run.diff))statAdd('wonHard');checkAch();SAGA.last.won=true;sagaSave()}
+  const sec=(run.secret||run.lord7)&&!run.won&&!isEndless();if(sec){run.won=true;run.ended=true;statAdd('won');if(run.diff==='pesadilla')statAdd('wonPes');steelWin();if(['dificil','pesadilla'].includes(run.diff))statAdd('wonHard');checkAch();SAGA.last.won=true;sagaSave()}
   $('#overTitle').textContent=sec?'Victoria amarga':'Derrota';$('#overTitle').style.color=sec?'var(--gold)':'';
   chron(`Aquí cayó el último de la ${run.company}. Que su nombre no se olvide.`);saveHall();
   $('#overChron').innerHTML=chronHTML(run,false);
-  $('#overLog').innerHTML=`<p>${sec?'Rompisteis la corona, pero el Cronista os tachó del libro. ':''}Tu compañía cayó en la <b class="gold">etapa ${run.stage}</b> (${DF().n}${isEndless()?' · ♾ Sin fin':''}).${rec?' <b class="gold">¡Nuevo récord!</b>':''}</p>
+  $('#overLog').innerHTML=`<p>${sec?(run.lord7?'Rompisteis la corona, pero el Sin Nombre os arrastró a su sombra. ':'Rompisteis la corona, pero el Cronista os tachó del libro. '):''}Tu compañía cayó en la <b class="gold">etapa ${run.stage}</b> (${DF().n}${isEndless()?' · ♾ Sin fin':''}).${rec?' <b class="gold">¡Nuevo récord!</b>':''}</p>
     <p>Batallas ganadas: <b>${run.battles}</b> · Enemigos derrotados: <b>${run.kills}</b> · Oro ganado: <b>${run.earned}</b></p>
-    <p class="note">Caídos en combate: ${run.fallen.map(f=>f.name+' el '+f.cls.toLowerCase()+' (Nv '+f.lvl+')').join(', ')||'ninguno'}</p><p style="font-family:var(--f-book);font-style:italic;font-size:16px">«${sec?pick(LORD_TX.cronista.won):epitaph(byName)}» — El Cronista</p><p>${unlockMsg()}</p>`;
+    <p class="note">Caídos en combate: ${run.fallen.map(f=>f.name+' el '+f.cls.toLowerCase()+' (Nv '+f.lvl+')').join(', ')||'ninguno'}</p><p style="font-family:var(--f-book);font-style:italic;font-size:16px">«${sec?pick(LORD_TX[run.lord7?'sinnombre':'cronista'].won):epitaph(byName)}» — El Cronista</p><p>${unlockMsg()}</p>`;
   shareRun=run.daily&&!run.test?{day:run.daily,weekly:run.weekly,rule:run.wrule,stage:run.stage,kills:run.kills,battles:run.battles,co:run.company,diff:run.diff,best:dailyRec().best,
     units:[...run.squad,...run.fallen].map(u=>({k:sprKey(u),n:u.name,dead:run.fallen.includes(u)}))}:null;
   $('#overLog').insertAdjacentHTML('beforeend',awardFame()+runSummary());drawSummary();
@@ -4845,6 +4877,7 @@ const FOE_LORE={
   diablillo:'Pequeños, rápidos y siempre riéndose de algo que solo ellos entienden.',
   golem:'Roca fundida con una sola orden grabada dentro: aguantar.',
   demonio:'Lo despertó el Libro roto. Quiere las seis esquirlas para reescribir el mundo con su letra.',
+  sinnombre:'El señor que nunca entró en la Crónica. Gobernó antes que los otros seis y nadie se atrevió a escribir su nombre.',
   cronista:'El que escribe la Crónica. Nadie sabe desde cuándo. Nadie sabe para quién.',
 };
 const foeKills=k=>(STATS['f_'+k]||0)+(STATS['b_'+k]||0);
@@ -4879,6 +4912,7 @@ const FOE_INFO={
   diablillo:'Pequeño demonio esquivo con magia. Camina sobre la lava sin quemarse.',
   golem:'Muy lento, pero con muchísima vida y defensa. Inmune a la lava.',
   demonio:'Jefe del Volcán: el enemigo más fuerte. Inmune a la lava; no luches junto a ella.',
+  sinnombre:'Séptimo señor, solo en Pesadilla para quien ya la ha ganado. Mucha vida, se regenera y pega muy fuerte cuerpo a cuerpo. En cólera llama a su guardia de sombras.',
   cronista:'Jefe secreto de la Forja: el Rey Forjador escondido en la tinta de su libro. Ataca con magia a 1–2 casillas y, al montar en cólera, escribe cultistas a su lado.',
 };
 const GNOTE={
@@ -4937,7 +4971,7 @@ function renderGuide(tab){
   if(tab==='enemigos'){const all=Object.keys(FOES).filter(k=>!FOES[k].secret),kn=all.filter(k=>foeKills(k)>0).length;L.insertAdjacentHTML('beforeend',`<p class="note" style="margin:4px 2px 8px">📖 <b>Bestiario</b> · descubiertos <b>${kn}</b> de ${all.length}. Cada enemigo se descubre al derrotar al primero de su especie.</p>`)}
   if(tab==='enemigos')for(const k in FOES){const f=FOES[k],desc=FOE_INFO[k],b=BIOMES[f.reg];
     if(!f.secret&&!foeKills(k)){const sc=portraitCanvas(k,'e');silhouette(sc);L.appendChild(guideRow(sc,`<div class="tn">???</div><div class="sub">${f.boss?'Jefe de '+b.name.toLowerCase():'Vive en '+b.name.toLowerCase()}</div><p class="note">Derrota a uno para descubrir sus secretos.</p>`));continue}
-    if(f.secret&&!STATS['b_'+k]){const sc=portraitCanvas('cronista','e');sc.style.filter='brightness(0) opacity(.55)';L.appendChild(guideRow(sc,`<div class="tn">???</div><div class="sub">Jefe secreto</div><p>Dicen que solo se deja ver en la Forja ante una compañía que no ha perdido a nadie por el camino.</p>`));continue}
+    if(f.secret&&!STATS['b_'+k]){const sc=portraitCanvas(k,'e');sc.style.filter='brightness(0) opacity(.55)';L.appendChild(guideRow(sc,`<div class="tn">???</div><div class="sub">Jefe secreto</div><p>${k==='sinnombre'?'Dicen que hay un séptimo señor. Solo se deja ver en la Forja, en Pesadilla, ante quien ya la ha ganado una vez.':'Dicen que solo se deja ver en la Forja ante una compañía que no ha perdido a nadie por el camino.'}</p>`));continue}
     const when=b.name+(f.secret?' · jefe secreto de la Forja':f.boss?' · jefe (etapa '+(b.from+REGION_LEN-1)+')':f.late?' · desde la etapa '+(b.from+REGION_LEN/2):' · desde la etapa '+b.from);
     const tags=statTags(f);if(f.magic)tags.push(['no','Mágico']);if(f.heals)tags.push(['up','Cura a aliados']);if(f.boss)tags.push(['dn','Jefe']);
     if(f.freeze)tags.push(['no','Congela']);if(f.regen)tags.push(['no','Se regenera']);if(f.amph)tags.push(['no','Anfibio']);if(f.ignis)tags.push(['no','Inmune a la lava']);
