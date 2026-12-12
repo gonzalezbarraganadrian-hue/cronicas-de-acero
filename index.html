@@ -659,7 +659,7 @@ const EVO={
   alquimista:[{name:'Boticario',d:{hp:4,atk:1,def:1},abil2:'elixir',desc:'Nueva habilidad: Elixir (cura 10 PV + nivel a un aliado a 2 casillas).',look:{top:'#2a6a5a',top2:'#e3b341',orb:'#ff6a8a'}},
               {name:'Gran alquimista',d:{hp:5,atk:2,def:1},abil:'acido2',pas:['herbolario2'],desc:'Ácido cubre un área de 3×3. Destila 2 pociones tras cada victoria.',look:{top:'#1a1a3a',top2:GOLD,cape:'#6a4a8a',hair:'#d0d0d0',orb:'#ffd23a',scale:1.05}}],
 };
-const EVO_LVL=[10,20], EVO_COST=[200,400], MAX_LVL=Infinity;// sin tope de nivel
+const EVO_LVL=[10,20], EVO_COST=[250,550], MAX_LVL=Infinity;// sin tope de nivel
 // héroes legendarios: aparecen en un lugar raro del mapa (★), con su historia, su aspecto y un abalorio propio
 const LEGENDS={
   bermudo:{cls:'caballero',reg:'pradera',n:'Bermudo el Viejo León',gear:'sello',bonus:{hp:6,def:1},
@@ -740,13 +740,14 @@ function takeTalent(u,k){const t=TALENTS[k];(u.tal||(u.tal=[])).push(k);u.talOff
   if(t.fn)t.fn(u);if(!t.st&&!t.fn)(u.pas||(u.pas=[])).push(k);
   chron(`${heroTxt(u)} aprendió un talento: ${t.n}.`)}
 const talTxt=u=>(u.tal||[]).map(k=>TALENTS[k].ic+' '+TALENTS[k].n).join(' · ');
-function openTalent(u,after){const o=talOffer(u),m=$('#talModal');$('#talH').textContent=`✨ Talento de ${u.name} (Nv ${u.lvl})`;
+function openTalent(u,after,later){const o=talOffer(u),m=$('#talModal');$('#talH').textContent=`✨ Talento de ${u.name} (Nv ${u.lvl})`;
   const box=$('#talOpts');box.innerHTML='';
   o.forEach(k=>{const t=TALENTS[k],b=document.createElement('button');b.className='btn alt talb';b.innerHTML=`<span class="ic">${t.ic}</span><span><b>${t.n}</b><br><span class="note">${t.d}</span></span>`;
     b.onclick=()=>{takeTalent(u,k);sfx('levelup');m.hidden=true;if(after)after()};box.appendChild(b)});
-  $('#talX').onclick=()=>{m.hidden=true;if(after)after()};m.hidden=false}
+  $('#talX').onclick=()=>{m.hidden=true;if(later)later();else if(after)after()};m.hidden=false}
 // tras volver al campamento, ofrece los talentos pendientes uno tras otro
-function talentQueue(mode,n=0){const u=run&&run.squad.find(q=>talDue(q)>0);if(!u||window.NO_STORY||n>60||$('#s-shop').hidden)return;setTimeout(()=>{if(!$('#talModal').hidden)return;if(!$('#story').hidden||!$('#tipModal').hidden||!$('#evModal').hidden)return talentQueue(mode,n+1);openTalent(u,()=>{renderShop(mode);talentQueue(mode)})},600)}
+// «decidir más tarde» salta a ese héroe hasta la próxima vez que se vuelva al campamento
+function talentQueue(mode,n=0,skip=new Set()){const u=run&&run.squad.find(q=>talDue(q)>0&&!skip.has(q.id));if(!u||window.NO_STORY||n>60||$('#s-shop').hidden)return;setTimeout(()=>{if(!$('#talModal').hidden)return;if(!$('#story').hidden||!$('#tipModal').hidden||!$('#evModal').hidden)return talentQueue(mode,n+1,skip);openTalent(u,()=>{renderShop(mode);talentQueue(mode,0,skip)},()=>{skip.add(u.id);renderShop(mode);talentQueue(mode,0,skip)})},600)}
 // desbloqueos (se guardan en el dispositivo)
 const UNL=(()=>{try{return JSON.parse(localStorage.getItem('cda_unlocks')||'{}')||{}}catch(e){return{}}})();
 const TUNL={};// desbloqueos temporales de las partidas de prueba (no se guardan)
@@ -2589,7 +2590,8 @@ const gName=k=>`<span class="r${GEAR[k].t}">${GEAR[k].ic} ${GEAR[k].n}</span>`;
 const gKind=k=>{const g=GEAR[k];if(g.s==='montura')return`🐎 Montura ${rankOf(k)}`;return g.c?`${GTYPE[g.c].ic} ${GTYPE[g.c].s} · ${rankOf(k)}`:`Abalorio ${rankOf(k)}`};
 function gearTxt(k){const g=GEAR[k];if(g.s==='montura')return g.d;const a=GSTAT.filter(([st])=>g[st]).map(([st,l])=>(g[st]>0?'+':'')+g[st]+' '+l);if(g.sp)a.push(GSP[g.sp]);return a.join(' · ')}
 const gearTier=st=>{const r=regionIdx(Math.max(1,st));return r<2?1:r<4?2:3};
-const gearPrice=k=>Math.round((GEAR[k].pr||[0,90,170,280,0][GEAR[k].t])*DF().price);
+// el equipo se encarece según avanza la partida (+1,5% por etapa)
+const gearPrice=k=>Math.round((GEAR[k].pr||[0,90,170,280,0][GEAR[k].t])*DF().price*(1+.015*((run&&run.stage)||0))/5)*5;
 const gearSell=k=>GEAR[k].t===4?160:Math.round(gearPrice(k)*.4);
 function applyGear(u,k,sg){const g=GEAR[k];
   for(const[st]of GSTAT){const v=(g[st]||0)*sg;if(!v)continue;if(st==='hp'){u.mhp+=v;u.hp=u.dead?0:sg>0?u.hp+v:Math.max(1,Math.min(u.hp,u.mhp))}else u[st]+=v}}
@@ -3005,7 +3007,7 @@ function travel(n){sfx('travel');
     case'tavern':{sfx('mug');rollOffers();const hw=run.squad.filter(u=>u.wound);hw.forEach(u=>u.wound=false);camp('Taberna','Un fuego cálido, camas limpias y mercenarios buscando trabajo. Aquí puedes curar, evolucionar y contratar.'+(hw.length?` El médico del pueblo venda a ${hw.map(u=>u.name).join(', ')}: ya no ${hw.length>1?'están heridos':'está herido'}.`:''),'tavern');break}
     case'merchant':sfx('shopbell');stockMerchant();camp('Mercader','Un mercader ha montado su puesto junto al camino. «¡Pociones frescas y buen acero, valientes!»','merchant');break;
     case'rest':{sfx('heal');const f=Math.min(1,DF().rest*(hasRelic('caliz')?2:1));run.squad.forEach(u=>u.hp=Math.min(u.mhp,u.hp+Math.ceil(u.mhp*f)));camp('Santuario',`La compañía descansa y recupera un ${Math.round(f*100)}% de vida.`)};break;
-    case'treasure':{sfx('coins');const g=60+15*run.stage;run.gold+=g;run.earned+=g;const it=Math.random()<.45?rollGear(gearTier(run.stage)):null;if(it)arsenal().push(it);const rl=Math.random()<.35?gainRelic():null;camp('Tesoro',`Encontráis un cofre olvidado: <b class="gold">+${g} oro</b>${it?` y ${gName(it)} (al arsenal)`:''}${rl?`. Dentro, envuelto en tela, hay una reliquia: ${relTxt(rl)} — ${RELICS[rl].d}`:''}.`);break}
+    case'treasure':{sfx('coins');const g=55+9*run.stage;run.gold+=g;run.earned+=g;const it=Math.random()<.45?rollGear(gearTier(run.stage)):null;if(it)arsenal().push(it);const rl=Math.random()<.35?gainRelic():null;camp('Tesoro',`Encontráis un cofre olvidado: <b class="gold">+${g} oro</b>${it?` y ${gName(it)} (al arsenal)`:''}${rl?`. Dentro, envuelto en tela, hay una reliquia: ${relTxt(rl)} — ${RELICS[rl].d}`:''}.`);break}
     case'mystery':mystery(camp);break;
     case'legend':legendEvent(camp,n);break;
     case'nomad':nomadEvent(camp);break;
@@ -3030,7 +3032,7 @@ function mystery(camp){dailySeed('ev'+run.stage);
       {l:'Pergamino de saber',sub:`${c2} oro · +60 XP a todos`,c:c2,f:()=>{pay(c2);const ups=sq.map(u=>xp(u,60)).join('');return `Estudiáis el pergamino junto al fuego: ${grn('+60 XP a todos')}.${ups}`}},
       {l:'Seguir el camino',f:()=>'El mercader se encoge de hombros y sigue su ruta.'}]},
     {ic:'🎁',t:'Cofre sospechoso',d:'En mitad del camino hay un cofre cerrado, sin dueño a la vista. Demasiado fácil…',o:[
-      {l:'Abrirlo',sub:'60% oro · 40% trampa',f:()=>chance(.6)?`¡Está lleno de monedas! ${gain(80+20*s)}.`:(hurt(.2),`${red('¡Una trampa!')} Una nube de dardos alcanza a todos: −20% PV.`)},
+      {l:'Abrirlo',sub:'60% oro · 40% trampa',f:()=>chance(.6)?`¡Está lleno de monedas! ${gain(70+11*s)}.`:(hurt(.2),`${red('¡Una trampa!')} Una nube de dardos alcanza a todos: −20% PV.`)},
       {l:'Dejarlo',f:()=>'Mejor no tentar a la suerte.'}]},
     {ic:'🩹',t:'Viajero herido',d:'Un guerrero malherido descansa junto a un árbol. «Ayudadme… y os seré leal».',o:[
       {l:'Curarle',sub:`${c1} oro · ${sq.length<6?'se une a la compañía':'compañía llena: os recompensa'}`,c:c1,f:()=>{pay(c1);if(sq.length<6){const ks=Object.keys(CLASSES).filter(isOpen);const u=makeUnit(pick(ks),'p',Math.max(1,Math.round(s*.5)));sq.push(u);return `${grn(u.name+' el '+u.cls.toLowerCase()+' se une a la compañía.')}`}return `Agradecido, os entrega su bolsa: ${gain(c1*2)}.`}},
@@ -4699,7 +4701,7 @@ function pagesHTML(){const n=PAGE_ORDER.filter(k=>SAGA.pages[k]).length;
 // ---------- fin de combate ----------
 function victory(){
   const mok=B.mis&&B.mis.ok;const mult=(B.kind==='elite'?1.6:B.kind==='boss'?2.2:B.kind==='ruins'?1.4:1)*(mok?1.6:1)*(mok&&B.mis.t==='escolta'?1.4:1);
-  const base=Math.round((130+11*B.stage)*mult*(run.bonus||1)*DF().loot*(hasRelic('bolsa')?1.2:1));run.bonus=0;
+  const base=Math.round((135+5.5*B.stage)*mult*(run.bonus||1)*DF().loot*(hasRelic('bolsa')?1.2:1));run.bonus=0;
   const greedy=run.squad.filter(u=>u.trait==='avaricioso'),fee=greedy.length*(10+B.stage);
   const total=Math.max(0,base+B.loot-fee);
   run.gold+=total;run.earned+=total;run.battles++;

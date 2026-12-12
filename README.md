@@ -113,6 +113,10 @@ Entre el Desierto y el Volcán está la **Costa de los Naufragios** (etapas 41�
   - 🌑 Volcán · Eclipse: es de noche y los enemigos ganan +1 ATQ.
 - **Heridas (solo en Fácil):** un héroe que cae queda herido y sale del combate. Si vuelve a caer antes de pasar por una taberna, muere. El médico de la taberna cura las heridas.
 
+**Oro:** el botín por combate crece más despacio con las etapas (135 + 5,5 por etapa, antes 130 + 11), igual que los cofres y los tesoros de los lugares misteriosos. El equipo se encarece un 1,5% por etapa y evolucionar cuesta 250 y 550 de oro (antes 200 y 400). En las primeras etapas se cobra casi lo mismo, pero según el simulador el oro sin gastar al llegar a los jefes 3º, 4º y 5º baja a la mitad, sin que cambie cuántas partidas llegan al final.
+
+**Talentos:** «Decidir más tarde» pospone de verdad el talento hasta la próxima vuelta al campamento. Mientras, se puede elegir cuando quieras con el botón ✨ de la compañía.
+
 **Experiencia:** un héroe que supera en más de 5 niveles al enemigo que golpea o derrota gana menos experiencia: un 5% menos por cada nivel de más, hasta un mínimo del 20%. Así ningún héroe acapara toda la experiencia hasta niveles absurdos. Según el simulador, en Normal el 65–75% pasa el primer jefe y un 5–10% llega al final de la etapa 60. El Volcán (orcos, diablillos y gólems algo más débiles desde esta versión) sigue siendo donde más compañías caen, pero sobre todo porque llegan allí muy mermadas tras el jefe de la Costa.
 
 ## Monturas 🐎
