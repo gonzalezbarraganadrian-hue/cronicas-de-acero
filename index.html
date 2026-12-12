@@ -3732,6 +3732,8 @@ board.addEventListener('wheel',ev=>{if(!B)return;ev.preventDefault();wheelAcc+=e
   const r=board.getBoundingClientRect(),[fx,fy]=pfrac(r,ev.clientX,ev.clientY);zoomStep(wheelAcc<0?1:-1,fx,fy);wheelAcc=0},{passive:false});
 // ---------- ir y atacar: mejor casilla desde la que golpear a un enemigo ----------
 function planTile(s,e){if(!B.reach)return null;let best=null,bs=-1e9;const ox=s.x,oy=s.y;
+  // si ya puede golpear desde donde está, no se mueve: el jugador no ha pedido cambiarlo de sitio
+  if(B.reach.has(key(ox,oy))&&canHit(s,e))return key(ox,oy);
   for(const k of B.reach.keys()){if(!canEnd(s,k))continue;const x=k%COLS,y=k/COLS|0;s.x=x;s.y=y;const ok=canHit(s,e);s.x=ox;s.y=oy;if(!ok)continue;
     const tt=terrAt(x,y),d=Math.abs(e.x-x)+Math.abs(e.y-y),trap=B.traps&&B.traps.includes(k)&&!B.sprung.includes(k)&&hasRelic('brujula');
     const sc=(x===ox&&y===oy?4:0)+(tt.def||0)*3+(tt.avo||0)/4+coverAt(x,y)/3-(tt.dmg?20:0)-(trap?30:0)+d*2-(B.reach.get(k).c||0)*.3+(bondNear(s,x,y)?2:0);
