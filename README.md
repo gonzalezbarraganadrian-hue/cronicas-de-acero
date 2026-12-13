@@ -111,6 +111,7 @@ Entre el Desierto y el Volcán está la **Costa de los Naufragios** (etapas 41�
   - 🌪 Desierto · Tormenta de arena: el alcance máximo de los ataques a distancia baja en 1.
   - 🔥 Costa · Puerto en llamas: al empezar cada turno tuyo, tres combatientes al azar se queman (10% de su vida).
   - 🌑 Volcán · Eclipse: es de noche y los enemigos ganan +1 ATQ.
+  - Cada evento se ve y se oye: lluvia con rayos y truenos, nubes de mosquitos, ventisca, arena, ascuas que suben del puerto y un sol negro en el cielo.
 - **Heridas (solo en Fácil):** un héroe que cae queda herido y sale del combate. Si vuelve a caer antes de pasar por una taberna, muere. El médico de la taberna cura las heridas.
 
 **Oro:** el botín por combate crece más despacio con las etapas (135 + 5,5 por etapa, antes 130 + 11), igual que los cofres y los tesoros de los lugares misteriosos. El equipo se encarece un 1,5% por etapa y evolucionar cuesta 250 y 550 de oro (antes 200 y 400). En las primeras etapas se cobra casi lo mismo, pero según el simulador el oro sin gastar al llegar a los jefes 3º, 4º y 5º baja a la mitad, sin que cambie cuántas partidas llegan al final.
@@ -257,7 +258,9 @@ Las **reliquias** duran toda la partida (máximo una de cada). Salen siempre de 
 | 🛢 Barril de ron del naufragio | Al empezar cada combate, los héroes recuperan un 10% de vida | — |
 | ⏳ Reloj de arena roto | Los enemigos empiezan con un 10% menos de vida | Tierras salvajes |
 
-Los **logros** (21, en la pestaña «Logros» de la guía) se guardan en el dispositivo y dan premios permanentes: desbloquear reliquias, oro extra al empezar cada partida o, al completar la campaña, empezar cada partida con una reliquia al azar. Entre ellos, **Ladrón de tumbas** (abre 3 cámaras del tesoro, +50 de oro), **Hermanos de armas** (forma una pareja de compañeros, +40), **Leyenda viva** (recluta a un héroe legendario, +60), **Templado en acero** (gana la campaña en un grado de Acero, +100), **Ajuste de cuentas** (vence a la compañía rival en su tercer encuentro, +80) y un logro oculto por derrotar al jefe secreto (+100 de oro).
+Los **logros** (27, en la pestaña «Logros» de la guía) se guardan en el dispositivo y dan premios permanentes: desbloquear reliquias, oro extra al empezar cada partida o, al completar la campaña, empezar cada partida con una reliquia al azar. Entre ellos, **Ladrón de tumbas** (abre 3 cámaras del tesoro, +50 de oro), **Hermanos de armas** (forma una pareja de compañeros, +40), **Leyenda viva** (recluta a un héroe legendario, +60), **Templado en acero** (gana la campaña en un grado de Acero, +100), **Ajuste de cuentas** (vence a la compañía rival en su tercer encuentro, +80) y un logro oculto por derrotar al jefe secreto (+100 de oro). Nuevos: **Domador** (doma 3 bestias salvajes), **Viejos amigos** (una montura veterana), **Contra viento y marea** (gana con los seis eventos de región), **Por agotamiento** (el enemigo se retira en el turno 20), **Golpe de leyenda** (100 de daño de un golpe) y el del séptimo señor.
+
+La guía tiene una pestaña nueva, **Reglas**, que explica los lugares del mapa, las reglas del combate, los eventos de región, las monturas y los secretos.
 
 ## Equipo
 

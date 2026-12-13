@@ -199,7 +199,7 @@ body.big .modal .sheet,body.big #s-shop .box,body.big #s-over .box,body.big #sto
 .menu .btn{width:100%;padding:13px}
 #toast{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;background:#10142a;border:2px solid var(--gold-dk);color:var(--cream);
   padding:9px 16px;border-radius:999px;font-weight:800;font-size:13px;box-shadow:0 4px 0 #000;white-space:nowrap}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:#0b0e1a;border:1px solid var(--line);border-radius:12px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;background:#0b0e1a;border:1px solid var(--line);border-radius:12px}
 .tab{min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:800 14px var(--f-body,inherit);cursor:pointer}
 .tab.on{background:#232c50;color:var(--cream);box-shadow:inset 0 0 0 1px #3a4780}
 @media (prefers-reduced-motion:reduce){.btn:active,.card:active,.path:active{transform:none}}
@@ -436,7 +436,7 @@ h3{color:#d2bd92}
   <div class="modal" id="guide" hidden>
     <div class="sheet box">
       <div class="row"><h2 class="grow">Guía</h2><button class="btn alt" id="gClose">Cerrar</button></div>
-      <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="terrenos">Terrenos</button><button class="tab" role="tab" data-tab="enemigos">Bestiario</button><button class="tab" role="tab" data-tab="heroes">Héroes</button><button class="tab" role="tab" data-tab="equipo">Equipo</button><button class="tab" role="tab" data-tab="reliquias">Reliquias</button><button class="tab" role="tab" data-tab="logros">Logros</button></div>
+      <div class="tabs" role="tablist"><button class="tab" role="tab" data-tab="reglas">Reglas</button><button class="tab" role="tab" data-tab="terrenos">Terrenos</button><button class="tab" role="tab" data-tab="enemigos">Bestiario</button><button class="tab" role="tab" data-tab="heroes">Héroes</button><button class="tab" role="tab" data-tab="equipo">Equipo</button><button class="tab" role="tab" data-tab="reliquias">Reliquias</button><button class="tab" role="tab" data-tab="logros">Logros</button></div>
       <p class="note" id="gNote"></p>
       <div id="gList" class="glist"></div>
     </div>
@@ -799,6 +799,11 @@ const ACH={
   hermanos:{ic:'🤝',n:'Hermanos de armas',d:'Dos héroes se hacen compañeros tras luchar juntos.',ok:()=>STATS.bonds>=1,rew:{gold:40}},
   templado:{ic:'⚒',n:'Templado en acero',d:'Gana la campaña en un grado de Acero.',ok:()=>STATS.steelWins>=1,rew:{gold:100}},
   leyenda:{ic:'★',n:'Leyenda viva',d:'Recluta a un héroe legendario.',ok:()=>STATS.legends>=1,rew:{gold:60}},
+  domador:{ic:'🐾',n:'Domador',d:'Doma 3 bestias salvajes (sumando todas las partidas).',ok:()=>STATS.tamed>=3,rew:{gold:60}},
+  veterana:{ic:'🐎',n:'Viejos amigos',d:'Una montura llega a veterana: 10 combates con el mismo jinete.',ok:()=>STATS.vetMount>=1,rew:{gold:60}},
+  tormentas:{ic:'⛈',n:'Contra viento y marea',d:'Gana un combate con cada uno de los seis eventos de región.',ok:()=>Object.keys(REV).every(k=>STATS['rev_'+k]),rew:{gold:120}},
+  paciencia:{ic:'🏳',n:'Por agotamiento',d:'Gana un combate en el que el enemigo acabó retirándose (turno 20).',ok:()=>STATS.routs>=1,rew:{gold:40}},
+  golpazo:{ic:'💥',n:'Golpe de leyenda',d:'Inflige 100 o más de daño de un solo golpe.',ok:()=>STATS.hit100>=1,rew:{gold:80}},
   septimo:{ic:'👁',n:'El séptimo señor',d:'Derrota al Sin Nombre (solo aparece en Pesadilla, cuando ya la has ganado alguna vez).',ok:()=>STATS.b_sinnombre>=1,rew:{gold:200}},
   cronista:{ic:'✒',n:'La pluma rota',d:'Derrota al jefe secreto (???).',ok:()=>STATS.b_cronista>=1,rew:{gold:100}},
   diaria:{ic:'📅',n:'Rutina de mercenario',d:'Completa 3 desafíos diarios (llegando a la etapa 10).',ok:()=>STATS.dailies>=3,rew:{gold:50}}};
@@ -3372,7 +3377,7 @@ async function strike(a,d,o={}){
   let froze=false,drained=0;
   if(crit)stat(a,'cr');if(!hit)stat(d,'ev');
   if(hit){
-    d.hp=Math.max(0,d.hp-dmg);if(dmg&&a.team==='p'&&!a.summon&&run&&(!run.best||dmg>run.best.d))run.best={d:dmg,a:a.name,c:a.cls,v:d.name,st:B.stage,cr:crit};if(d.team==='p'&&!d.summon)buzz(crit?[70,40,70]:30);else if(crit)buzz(20);
+    d.hp=Math.max(0,d.hp-dmg);if(dmg>=100&&a.team==='p'&&!a.summon&&!STATS.hit100)statAdd('hit100');if(dmg&&a.team==='p'&&!a.summon&&run&&(!run.best||dmg>run.best.d))run.best={d:dmg,a:a.name,c:a.cls,v:d.name,st:B.stage,cr:crit};if(d.team==='p'&&!d.summon)buzz(crit?[70,40,70]:30);else if(crit)buzz(20);
     if(a.freeze&&d.hp>0&&!d.rooted){d.rooted=1;froze=true}
     if(o.drain&&dmg>0){drained=Math.min(a.mhp-a.hp,Math.ceil(dmg*o.drain));a.hp+=drained}
     if(dmg>0&&gSp(a,'vamp')){const v=Math.min(a.mhp-a.hp,Math.ceil(dmg*.3));a.hp+=v;drained+=v}
@@ -3537,7 +3542,7 @@ const wildL=()=>{const w=wildUnit();return w?[w]:[]};
 // cuanto más herida, más fácil; druidas y cazadores tienen mano con los animales
 function tameChance(w,u){return Math.round(clamp(25+60*(1-w.hp/w.mhp)+(u&&['druida','cazador'].includes(u.kind)?15:0),25,95))}
 async function tameTry(u,w){if(!w||w.dead)return;float(u,'🐾','#ffe680',8);sfx('select');await wait(450);if(!B)return;
-  if(Math.random()*100<tameChance(w,u)){const G=GEAR[w.wild];w.dead=true;w.tamed=true;sfx('evolve');burst(w.x,w.y,'#ffe680',18);float(w,'¡DOMADO!','#ffe680',9);arsenal().push(w.wild);stat(u,'tm');
+  if(Math.random()*100<tameChance(w,u)){const G=GEAR[w.wild];w.dead=true;w.tamed=true;sfx('evolve');burst(w.x,w.y,'#ffe680',18);float(w,'¡DOMADO!','#ffe680',9);arsenal().push(w.wild);stat(u,'tm');statAdd('tamed');checkAch();
     chron(`${u.name} domó ${G.n.toLowerCase()} en plena batalla.`);await tween(w,{alpha:0},500);if(B)await banner('🐾 ¡NUEVA MONTURA!','#e3b341')}
   else{float(w,'¡SE RESISTE!','#ffb0a0',8);await wait(400);if(B&&!u.dead)await attack(w,u,{noCounter:true})}}
 // ---------- eventos de región: como mucho uno por región, cambian las reglas de un combate (+50% de oro) ----------
@@ -3587,7 +3592,7 @@ async function playerPhase(first){
   if(!first){let rg=false;for(const q of players())if(has(q,'t_regen')&&!q.dead&&q.hp<q.mhp){const h=Math.min(3,q.mhp-q.hp);q.hp+=h;float(q,'+'+h+' 🌿','#6fd26f',7);rg=true}if(rg)await wait(300)}
   if(!first){let sang=false;for(const b of players().filter(q=>has(q,'balada')))for(const q of players())if(!q.summon&&q.hp<q.mhp&&man(b,q)<=2){const h=Math.min(4,q.mhp-q.hp);q.hp+=h;float(q,'+'+h+' ♪','#ffe680',7);sang=true}if(sang)await wait(500)}
   if(!first&&B.rev==='llamas'){const c=B.units.filter(u=>!u.dead&&!u.obj&&!u.boss&&!u.wild).sort(()=>Math.random()-.5).slice(0,3);for(const u of c){const d=Math.max(1,Math.ceil(u.mhp*.1));u.hp=Math.max(0,u.hp-d);u.flash=performance.now()+180;burst(u.x,u.y,'#ff7a2a',8);float(u,'🔥 '+d,'#ff9a4a',7)}if(c.length){sfx('explode');await wait(550)}for(const u of c)if(u.hp<=0&&!u.dead)await kill(u,null);if(await checkEnd())return}
-  if(first&&B.rev){const E=REV[B.rev];await banner(E.ic+' '+E.n.toUpperCase(),'#e3c060');if(!B)return;await evNote(E.ic+' '+E.n,`<p>${E.d}</p><p>Dura todo el combate. Si ganáis, <b>+50% de oro</b>.</p>`);if(!B)return}
+  if(first&&B.rev){const E=REV[B.rev];sfx('rev_'+B.rev);await banner(E.ic+' '+E.n.toUpperCase(),'#e3c060');if(!B)return;await evNote(E.ic+' '+E.n,`<p>${E.d}</p><p>Dura todo el combate. Si ganáis, <b>+50% de oro</b>.</p>`);if(!B)return}
   if(first&&B.mis){const D=MIS[B.mis.t];await banner('⚑ '+D.n.toUpperCase(),'#e3b341');if(!B)return;await tip('mision');if(!B)return}
   if(first&&wildUnit()){const w=wildUnit();await camTo(w.x,w.y);if(!B)return;await banner('🐾 BESTIA SALVAJE','#e3c060');if(!B)return;await tip('doma');if(!B)return}
   if(first&&!window.NO_STORY&&B.dz&&heroes().length>1){await tip('deploy');if(!B)return;await deployPhase();if(!B)return}
@@ -4043,6 +4048,7 @@ function render(now){
     g.setTransform(K,0,0,K,0,0);
     const AK=ambKey();if(!B.amb)B.amb=ambInit(AK);
     ambDraw(g,B.amb,AK,dt,W,VH,1.5,now);
+    if(B.rev)revDraw(g,dt,W,VH,now);
     const vg=g.createRadialGradient(W/2,VH/2,Math.min(W,VH)*.42,W/2,VH/2,Math.max(W,VH)*.72);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,20,.34)');g.fillStyle=vg;g.fillRect(0,0,W,VH);
     // barra de desplazamiento con las tropas y avisos de enemigos fuera de vista
     if(camMaxX()>0){const tot=COLS*T,by=VH-2.6,tw=W-8;
@@ -4083,6 +4089,37 @@ function ambNew(b,init){const r=FXR,y0=init?r():-.03;
     case'cienaga':return{k:'fly',x:r(),y:r(),vx:0,vy:0,s:.6+r()*.5,ph:r()*6};
     default:return r()<.45?{k:'leaf',x:r(),y:y0,vx:.00002,vy:.00003+r()*.00003,s:.8+r()*.6,ph:r()*6}:{k:'mote',x:r(),y:r(),vx:0,vy:0,s:.4+r()*.4,ph:r()*6};
   }}
+// capa del evento de región: tinte + partículas propias + algún golpe de efecto (rayos)
+const REV_FX={tormenta:{k:'rain',n:70,tint:'rgba(18,28,58,.22)'},miasma:{k:'gnat',n:40,tint:'rgba(70,110,30,.16)'},ventisca:{k:'blizz',n:110,tint:'rgba(225,235,250,.16)'},
+  arena:{k:'sand',n:70,tint:'rgba(214,170,90,.18)'},llamas:{k:'ember',n:46,tint:null},eclipse:{k:'ash',n:30,tint:'rgba(60,0,20,.18)'}};
+function revNew(k,init){const r=FXR,y0=init?r():-.03;
+  switch(k){
+    case'rain':return{k,x:r()*1.3-.15,y:y0,vx:-.00012,vy:.0011+r()*.0005,s:3+r()*3,ph:r()*6};
+    case'gnat':return{k:'gnat',x:r(),y:r(),vx:0,vy:0,s:.35+r()*.3,ph:r()*6,cx:r(),cy:r()};
+    case'blizz':return{k,x:init?r():1.05,y:r(),vx:-(.00035+r()*.0003),vy:.00012+r()*.0001,s:.4+r()*.7,ph:r()*6};
+    case'sand':return{k:'sand',x:init?r():-.1,y:r(),vx:.0005+r()*.0004,vy:.00002,s:4+r()*7,ph:r()*6};
+    case'ember':return{k:'ember',x:r(),y:init?r():1.03,vx:.00002,vy:-(.00008+r()*.0001),s:.5+r()*.7,ph:r()*6};
+    default:return{k:'ash',x:r(),y:y0,vx:.000012,vy:.00002+r()*.00003,s:.4+r()*.5,ph:r()*6};
+  }}
+function revDraw(g,dt,w,h,now){const F=REV_FX[B.rev];if(!F)return;
+  if(!B.ramb||B.ramb.k!==B.rev){B.ramb={k:B.rev,l:[]};for(let i=0;i<F.n;i++)B.ramb.l.push(revNew(F.k,true))}
+  if(F.tint){g.fillStyle=F.tint;g.fillRect(0,0,w,h)}
+  if(B.rev==='llamas'){const gr=g.createLinearGradient(0,h,0,h*.45);gr.addColorStop(0,`rgba(255,90,20,${.22+.06*Math.sin(now/180)})`);gr.addColorStop(1,'rgba(255,90,20,0)');g.fillStyle=gr;g.fillRect(0,h*.45,w,h*.55)}
+  if(B.rev==='eclipse'){const cx=w*.82,cy=h*.13,R=9;g.fillStyle='rgba(255,90,60,.18)';g.beginPath();g.arc(cx,cy,R*1.9,0,2*PI);g.fill();g.fillStyle='rgba(255,180,120,.85)';g.beginPath();g.arc(cx,cy,R*1.08,0,2*PI);g.fill();g.fillStyle='#08040c';g.beginPath();g.arc(cx,cy,R,0,2*PI);g.fill()}
+  const L=B.ramb.l;
+  for(let i=0;i<L.length;i++){const p=L[i],t=now/1000+p.ph;
+    if(p.k==='gnat'){p.x=p.cx+Math.sin(t*3.1)*.03+Math.sin(t*.4)*.05;p.y=p.cy+Math.cos(t*2.7)*.025;const X=p.x*w,Y=p.y*h;g.fillStyle='rgba(30,36,20,.8)';g.fillRect(X,Y,p.s*1.4,p.s*1.4);continue}
+    p.x+=p.vx*dt;p.y+=p.vy*dt+(p.k==='blizz'?Math.sin(t*2)*.00004*dt:0);
+    if(p.x<-.3||p.x>1.35||p.y<-.05||p.y>1.05){L[i]=revNew(F.k,false);continue}
+    const X=p.x*w,Y=p.y*h,s=p.s*1.5;
+    if(p.k==='rain'){g.strokeStyle='rgba(180,205,255,.45)';g.lineWidth=.5;g.beginPath();g.moveTo(X,Y);g.lineTo(X-s*.12,Y+s);g.stroke()}
+    else if(p.k==='blizz'){g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(X,Y,s*.45,0,2*PI);g.fill()}
+    else if(p.k==='sand'){g.strokeStyle='rgba(255,226,170,.45)';g.lineWidth=.55;g.beginPath();g.moveTo(X,Y);g.lineTo(X+s,Y+s*.05);g.stroke()}
+    else if(p.k==='ember'){const a=.55+.45*Math.sin(t*7);g.fillStyle=`rgba(255,110,30,${.3*a})`;g.beginPath();g.arc(X,Y,s*1.5,0,2*PI);g.fill();g.fillStyle=`rgba(255,220,130,${a})`;g.beginPath();g.arc(X,Y,s*.45,0,2*PI);g.fill()}
+    else{g.fillStyle='rgba(40,30,34,.6)';g.beginPath();g.arc(X,Y,s*.45,0,2*PI);g.fill()}}
+  if(B.rev==='tormenta'){if(!B.bolt)B.bolt={t0:-1e9,next:now+2500};if(now>B.bolt.next){B.bolt={t0:now,next:now+7000+FXR()*9000};sfx('thunder',{d:.25})}
+    const bt=now-B.bolt.t0;if(bt<380){const a=bt<60?.55:bt<120?.1:bt<170?.4:.4*(1-(bt-170)/210);g.fillStyle=`rgba(225,235,255,${Math.max(0,a)})`;g.fillRect(0,0,w,h)}}
+}
 function ambInit(b){const a=[];for(let i=0;i<(AMB_N[b]||20);i++)a.push(ambNew(b,true));return a}
 function ambDraw(g,list,b,dt,w,h,u,now){
   for(let i=0;i<list.length;i++){const p=list[i],t=now/1000+p.ph;
@@ -4713,8 +4750,8 @@ function victory(){
   const heals=[];
   const rode=[];for(const u of run.squad){const g=!u.dead&&mntOn(u);if(!g)continue;const k=u.gear.montura;if(!u.mrec||u.mrec.k!==k)u.mrec={k,n:0};u.mrec.n++;
     if(u.mrec.n===4){const used=run.squad.map(q=>q.mrec&&q.mrec.name);u.mrec.name=pick(MNT_NAMES.filter(n=>!used.includes(n)));rode.push(`🐎 Tras tantas batallas juntos, ${u.name} ya llama a su ${g.n.toLowerCase()} <b>«${u.mrec.name}»</b>: +5 EVA cuando va montado.`);chron(`${u.name} bautizó a su montura: «${u.mrec.name}».`)}
-    if(u.mrec.n===10)rode.push(`🐎 <b>«${u.mrec.name}»</b> ya es una montura veterana: +1 ATQ para ${u.name} cuando va montado.`)}
-  const hurt=run.squad.filter(u=>u.wound&&u.dead);for(const u of hurt){u.dead=false;u.alpha=1}
+    if(u.mrec.n===10){statAdd('vetMount');}if(u.mrec.n===10)rode.push(`🐎 <b>«${u.mrec.name}»</b> ya es una montura veterana: +1 ATQ para ${u.name} cuando va montado.`)}
+  const hurt=run.squad.filter(u=>u.wound&&u.dead);if(B.rev)statAdd('rev_'+B.rev);if(B.fled)statAdd('routs');for(const u of hurt){u.dead=false;u.alpha=1}
   const cH=DF().camp+(hasRelic('vendas')?.12:0);for(const u of run.squad){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*cH));u.hp+=h;u.potA=u.potD=0}
   let brewed=0;for(const u of run.squad)brewed+=has(u,'herbolario2')?2:has(u,'herbolario')?1:0;if(brewed)brewed=addPot('pocion',brewed);
   for(const u of run.squad){stat(u,'bt');if(u.hp<=Math.ceil(u.mhp*.15))stat(u,'cl')}
@@ -4920,6 +4957,7 @@ const FOE_INFO={
   cronista:'Jefe secreto de la Forja: el Rey Forjador escondido en la tinta de su libro. Ataca con magia a 1–2 casillas y, al montar en cólera, escribe cultistas a su lado.',
 };
 const GNOTE={
+  reglas:'Cómo funciona todo: los lugares del mapa, las reglas especiales del combate, los eventos de región y las monturas.',
   reliquias:'Las <b>reliquias</b> duran toda la partida. Salen de jefes, ruinas, tesoros, cofres y algunos sucesos. Las que tienen 🔒 se desbloquean con logros.',
   logros:'Los <b>logros</b> se guardan en este dispositivo y valen para todas las partidas. Cada uno da un premio permanente.',
   equipo:'Cada héroe solo puede llevar ciertos <b>tipos de armadura</b> (tela, cuero, malla o placas) y de <b>arma</b>. Los <b>abalorios</b> los lleva cualquiera. Rangos: <span class="r1">común</span>, <span class="r2">raro</span>, <span class="r3">épico</span> y <span class="r4">legendario</span> (solo de jefes).',
@@ -4937,6 +4975,26 @@ function renderGuide(tab){
   gTab=tab;const L=$('#gList');L.innerHTML='';L.scrollTop=0;$('#guide .sheet').scrollTop=0;
   for(const b of document.querySelectorAll('#guide .tab')){const on=b.dataset.tab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)}
   $('#gNote').innerHTML=GNOTE[tab];
+  if(tab==='reglas'){const ico=t=>{const d=document.createElement('div');d.className='gico';d.textContent=t;return d},sec=t=>L.insertAdjacentHTML('beforeend',`<h3 style="margin:12px 2px 4px">${t}</h3>`),row=(i,t,d)=>L.appendChild(guideRow(ico(i),`<div class="tn">${t}</div><p class="note">${d}</p>`));
+    sec('El mapa');for(const k in NODE)row(NODE[k].ic,NODE[k].t,NODE[k].d);
+    sec('En combate');
+    row('⚔','Ir y atacar','Toca dos veces a un enemigo: el héroe se acerca y ataca. Si ya le alcanza desde su sitio, ataca sin moverse. Los que pegan a 2 casillas se quedan a 2 para no recibir contraataque.');
+    row('⇅','Despliegue','Antes del primer turno puedes recolocar a la compañía en las filas de abajo: toca un héroe y luego una casilla azul o a otro héroe.');
+    row('🤝','Ataques en pareja','Un aliado pegado al objetivo puede sumarse con medio golpe, más a menudo si son compañeros de armas.');
+    row('😨','Contra el atasco','En el turno 15 el enemigo flaquea: no se cura y pierde 2 DEF. En el turno 20 se retiran todos menos el jefe, que desde entonces pierde un 8% de vida cada turno.');
+    row('🩹','Heridas (solo Fácil)','Un héroe que cae queda herido y sale del combate. Si vuelve a caer antes de pasar por una taberna, muere.');
+    sec('Eventos de región (+50% de oro)');L.insertAdjacentHTML('beforeend','<p class="note" style="margin:0 2px 6px">Como mucho uno por región. Cambian las reglas de un combate al aire libre.</p>');
+    for(const k in REV){const E=REV[k];row(E.ic,E.n+' · '+BIOMES[E.reg].name,E.d)}
+    sec('Monturas 🐎');
+    row('🐎','Mercader ambulante','Sale en algo más de la mitad de las regiones. Trae una sola montura de la región, al doble de precio. Si no la compras, se va.');
+    row('🐾','Bestias salvajes','Desde la etapa 4, a veces aparece una en mitad del campo (anillo dorado). Pon un héroe a su lado y pulsa Domar: del 25% (sana) al 85% (casi muerta), +15% para druidas y cazadores. Si muere, se pierde; si acaba el combate, huye. El Caballo de las mareas y la Salamandra gigante solo se consiguen así.');
+    row('🦅','Grifo','A veces (10%) lo suelta un jefe.');
+    row('⭐','Nombre y veteranía','Tras 4 combates con el mismo jinete, la montura recibe nombre (+5 EVA). A los 10 es veterana (+1 ATQ). Si el jinete cae, vuelve al campamento.');
+    row('🏰','Solo al aire libre','En guaridas, ruinas y asedios se desmonta. Un golpe crítico tira al jinete de la silla hasta el final del combate.');
+    sec('Secretos');
+    row('✒','Un final sin caídos','Dicen que, si la compañía llega a la Forja sin perder a nadie, alguien más la espera.');
+    row('👁','El séptimo señor','Dicen que hay un señor que nunca entró en la Crónica. Solo se deja ver en Pesadilla, ante quien ya la ha ganado.');
+  }
   if(tab==='terrenos')for(const k of TERR_ORDER){const t=TERR[k];const tags=[];
     tags.push(t.cost>=99?['no','MOV: infranqueable']:[t.cost>1?'dn':'',`MOV: cuesta ${t.cost}`]);
     if(t.movB)tags.push(['up',`+${t.movB} MOV al empezar aquí`]);
@@ -5254,6 +5312,13 @@ function sfx(name,o={}){
     case'victory':{const d=motif(S,t,{root:62,beat:.2,maj:true,vol:.4});motif(S,t,{root:74,beat:.2,maj:true,inst:'flute',vol:.4});[0,.4,.8].forEach(x=>drum(S,t+x,'dum',.35));strum(S,t+d,[50,57,62,66,69,74],.22,.4);bell(S,t+d,86,2.4,.08,.6);return d+1.6}
     case'defeat':{const d=motif(S,t,{root:50,beat:.42,vol:.35,low:true});drone(S,t,38,d+1.6,.05,.6);drum(S,t,'boom',.35);drum(S,t+d,'boom',.3);return d+1.8}
     case'title':motif(S,t,{root:62,beat:.3,vol:.32});break;
+    case'thunder':noise(S,t,1.8,.3,600,'lowpass',.7,1.2,120);tone(S,t,70,1.4,.25,'sine',40,.8);drum(S,t+.05,'boom',.4);break;
+    case'rev_tormenta':noise(S,t,2.4,.08,3000,'bandpass',.6,1.6,1800,.6);break;
+    case'rev_miasma':drone(S,t,36,2.2,.05,.6);for(let i=0;i<8;i++)tone(S,t+R()*1.4,200+R()*160,.09,.05,'sine',520+R()*300,.08);break;
+    case'rev_ventisca':noise(S,t,2.6,.1,500,'bandpass',4,1.2,1600,.9);noise(S,t+.6,2,.07,900,'bandpass',5,1,300,.7);break;
+    case'rev_arena':noise(S,t,2.2,.09,4200,'highpass',.7,1.2,7000,.6);break;
+    case'rev_llamas':for(let i=0;i<14;i++)noise(S,t+R()*1.6,.04,.08,2500+R()*2500,'bandpass',2,.03);noise(S,t,1.8,.07,700,'lowpass',.8,1,300,.5);break;
+    case'rev_eclipse':drone(S,t,33,3,.06,.8);bell(S,t+.3,57,3,.07,1);bell(S,t+.9,56,3,.05,1);break;
   }
   return 0;
 }
