@@ -238,7 +238,7 @@ body.big .modal .sheet,body.big #s-shop .box,body.big #s-over .box,body.big #sto
 .slotc .row{display:flex;gap:8px}.slotc .row .btn{flex:1;padding:8px 10px}
 .modeSel{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .modeSel button{font-family:var(--f-display);font-weight:700;font-size:13px;padding:10px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--cream);cursor:pointer}
-.modeSel#dfMode{grid-template-columns:1fr 1fr}.steelSel{grid-template-columns:repeat(6,1fr)}.steelSel button{padding:8px 0}
+.modeSel#dfMode{grid-template-columns:repeat(6,1fr)}#dfMode button{grid-column:span 2}#dfMode button:nth-child(n+4){grid-column:span 3}.steelSel{grid-template-columns:repeat(6,1fr)}.steelSel button{padding:8px 0}
 .modeSel button.on{border-color:var(--gold);background:rgba(227,179,65,.18);color:var(--gold)}
 #story{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:44px max(14px,env(safe-area-inset-left,0px)) 16px;background:radial-gradient(ellipse at 50% 30%,#241a32,#07060c 75%);cursor:pointer;overflow-y:auto}
 #story.dark{background:#000}
@@ -482,7 +482,7 @@ h3{color:#d2bd92}
   <div class="modal" id="diffModal" hidden>
     <div class="sheet box evtbox dfbox">
       <h2>Modo de juego</h2>
-      <div class="modeSel" id="dfMode"><button data-m="campaign">📜 Campaña</button><button data-m="endless">♾ Sin fin</button><button data-m="daily">📅 Diario</button><button data-m="weekly">🗓 Semanal</button></div>
+      <div class="modeSel" id="dfMode"><button data-m="campaign">📜 Campaña</button><button data-m="short">⏱ Corta</button><button data-m="endless">♾ Sin fin</button><button data-m="daily">📅 Diario</button><button data-m="weekly">🗓 Semanal</button></div>
       <p class="note" id="dfModeD"></p>
       <div id="dfSteelBox" hidden><h2>Grado de Acero</h2><div class="modeSel steelSel" id="dfSteel"></div><p class="note" id="dfSteelD"></p></div>
       <h2>Elige la dificultad</h2>
@@ -809,6 +809,7 @@ const ACH={
   veterana:{ic:'🐎',n:'Viejos amigos',d:'Una montura llega a veterana: 10 combates con el mismo jinete.',ok:()=>STATS.vetMount>=1,rew:{gold:60}},
   tormentas:{ic:'⛈',n:'Contra viento y marea',d:'Gana un combate con cada uno de los seis eventos de región.',ok:()=>Object.keys(REV).every(k=>STATS['rev_'+k]),rew:{gold:120}},
   paciencia:{ic:'🏳',n:'Por agotamiento',d:'Gana un combate en el que el enemigo acabó retirándose (turno 20).',ok:()=>STATS.routs>=1,rew:{gold:40}},
+  corta:{ic:'⏱',n:'A paso ligero',d:'Gana una partida corta.',ok:()=>STATS.wonShort>=1,rew:{gold:50}},
   golpazo:{ic:'💥',n:'Golpe de leyenda',d:'Inflige 100 o más de daño de un solo golpe.',ok:()=>STATS.hit100>=1,rew:{gold:80}},
   septimo:{ic:'👁',n:'El séptimo señor',d:'Derrota al Sin Nombre (solo aparece en Pesadilla, cuando ya la has ganado alguna vez).',ok:()=>STATS.b_sinnombre>=1,rew:{gold:200}},
   cronista:{ic:'✒',n:'La pluma rota',d:'Derrota al jefe secreto (???).',ok:()=>STATS.b_cronista>=1,rew:{gold:100}},
@@ -2321,7 +2322,7 @@ const GRADES=[null,{r:'I',d:'Los jefes tienen un 25% más de vida.'},{r:'II',d:'
   {r:'IV',d:'Los jefes montan en cólera dos veces: también al bajar del 25% de vida.'},{r:'V',d:'Un enemigo más en cada batalla.'}];
 const steelMax=()=>{try{return Math.min(5,+localStorage.getItem('cda_steel')||0)}catch(e){return 0}};
 let NEW_STEEL=(()=>{try{return +localStorage.getItem('cda_steelsel')||0}catch(e){return 0}})();
-function steelWin(){if(isEndless())return;const g=run.steel||0;if(g>=steelMax()&&g<5){try{localStorage.setItem('cda_steel',g+1)}catch(e){}toast(`¡Desbloqueado el grado Acero ${GRADES[g+1].r}!`)}if(g)statAdd('steelWins')}
+function steelWin(){if(isEndless())return;if(isShort()){statAdd('wonShort');return}const g=run.steel||0;if(g>=steelMax()&&g<5){try{localStorage.setItem('cda_steel',g+1)}catch(e){}toast(`¡Desbloqueado el grado Acero ${GRADES[g+1].r}!`)}if(g)statAdd('steelWins')}
 const DF=()=>{const D=DIFF[(run&&run.diff)||'normal'],g=(run&&run.steel)||0,go=wrule('oro');if(!g&&!go)return D;const o=Object.assign({},D);
   if(g)Object.assign(o,{n:D.n+' · Acero '+GRADES[g].r,lvl:D.lvl+(g>=2?1:0),price:D.price*(g>=3?1.25:1),rest:D.rest*(g>=3?.7:1),cnt:D.cnt+(g>=5?1:0),loot:D.loot*(1+.1*g)});
   if(go){o.loot*=2;o.lvl+=1}return o};
@@ -2372,12 +2373,16 @@ function saveHall(){if(!run||run.test)return;const slim=u=>({name:u.name,cls:u.c
 function openHall(){const h=readHall(),L=$('#hallList');L.innerHTML='';
   if(!h.length)L.innerHTML='<p style="text-align:center;font-family:var(--f-book);font-size:16px"><i>Todavía no hay leyendas. Cuando una compañía caiga, su crónica quedará aquí para siempre.</i></p>';
   h.forEach((c,i)=>{const b=document.createElement('button');b.className='hallrow';const all=[...c.squad,...c.fallen],best=all.filter(u=>u.epi);
-    b.innerHTML=`<b>${c.won?'👑 ':''}${c.mode==='endless'?'♾ ':''}${i+1}. ${c.company}</b><span style="font-size:13px">${DIFF[c.diff||'normal'].n}${c.steel?' · Acero '+GRADES[c.steel].r:''} · Etapa ${c.stage} · ${c.battles} batallas · ${c.kills} enemigos</span>${best.length?`<span style="font-family:var(--f-book);font-size:14px">${best.slice(0,3).map(u=>u.name+' <span class="epi">«'+u.epi+'»</span>').join(', ')}</span>`:''}<span class="note">${new Date(c.date).toLocaleDateString('es-ES')} · toca para leer su crónica</span>`;
+    b.innerHTML=`<b>${c.won?'👑 ':''}${c.mode==='endless'?'♾ ':c.mode==='short'?'⏱ ':''}${i+1}. ${c.company}</b><span style="font-size:13px">${DIFF[c.diff||'normal'].n}${c.steel?' · Acero '+GRADES[c.steel].r:''} · Etapa ${c.stage} · ${c.battles} batallas · ${c.kills} enemigos</span>${best.length?`<span style="font-family:var(--f-book);font-size:14px">${best.slice(0,3).map(u=>u.name+' <span class="epi">«'+u.epi+'»</span>').join(', ')}</span>`:''}<span class="note">${new Date(c.date).toLocaleDateString('es-ES')} · toca para leer su crónica</span>`;
     b.onclick=()=>openChron(c,false);L.appendChild(b)});
   L.insertAdjacentHTML('beforeend',pagesHTML());
   $('#hallModal').hidden=false;if(typeof sfx==='function')sfx('page')}
 let NEW_SLOT=1,NEW_MODE=(()=>{try{return localStorage.getItem('cda_mode')||'campaign'}catch(e){return'campaign'}})();
 const isEndless=()=>!!run&&run.mode==='endless';
+// partida corta: las mismas seis regiones y la misma historia, pero cada lugar del mapa vale 2 etapas (la mitad de paradas)
+const isShort=()=>!!run&&run.mode==='short';
+const SHORT_BOOST=1.6;// oro y experiencia, para compensar la mitad de combates
+const rowSt=(M,r)=>r>=M.R?Math.ceil(M.start/REGION_LEN)*REGION_LEN:M.start+r*(M.step||1);
 // ---------- desafío diario: la misma semilla para todos durante el día ----------
 const NATIVE_RND=Math.random;
 const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -2669,7 +2674,7 @@ function makeUnit(kind,team,lvl=1){
 function levelUp(u,silent){if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;return}u.lvl++;if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;if(!silent)setTimeout(()=>float(u,'¡NIVEL MÁXIMO!','#ffd23a',9),500)}u.mhp+=3;u.hp+=3;u.atk+=1;if(u.lvl%2===0)u.def+=1;if(!silent){float(u,'¡NIVEL '+u.lvl+'!','#ffd23a',10);sfx('levelup',{d:.3})}}
 // menos experiencia contra enemigos de menor nivel: evita que un solo héroe acapare la experiencia y se dispare
 const xpScale=(a,d)=>d&&d.lvl&&a.lvl>d.lvl+5?Math.max(.2,1-(a.lvl-d.lvl-5)*.05):1;
-function gainXP(u,n){if(u.team!=='p'||u.dead||u.summon||u.lvl>=MAX_LVL)return;if(gSp(u,'xp'))n*=1.5;if(has(u,'t_sabio'))n*=1.25;if(u.trait==='avispado')n*=1.2;else if(u.trait==='lento')n*=.8;u.xp+=Math.max(1,n|0);while(u.xp>=100){u.xp-=100;levelUp(u)}}
+function gainXP(u,n){if(u.team!=='p'||u.dead||u.summon||u.lvl>=MAX_LVL)return;if(isShort())n*=SHORT_BOOST;if(gSp(u,'xp'))n*=1.5;if(has(u,'t_sabio'))n*=1.25;if(u.trait==='avispado')n*=1.2;else if(u.trait==='lento')n*=.8;u.xp+=Math.max(1,n|0);while(u.xp>=100){u.xp-=100;levelUp(u)}}
 const recruitCost=(kind,lvl,tr)=>{const c=CLASSES[kind].cost+45*(lvl-1);return tr?Math.max(50,Math.round(c*(1+TRAITS[tr].p)/5)*5):c};
 function evolve(u){sfx('evolve');const e=EVO[u.kind][u.tier],d=e.d||{};chron(`${heroTxt(u)} dejó atrás su vida de ${u.cls.toLowerCase()} y se convirtió en ${e.name}.`);run.gold-=EVO_COST[u.tier];u.tier++;u.cls=e.name;
   u.mhp+=d.hp||0;u.hp+=d.hp||0;u.atk+=d.atk||0;u.def+=d.def||0;u.mov+=d.mov||0;u.eva+=d.eva||0;u.crit+=d.crit||0;
@@ -2848,7 +2853,7 @@ function pickType(r,NR){
   let n=Math.random()*Object.values(w).reduce((a,b)=>a+b);for(const k in w){n-=w[k];if(n<0)return k}return'normal'}
 function genRegion(){dailySeed('reg'+run.stage);for(let i=0;i<40;i++){const m=genRegion1();if(m.rows.every(r=>r.length>=2))return m}return genRegion1()}
 function genRegion1(){
-  const start=run.stage+1,boss=Math.ceil(start/REGION_LEN)*REGION_LEN,NR=boss-start;
+  const start=run.stage+1,boss=Math.ceil(start/REGION_LEN)*REGION_LEN,step=isShort()?2:1,NR=Math.ceil((boss-start)/step);
   const nodes={},rows=[...Array(NR)].map(()=>[]);
   const add=(r,l)=>{const id=r+'-'+l;if(!nodes[id]){nodes[id]={id,r,lane:l,type:'normal',jx:(Math.random()-.5)*.35,jy:(Math.random()-.5)*.25,next:[]};rows[r].push(id)}return nodes[id]};
   // varias rutas que avanzan y a veces se cruzan o se juntan
@@ -2861,17 +2866,17 @@ function genRegion1(){
   rows.forEach((row,r)=>{row.sort((a,b)=>nodes[a].lane-nodes[b].lane);row.forEach(id=>nodes[id].type=pickType(r,NR));
     if(row.length>1&&row.every(id=>nodes[id].type===nodes[row[0]].type))nodes[row[0]].type=nodes[row[0]].type==='normal'?'mystery':'normal'});
   // tabernas fijas hacia un tercio y dos tercios de la región (en la mitad de los caminos)
-  for(const r of[Math.round(NR*.33),Math.round(NR*.7)])if(r>0&&r<NR-1){const row=rows[r];row.filter((_,i)=>i%2===(r%2)).forEach(id=>nodes[id].type='tavern');if(!row.some(id=>nodes[id].type==='tavern'))nodes[row[0]].type='tavern'}
+  for(const r0 of[Math.round(NR*.33),Math.round(NR*.7)]){const r=step>1?Math.min(r0,NR-2):r0;if(!(r>0&&r<NR-1))continue;const row=rows[r];row.filter((_,i)=>i%2===(r%2)).forEach(id=>nodes[id].type='tavern');if(!row.some(id=>nodes[id].type==='tavern'))nodes[row[0]].type='tavern'}
   // un mercader garantizado hacia la mitad de la región
   if(!Object.values(nodes).some(n=>n.type==='merchant')){const r=clamp(Math.round(NR*.5),1,NR-2),row=rows[r].filter(id=>nodes[id].type!=='tavern');if(row.length)nodes[pick(row)].type='merchant'}
   // nunca dos santuarios ni dos tabernas seguidos
   for(const n of Object.values(nodes)){if(n.type==='rest'&&n.next.some(id=>nodes[id].type==='rest'))n.type='treasure';if(n.type==='tavern'&&n.next.some(id=>nodes[id].type==='tavern'))n.type='normal';if(n.type==='merchant'&&n.next.some(id=>nodes[id].type==='merchant'))n.type='normal'}
   for(const n of Object.values(nodes))if(n.type==='mision')n.mt=pick(Object.keys(MIS));
   // a veces, un héroe legendario en mitad del camino (como mucho uno por región)
-  if(NR>=6&&Math.random()<.32&&legendFor(start)){const cand=rows.slice(2,NR-2).flat().filter(id=>nodes[id].type==='normal');if(cand.length)nodes[pick(cand)].type='legend'}
+  if(NR>=(step>1?4:6)&&Math.random()<.32&&legendFor(start)){const cand=rows.slice(step>1?1:2,NR-(step>1?1:2)).flat().filter(id=>nodes[id].type==='normal');if(cand.length)nodes[pick(cand)].type='legend'}
   // a veces pasa un tratante de monturas (como mucho uno por región)
   if(NR>=5&&Math.random()<.55){const cand=rows.slice(1,NR-1).flat().filter(id=>nodes[id].type==='normal');if(cand.length)nodes[pick(cand)].type='nomad'}
-  return{start,R:NR,nodes,rows,pos:null,sel:null,trail:[]};
+  return{start,R:NR,step,nodes,rows,pos:null,sel:null,trail:[]};
 }
 // el legendario de la región (o cualquiera aún libre en las Tierras salvajes)
 function legendFor(st){const own=run.legends||[],free=Object.keys(LEGENDS).filter(k=>!own.includes(k)),reg=biomeOf(st);
@@ -2902,7 +2907,7 @@ function renderMap(scroll){renderRelics();
   const M=run.map,box=$('#mapBox');
   const avail=M.pos===null?M.rows[0]:M.nodes[M.pos].next;
   $('#mapTitle').textContent=biomeName(M.start);$('#mapBack').textContent=run.screen==='start'||run.screen==='tavern'?'Volver a la taberna':run.screen==='merchant'?'Volver al mercader':'Volver al campamento';$('#mapGold').textContent=run.gold+' oro';
-  box.innerHTML=`<h3>Etapas ${M.start}–${M.start+M.R} · el jefe espera arriba</h3>`;
+  box.innerHTML=`<h3>Etapas ${M.start}–${rowSt(M,M.R)} · el jefe espera arriba</h3>`;
   const rowH=74,H=(M.R+1)*rowH+16;
   const wrap=document.createElement('div');wrap.className='rmap parch';wrap.style.height=H+'px';
   const px=n=>((n.lane+.5)/LANES+n.jx/LANES)*100, py=n=>H-8-(n.r+.5)*rowH+n.jy*rowH*.5;
@@ -2915,15 +2920,15 @@ function renderMap(scroll){renderRelics();
     const x1=X(n),y1=py(n),x2=X(m),y2=py(m),mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,bend=(rr()-.5)*14;
     svg+=`<path class="ink ${cls}" d="M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(mx-dy/L*bend).toFixed(1)} ${(my+dx/L*bend).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"/>`}
   svg+=inkCompass(W-34,34)+'</svg>';wrap.innerHTML=svg;
-  for(let r=0;r<=M.R;r++)wrap.insertAdjacentHTML('beforeend',`<span class="rlab" style="top:${H-8-(r+.5)*rowH-8}px">${M.start+r}</span>`);
+  for(let r=0;r<=M.R;r++)wrap.insertAdjacentHTML('beforeend',`<span class="rlab" style="top:${H-8-(r+.5)*rowH-8}px">${rowSt(M,r)}</span>`);
   for(const n of Object.values(M.nodes)){const T0=NODE[n.type];
     const b=document.createElement('button');b.className='rnode t-'+n.type+(avail.includes(n.id)?' av':'')+(M.trail.includes(n.id)?' done':'')+(M.sel===n.id?' sel':'')+(n.id===M.pos?' here':'');
-    b.style.left=px(n)+'%';b.style.top=py(n)+'px';b.textContent=T0.ic;b.setAttribute('aria-label',T0.t+' · etapa '+(M.start+n.r));
+    b.style.left=px(n)+'%';b.style.top=py(n)+'px';b.textContent=T0.ic;b.setAttribute('aria-label',T0.t+' · etapa '+rowSt(M,n.r));
     b.onclick=()=>{if(!avail.includes(n.id)){mapInfo(`<span class="note"><b>${T0.t}</b> · ${T0.d} No está en tu camino ahora.</span>`);return}M.sel=n.id;sfx('select');renderMap(false)};
     wrap.appendChild(b)}
   box.appendChild(wrap);
   box.insertAdjacentHTML('beforeend',`<div class="rlegend">${Object.entries(NODE).map(([k,v])=>`<span><i class="t-${k}">${v.ic}</i>${v.t.replace('Emboscada de élite','Élite').replace('Fortaleza del jefe','Jefe').replace('Lugar misterioso','Misterio')}</span>`).join('')}</div>`);
-  if(M.sel&&avail.includes(M.sel)){const n=M.nodes[M.sel],T0=NODE[n.type],st=M.start+n.r;
+  if(M.sel&&avail.includes(M.sel)){const n=M.nodes[M.sel],T0=NODE[n.type],st=rowSt(M,n.r);
     const ms=n.type==='mision'&&MIS[n.mt||'defensa'];mapInfo(`<div class="grow"><b class="gold">${ms?ms.ic+' '+ms.n:T0.t}</b> <span class="note">· Etapa ${st} · ${biomeName(st)}</span><br><span class="note">${ms?ms.d+' Cumplirla: +60% de oro y '+ms.rw+'.':T0.d}</span></div>`,()=>travel(n))}
   else mapInfo('<span class="note">Toca uno de los lugares iluminados. Las rutas se separan y se cruzan: busca las tabernas 🍺 para curarte, evolucionar y reclutar, y los mercaderes 🧳 para comprar pociones y equipo.</span>');
   if(scroll){const t=wrap.querySelector('.rnode.here')||wrap.querySelector('.rnode.av');if(t)requestAnimationFrame(()=>t.scrollIntoView({block:'center'}))}
@@ -3030,7 +3035,7 @@ function rivalSurrender(){const R=rivalOf(),camp=(t,r)=>{run.report+=`<b class="
     {l:'Dejarle marchar',sub:'Se acabó la rivalidad',f:()=>{R.state='gone';chron(`La compañía dejó marchar a ${R.boss}. Dicen que ahora cuida cabras en las Praderas.`);return `${R.boss} se aleja sin mirar atrás. ${R.co} ya no existe.`}}]};
   if(full)E.o.shift();showEv(E,camp)}
 function travel(n){sfx('travel');
-  const M=run.map;M.pos=n.id;M.sel=null;M.trail.push(n.id);run.stage=M.start+n.r;
+  const M=run.map;M.pos=n.id;M.sel=null;M.trail.push(n.id);run.stage=rowSt(M,n.r);
   const camp=(title,text,mode='camp')=>{run.report=`<b class="gold">${title}</b><span>${text}</span>${unlockMsg()}`;show('s-shop');renderShop(mode);$('#s-shop').scrollTop=0};
   switch(n.type){
     case'normal':case'elite':if(rivalDue(n)){run.rivalNow=true;run.forceRival=false}startBattle(n.type);break;
@@ -4777,7 +4782,7 @@ function pagesHTML(){const n=PAGE_ORDER.filter(k=>SAGA.pages[k]).length;
 // ---------- fin de combate ----------
 function victory(){
   const mok=B.mis&&B.mis.ok;const mult=(B.kind==='elite'?1.6:B.kind==='boss'?2.2:B.kind==='ruins'?1.4:1)*(mok?1.6:1)*(mok&&B.mis.t==='escolta'?1.4:1);
-  const base=Math.round((135+5.5*B.stage)*mult*(run.bonus||1)*DF().loot*(hasRelic('bolsa')?1.2:1));run.bonus=0;
+  const base=Math.round((135+5.5*B.stage)*mult*(run.bonus||1)*DF().loot*(hasRelic('bolsa')?1.2:1)*(isShort()?SHORT_BOOST:1));run.bonus=0;
   const greedy=run.squad.filter(u=>u.trait==='avaricioso'),fee=greedy.length*(10+B.stage);
   const total=Math.max(0,base+B.loot-fee);
   run.gold+=total;run.earned+=total;run.battles++;
@@ -5116,14 +5121,14 @@ function loadGame(i){
   }else if(run.onMap&&run.map){openMap()}
   else{show('s-shop');renderShop(run.screen||'camp');$('#s-shop').scrollTop=0}
 }
-function refreshTitle(){const li=latestSlot(),d=li?slotRead(li):null,b=$('#bCont');b.hidden=!d;if(d)b.textContent='Continuar · '+(d.run.weekly?'🗓 ':d.run.daily?'📅 ':d.run.mode==='endless'?'♾ ':'')+'Etapa '+d.run.stage+' · '+DIFF[d.run.diff||'normal'].n+(d.battle?' (en combate)':'');
+function refreshTitle(){const li=latestSlot(),d=li?slotRead(li):null,b=$('#bCont');b.hidden=!d;if(d)b.textContent='Continuar · '+(d.run.weekly?'🗓 ':d.run.daily?'📅 ':d.run.mode==='endless'?'♾ ':d.run.mode==='short'?'⏱ ':'')+'Etapa '+d.run.stage+' · '+DIFF[d.run.diff||'normal'].n+(d.battle?' (en combate)':'');
   const n=allSlots().filter(x=>x.d).length,bs=$('#bSlots');bs.hidden=!n;bs.textContent=`📂 Partidas guardadas (${n}/${NSLOT})`}
 // pantalla de ranuras: jugar, borrar o empezar una partida nueva en una ranura
 function openSlots(mode){const L=$('#slotList');L.innerHTML='';$('#slotH').textContent=mode==='new'?'¿Dónde guardar la nueva partida?':'Partidas guardadas';
   $('#slotNote').textContent=mode==='new'?'Las tres ranuras están ocupadas. Elige cuál sobrescribir.':'Tres ranuras: cada partida se guarda en la suya.';
   for(const{i,d}of allSlots()){const c=document.createElement('div');c.className='slotc'+(d?'':' empty');const r=d&&d.run;
-    if(r){const dt=new Date(d.t||Date.now());c.innerHTML=`<span class="sl">Ranura ${i}</span><b>${r.mode==='endless'?'♾ ':'📜 '}${r.company||'Compañía'}</b>
-      <span style="font-size:13px">${r.daily?'Diario '+r.daily:r.mode==='endless'?'Sin fin':'Campaña'} · ${DIFF[r.diff||'normal'].n}${r.steel?' · Acero '+GRADES[r.steel].r:''} · Etapa ${r.stage} · ${biomeName(Math.max(1,r.stage))}${d.battle?' · en combate':''}</span>
+    if(r){const dt=new Date(d.t||Date.now());c.innerHTML=`<span class="sl">Ranura ${i}</span><b>${r.mode==='endless'?'♾ ':r.mode==='short'?'⏱ ':'📜 '}${r.company||'Compañía'}</b>
+      <span style="font-size:13px">${r.daily?'Diario '+r.daily:r.mode==='endless'?'Sin fin':r.mode==='short'?'Corta':'Campaña'} · ${DIFF[r.diff||'normal'].n}${r.steel?' · Acero '+GRADES[r.steel].r:''} · Etapa ${r.stage} · ${biomeName(Math.max(1,r.stage))}${d.battle?' · en combate':''}</span>
       <span class="note">${(r.squad||[]).length} héroes · ${r.gold} oro · ${dt.toLocaleDateString()} ${dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span><div class="row"></div>`;
       const row=c.querySelector('.row');
       if(mode==='new'){const b=document.createElement('button');b.className='btn';b.textContent='Sobrescribir';b.onclick=()=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Toca otra vez: se borrará';return}$('#slotModal').hidden=true;NEW_SLOT=i;openDiff()};row.appendChild(b)}
@@ -5204,7 +5209,7 @@ function modeUI(){for(const b of document.querySelectorAll('#dfMode button'))b.c
   const be=bestEndless(),rec=Object.keys(be).length?' Récords: '+Object.keys(DIFF).filter(k=>be[k]).map(k=>DIFF[k].n+' etapa '+be[k]).join(' · ')+'.':'';
   if(NEW_MODE==='weekly'){const w=weekRec(),R=weekRule();$('#dfModeD').innerHTML=`Desafío de la semana ${weekNo()}: la misma semilla para todos hasta el lunes, en Normal y sin final, con una regla especial: <b>${R.ic} ${R.n}</b> — ${R.d} Esta semana: ${w.best?'mejor etapa '+w.best:'sin récord'} · ${w.tries} ${w.tries===1?'intento':'intentos'}.`;return}
   if(NEW_MODE==='daily'){const d=dailyRec();$('#dfModeD').textContent=`Desafío de hoy (${d.day}): la misma compañía, los mismos mapas y los mismos enemigos para todos durante el día, en dificultad Normal y sin final. ¿Hasta qué etapa llegas? Hoy: ${d.best?'mejor etapa '+d.best:'sin récord'} · ${d.tries} ${d.tries===1?'intento':'intentos'}.`;return}
-  $('#dfModeD').textContent=NEW_MODE==='endless'?'Sin historia ni final: las regiones no se acaban nunca y, pasada la etapa 60, cada región los enemigos se hacen más duros. ¿Hasta dónde llegas?'+rec:'La historia de la Corona de Acero: cinco jefes, cinco esquirlas y un final en la etapa 50 (después puedes seguir).'}
+  $('#dfModeD').textContent=NEW_MODE==='endless'?'Sin historia ni final: las regiones no se acaban nunca y, pasada la etapa 60, cada región los enemigos se hacen más duros. ¿Hasta dónde llegas?'+rec:NEW_MODE==='short'?'La misma historia y las seis regiones, pero con la mitad de paradas: cada lugar del mapa vale 2 etapas. Se gana más oro y experiencia por combate. Unas 36 paradas en vez de 60, para una tarde.':'La historia de la Corona de Acero: seis señores, seis regiones y un final en la etapa 60 (después puedes seguir).'}
 for(const b of document.querySelectorAll('#dfMode button'))b.onclick=()=>{NEW_MODE=b.dataset.m;try{localStorage.setItem('cda_mode',NEW_MODE)}catch(e){}sfx('click');openDiff()};
 // «Nueva partida»: usa la primera ranura libre; si están las tres ocupadas, pregunta cuál sobrescribir
 $('#bNew').onclick=()=>{const free=allSlots().find(x=>!x.d);if(free){NEW_SLOT=free.i;openDiff()}else openSlots('new')};
