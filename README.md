@@ -108,7 +108,7 @@ Entre el Desierto y el Volcán está la **Costa de los Naufragios** (etapas 41�
 ## Combate
 
 - **Despliegue:** antes del primer turno se puede recolocar a la compañía en las tres filas de abajo.
-- **Ataques en pareja:** un aliado pegado al objetivo puede sumarse al ataque con medio golpe. Pasa más a menudo si son compañeros de armas.
+- **Ataques en pareja:** un aliado pegado al objetivo puede sumarse al ataque con medio golpe. Pasa más a menudo si son compañeros de armas. Con las escenas de cerca activadas, el compañero entra en la escena para dar su golpe (antes lo daba en el tablero, tapado por la escena, y parecía que el enemigo moría solo).
 - **Misiones ⚑** (nuevo lugar del mapa). Cumplir el objetivo da +60% de oro y una recompensa propia:
   - Defender un fortín durante 6 turnos.
   - Rescatar a un prisionero, que se une a la compañía.

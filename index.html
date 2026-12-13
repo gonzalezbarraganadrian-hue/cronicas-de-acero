@@ -3441,7 +3441,11 @@ async function attack(a,d,o={}){
   await strike(a,d,o);
   // ataque en pareja: un héroe pegado al objetivo puede sumarse con un golpe a media fuerza (más a menudo si son compañeros de armas)
   if(a.team==='p'&&!a.summon&&!d.dead&&!a.dead&&!o.noJoint){const mates=B.units.filter(q=>q!==a&&!q.dead&&q.team==='p'&&!q.summon&&man(q,d)===1&&canHit(q,d));
-    const q=mates.find(m=>m.id===a.bond)||mates[0];if(q&&Math.random()<(q.id===a.bond?.5:.3)){float(q,q.id===a.bond?'🤝 ¡JUNTOS!':'¡A UNA!','#9fe0ff',7);stat(q,'jt');await wait(220);await strike(q,d,{mult:.5});if(B)B.joints=(B.joints||0)+1}}
+    const q=mates.find(m=>m.id===a.bond)||mates[0];if(q&&Math.random()<(q.id===a.bond?.5:.3)){const jt=q.id===a.bond?'🤝 ¡JUNTOS!':'¡A UNA!';float(q,jt,'#9fe0ff',7);stat(q,'jt');await wait(220);
+      // con la escena de cerca abierta, el compañero entra en ella para que su golpe se vea (antes pegaba en el tablero, tapado)
+      if(sc&&await sceneSwap(q,d,{mult:.5}))sFloat(SC.R.home,SC.GY-SC.S*31,jt,'#9fe0ff',24);
+      await strike(q,d,{mult:.5});if(B)B.joints=(B.joints||0)+1;
+      if(sc&&SC.on&&!d.dead&&!a.dead&&!o.noCounter&&canHit(d,a))await sceneSwap(a,d)}}
   if(!d.dead&&!a.dead&&!o.noCounter&&canHit(d,a)){const co=has(d,'t_represalia')?{mult:1.3}:{};await strike(d,a,co);if(has(d,'contra2')&&!d.dead&&!a.dead)await strike(d,a,co)}
   if(sc)await sceneClose();
 }
@@ -4325,6 +4329,10 @@ async function sceneOpen(a,d){
   await sWait(120);
   return true;
 }
+// cambia al combatiente de un lado de la escena (el compañero que se suma al ataque, y luego vuelve el atacante)
+async function sceneSwap(u,foe,o={}){if(!SC.on||!B)return false;const side=u.team==='p'?'R':'L',old=SC[side];if(old.u===u)return true;
+  const off=side==='R'?SC.W*.6:-SC.W*.6;await tween(old,{x:old.home+off},sw(200));
+  const n=mkActor(u,side);n.st=forecast(u,foe,o);n.x=n.home+off;SC[side]=n;SC.bg=sceneBg();await tween(n,{x:n.home},sw(260));await sWait(80);return true}
 async function sceneClose(){if(!SC.on)return;await sWait(340);await tween(SC,{fade:0},sw(230));SC.on=false;SCN.hidden=true;SC.bg=null;SC.L=SC.R=null}
 function sFloat(x,y,text,col,size){SC.floats.push({x,y,text,col,size,t0:performance.now(),dur:sw(1000)})}
 function sSparks(x,y,col,n,up){for(let i=0;i<n;i++){const a=up?-PI/2+(FXR()-.5)*1.6:FXR()*2*PI,v=(.15+FXR()*.45)*SC.S;SC.fx.push({k:'p',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(up?.1*SC.S:.12*SC.S),c:col,r:SC.S*(.25+FXR()*.45),t0:performance.now(),life:sw(380+FXR()*380)})}}
