@@ -112,7 +112,7 @@ Entre el Desierto y el Volcán está la **Costa de los Naufragios** (etapas 41�
 - **Misiones ⚑** (nuevo lugar del mapa). Cumplir el objetivo da +60% de oro y una recompensa propia:
   - Defender un fortín durante 6 turnos.
   - Rescatar a un prisionero, que se une a la compañía.
-  - Cazar al cabecilla antes de que huya.
+  - Cazar al cabecilla antes de que huya. Desde el turno 2 corre hacia una salida 🚪 marcada en un lateral del mapa, por la mitad de abajo y en el lado contrario a donde empieza, así que tiene que cruzar el campo cerca de tus héroes (antes huía por el borde de arriba y escapaba en 1 o 2 turnos; ahora tarda unos 4–8 si nadie le frena). Un héroe encima de la salida la tapa.
   - Derribar tres tótems.
   - Escoltar una carreta hasta el otro lado del mapa.
 - **Contra el atasco:** si un combate llega al turno 15, el enemigo flaquea: no se cura y pierde 2 DEF. En el turno 20 se retiran todos menos el jefe (también los que aparezcan después), y el jefe se agota: pierde un 8% de su vida máxima cada turno. Así ningún combate se eterniza (en el simulador, 0 atascos en 400 partidas).

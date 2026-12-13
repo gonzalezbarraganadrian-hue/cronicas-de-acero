@@ -3546,7 +3546,7 @@ async function bossCheck(){if(!B)return;const u=B.units.find(o=>o.boss&&!o.dead)
 const MIS={
   defensa:{ic:'🏰',n:'Defender el fortín',rw:'el fortín abandonado como botín (una pieza de equipo)',d:'Aguantad 6 turnos sin que ningún enemigo acabe su turno en el fortín marcado. Llegan refuerzos cada 2 turnos.'},
   rescate:{ic:'⛓',n:'Rescate',rw:'un nuevo mercenario',d:'Un prisionero espera en una jaula al fondo del mapa. Acaba el turno de un héroe a su lado para liberarlo: luchará con vosotros y se unirá a la compañía.'},
-  cabecilla:{ic:'👑',n:'El cabecilla',rw:'una pieza de equipo',d:'Desde el turno 2, su jefe huye hacia el norte. Derribadlo antes de que salga del mapa.'},
+  cabecilla:{ic:'👑',n:'El cabecilla',rw:'una pieza de equipo',d:'Desde el turno 2, su jefe corre hacia una salida marcada en un lateral del mapa. Derribadlo antes de que la alcance (o tapadla con un héroe).'},
   totems:{ic:'🗿',n:'Los tótems',rw:'una reliquia o una pieza de equipo',d:'Tres tótems dan fuerza a los enemigos: se curan 4 PV cada turno y llaman refuerzos. Destruid los tres y el resto huirá.'},
   escolta:{ic:'🛒',n:'Escolta',rw:'la mitad de la carga (más oro)',d:'Una carreta de suministros avanza sola 2 casillas por turno hacia el norte. Protegedla hasta que salga del mapa.'},
 };
@@ -3559,7 +3559,11 @@ function setupMission(t,lvl,reachSet){const s=B.stage;B.mis={t,ok:false,failed:f
   if(t==='rescate'){const c=misCell(0,2,reachSet)[0];if(!c){B.mis=null;return}
     const foes=enemies();const cage=misObj('jaula','Jaula','n',c[0],c[1],999,99);B.mis.cage=cage.id}
   if(t==='cabecilla'){const e=enemies().filter(u=>!u.boss&&!u.obj).sort((a,b)=>a.y-b.y)[0];if(!e){B.mis=null;return}
-    e.lead=true;e.name='Cabecilla '+e.name.toLowerCase();e.mhp=e.hp=Math.round(e.mhp*1.6);e.atk+=2;e.def+=1;B.mis.lead=e.id}
+    e.lead=true;e.name='Cabecilla '+e.name.toLowerCase();e.mhp=e.hp=Math.round(e.mhp*1.6);e.atk+=2;e.def+=1;B.mis.lead=e.id;
+    // la salida: en el borde lateral más lejano del cabecilla, por la mitad baja del mapa, para que tenga que cruzar el campo
+    const far=e.x<(COLS-1)/2?COLS-1:0,ok=(x,y)=>inb(x,y)&&TERR[B.m[y][x]].cost<99&&!'lswjvy'.includes(B.m[y][x])&&!unitAt(x,y);let ex=null;
+    for(const side of[far,COLS-1-far])for(let d=0;d<ROWS&&!ex;d++)for(const y of[Math.round(ROWS*.62)-d,Math.round(ROWS*.62)+d])if(!ex&&y>=Math.round(ROWS*.4)&&y<ROWS-2&&ok(side,y)&&exitField(key(side,y))[key(e.x,e.y)]<1e8)ex=[side,y];
+    if(!ex){B.mis=null;e.lead=false;return}B.mis.exit=key(ex[0],ex[1])}
   if(t==='totems'){const cs=misCell(3,Math.floor(ROWS/2)-1,reachSet,false);const pickd=[];for(const c of cs){if(pickd.length>=3)break;if(pickd.every(p=>Math.abs(p[0]-c[0])+Math.abs(p[1]-c[1])>=3))pickd.push(c)}
     for(const[x,y]of pickd)misObj('totem','Tótem','e',x,y,14+Math.round(s*1.5),2+Math.floor(s/10))}
   if(t==='escolta'){const c=misCell(ROWS-3,ROWS-1,reachSet)[0];if(!c){B.mis=null;return}
@@ -3594,7 +3598,7 @@ function misStatus(){const M=B.mis,D=MIS[M.t];let t='';
   if(M.ok)t='<b style="color:#9fe09f">¡cumplida!</b>';else if(M.failed)t='<b style="color:#ff9a9a">fallida</b> (se cobra lo normal)';
   else if(M.t==='defensa')t=`aguantad hasta el final del turno <b>6</b> (vais por el ${B.turn}). Que ningún enemigo acabe en el fortín dorado.`;
   else if(M.t==='rescate')t='acaba el turno de un héroe junto a la jaula para liberar al prisionero.';
-  else if(M.t==='cabecilla'){const l=misUnit('lead');t=l?`derribad a ${l.name} antes de que salga por el norte${B.turn>=2?' (¡está huyendo!)':' (huirá desde el turno 2)'}.`:''}
+  else if(M.t==='cabecilla'){const l=misUnit('lead');t=l?`derribad a ${l.name} antes de que llegue a la salida 🚪 del lateral${B.turn>=2?' (¡está huyendo!)':' (huirá desde el turno 2)'}. Un héroe encima de la salida la tapa.`:''}
   else if(M.t==='totems')t=`quedan <b>${enemies().filter(u=>u.kind==='totem').length}</b> tótems en pie.`;
   else if(M.t==='escolta'){const c=misUnit('cart');t=c?`la carreta está a <b>${c.y}</b> casillas de la salida.`:''}
   return `${D.ic} <b>${D.n}</b>: ${t}`}
@@ -3674,7 +3678,7 @@ async function endTurn(){
   for(const e of enemies())e.rooted=Math.max(0,e.rooted-1);
   if(B.mis&&!B.mis.ok&&!B.mis.failed){const M=B.mis;
     if(M.t==='defensa'&&B.units.some(u=>u.team==='e'&&!u.dead&&!u.obj&&key(u.x,u.y)===M.cell))await misFail('¡HAN TOMADO EL FORTÍN!');
-    if(M.t==='cabecilla'){const l=misUnit('lead');if(l&&!l.dead&&l.y===0){l.dead=true;await camTo(l.x,l.y);float(l,'«¡Hasta nunca!»','#ffb0a0',8);await tween(l,{alpha:0,oy:-8},400);await misFail('¡EL CABECILLA ESCAPA!');if(await checkEnd())return}}
+    if(M.t==='cabecilla'){const l=misUnit('lead');if(l&&!l.dead&&key(l.x,l.y)===M.exit){l.dead=true;await camTo(l.x,l.y);float(l,'«¡Hasta nunca!»','#ffb0a0',8);await tween(l,{alpha:0,oy:-8},400);await misFail('¡EL CABECILLA ESCAPA!');if(await checkEnd())return}}
     if(M.t==='defensa'&&!M.failed&&B.turn>=6){B.turn++;await misWin('¡FORTÍN DEFENDIDO!');await checkEnd();return}}
   B.turn++;await playerPhase(false);
 }
@@ -3687,6 +3691,11 @@ async function checkEnd(){
 }
 
 // ---------- IA ----------
+// distancia (en coste de movimiento) de cada casilla a la salida del cabecilla
+function exitField(ek){const dist=new Array(COLS*ROWS).fill(1e9);dist[ek]=0;const q=[ek];
+  while(q.length){q.sort((a,b)=>dist[a]-dist[b]);const k=q.shift(),x=k%COLS,y=k/COLS|0;
+    for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const t=terrAt(nx,ny);if(t.cost>=99)continue;const nk=key(nx,ny),nd=dist[k]+t.cost;if(nd<dist[nk]){dist[nk]=nd;q.push(nk)}}}
+  return dist}
 function distField(e){
   const dist=new Array(COLS*ROWS).fill(1e9);const q=[];
   for(const p of players()){const k=key(p.x,p.y);dist[k]=0;q.push(k)}
@@ -3697,7 +3706,7 @@ function distField(e){
 async function enemyAct(e){
   B.sel=e;await camTo(e.x,e.y);if(!B)return;
   const res=reach(e);const tiles=[...res.keys()].filter(k=>canEnd(e,k));
-  if(e.lead&&B.mis&&!B.mis.ok&&B.turn>=2){let bk=key(e.x,e.y);for(const k of tiles){const y=k/COLS|0,by=bk/COLS|0;if(y<by||(y===by&&Math.random()<.5))bk=k}
+  if(e.lead&&B.mis&&!B.mis.ok&&B.turn>=2){const df=exitField(B.mis.exit);let bk=key(e.x,e.y);for(const k of tiles)if(df[k]<df[bk]||(df[k]===df[bk]&&Math.random()<.5))bk=k;
     if(bk!==key(e.x,e.y)){await moveAlong(e,res,bk);float(e,'¡Huye!','#ffb0a0',6)}await wait(120);B.sel=null;return}
   if(B.mis&&B.mis.t==='defensa'&&!B.mis.ok&&!B.mis.failed&&e.id%2===0&&!e.obj){const c=B.mis.cell,cx=c%COLS,cy=c/COLS|0;
     let bk=key(e.x,e.y),bd=man(e,{x:cx,y:cy});for(const k of tiles){const d=Math.abs(k%COLS-cx)+Math.abs((k/COLS|0)-cy);if(d<bd){bd=d;bk=k}}
@@ -4026,6 +4035,7 @@ function render(now){
     const hl=(x,y,fill,edge)=>{g.beginPath();g.roundRect(x*T+1,y*T+1,T-2,T-2,3);g.fillStyle=fill;g.fill();g.lineWidth=.7;g.strokeStyle=edge;g.stroke();
       // modo daltónicos: las casillas de ataque y peligro llevan rayas, además del color
       if(OPT.cb&&/^rgba\((224,82,74|255,80,60)/.test(fill)){g.save();g.beginPath();g.rect(x*T+1,y*T+1,T-2,T-2);g.clip();g.strokeStyle='rgba(255,240,220,.55)';g.lineWidth=1;g.beginPath();for(let i=-T;i<T;i+=5){g.moveTo(x*T+i,y*T+T);g.lineTo(x*T+i+T,y*T)}g.stroke();g.restore()}};
+    if(B.mis&&B.mis.t==='cabecilla'&&B.mis.exit!=null&&!B.mis.ok&&!B.mis.failed){const k=B.mis.exit,x=k%COLS,y=k/COLS|0;hl(x,y,`rgba(255,140,60,${.22+.22*pulse})`,'#ffb070');g.font='11px serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🚪',x*T+12,y*T+12)}
     if(B.mis&&B.mis.t==='defensa'&&!B.mis.ok){const k=B.mis.cell;hl(k%COLS,k/COLS|0,B.mis.failed?'rgba(224,82,74,.25)':`rgba(255,210,80,${.3*pulse})`,B.mis.failed?'#ff9a9a':'#ffe9a0')}
     if(B.phase==='deploy'){for(const k of B.dz)if(!unitAt(k%COLS,k/COLS|0))hl(k%COLS,k/COLS|0,`rgba(74,163,255,${.3*pulse})`,'rgba(190,225,255,.75)');if(B.dsel)hl(B.dsel.x,B.dsel.y,`rgba(255,210,80,${.5*pulse})`,'#ffe9a0')}
     if(B.threat)for(const k of B.threat)hl(k%COLS,k/COLS|0,`rgba(224,82,74,${.26*pulse})`,'rgba(255,130,120,.55)');
