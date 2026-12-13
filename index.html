@@ -600,6 +600,9 @@ const CLASSES={
   druida:{name:'Druida',cost:230,hp:22,atk:6,def:2,mov:4,rng:[1,2],eva:10,crit:5,magic:true,abil:'raices',
     lore:'Controla el campo inmovilizando enemigos.',
     look:{skin:'#e8c098',hair:'#c8b070',hairStyle:'long',top:'#4a6a2a',top2:'#7a5a2a',robe:true,head:'antlers',weapon:'staff',orb:'#8ad04a'}},
+  cetrero:{name:'Cetrero',cost:250,hp:22,atk:7,def:2,mov:5,rng:[1,2],eva:15,crit:10,abil:'halcon',pas:['cetreria'],secret:true,unlock:'Doma 2 bestias salvajes (sumando todas tus campañas).',goal:()=>`Llevas ${Math.min(2,STATS.tamed||0)}/2.`,
+    lore:'Su halcón marca a la presa: toda la compañía le acierta y le hace más daño. Tiene mano con las bestias.',
+    look:{skin:'#e0b080',hair:'#5a3a1e',top:'#5a6a3a',top2:'#8a6a3a',pants:'#4a3a2a',boots:'#3a2614',head:'hood',hood:'#4a5a30',extras:['falcon'],bird:'#7a5a3a',weapon:'dagger'}},
   // ---- héroes secretos ----
   espartano:{name:'Espartano',cost:260,hp:28,atk:8,def:5,mov:4,rng:[1,1],eva:5,crit:5,abil:'escudazo',pas:['falange'],secret:true,unlock:'Gana una batalla de élite empezándola con 3 héroes o menos.',
     lore:'Lanza, escudo y disciplina. Más fuerte junto a sus aliados.',
@@ -657,6 +660,8 @@ const EVO={
          {name:'Maestro cantor',d:{hp:5,atk:2,def:1},pas:['balada'],desc:'Balada: al empezar tu turno, los aliados a 2 casillas o menos recuperan 4 PV.',look:{top:'#2a2a5a',top2:GOLD,cape:'#7a2a4a',plume:GOLD,scale:1.05}}],
   valquiria:[{name:'Valquiria de plata',d:{hp:4,atk:2,def:1},abil:'picado2',desc:'Picado pasa a x1.6 y se recarga cada 2 turnos.',look:{helm:'#f1f4f8',top:'#e8ecf2',cape:'#5a3a9a',shield:'#5a3a9a'}},
              {name:'Reina valquiria',d:{hp:6,atk:2,def:2},pas:['vuelo','filacteria'],desc:'Filacteria: revive una vez por batalla con el 50% de vida.',look:{helm:GOLD,top:GOLD,top2:'#f1ead8',cape:'#7a1a2a',shield:GOLD,emblem:'#7a1a2a',scale:1.06}}],
+  cetrero:[{name:'Halconero mayor',d:{hp:4,atk:1,def:1},abil2:'bandada',desc:'Nueva habilidad: Bandada (las aves caen sobre un área en cruz y marcan como presa a todos los enemigos alcanzados).',look:{top:'#4a5a2a',top2:GOLD,hood:'#3a4a22',bird:'#5a4636'}},
+           {name:'Señor de las aves',d:{hp:5,atk:2,def:1,eva:5},abil:'halcon2',desc:'Halcón se recarga cada 2 turnos, pega más fuerte y la presa sigue marcada también tu turno siguiente.',look:{top:'#2a3a2a',top2:GOLD,cape:'#6a4a2a',hood:'#1e2a1a',bird:'#ece4d4',scale:1.05}}],
   alquimista:[{name:'Boticario',d:{hp:4,atk:1,def:1},abil2:'elixir',desc:'Nueva habilidad: Elixir (cura 10 PV + nivel a un aliado a 2 casillas).',look:{top:'#2a6a5a',top2:'#e3b341',orb:'#ff6a8a'}},
               {name:'Gran alquimista',d:{hp:5,atk:2,def:1},abil:'acido2',pas:['herbolario2'],desc:'Ácido cubre un área de 3×3. Destila 2 pociones tras cada victoria.',look:{top:'#1a1a3a',top2:GOLD,cape:'#6a4a8a',hair:'#d0d0d0',orb:'#ffd23a',scale:1.05}}],
 };
@@ -688,7 +693,7 @@ const PAS={saqueo:'Saqueo: +15 oro por cada enemigo que derrota.',saqueo2:'Saque
   fuga:'Golpe y fuga: tras atacar puede moverse hasta 3 casillas.',contra2:'Contraataca dos veces.',falange:'Falange: +1 DEF por cada aliado a su lado (máx. +3).',
   resistencia:'Resistencia: +4 DEF con menos de la mitad de vida.',mando:'Mando: los aliados a 2 casillas o menos ganan +2 ATQ.',
   vuelo:'Vuelo: todo terreno transitable le cuesta 1 de movimiento y no sufre daño del terreno.',balada:'Balada: al empezar tu turno, los aliados a 2 casillas o menos recuperan 4 PV.',
-  herbolario:'Herbolario: destila una poción 🧪 tras cada victoria, y con su maletín la mochila admite 3 de cada poción en vez de 2.',herbolario2:'Herbolario: destila dos pociones 🧪 tras cada victoria, y con su maletín la mochila admite 3 de cada poción en vez de 2.'};
+  cetreria:'Cetrería: +25% de probabilidad de domar bestias salvajes.',herbolario:'Herbolario: destila una poción 🧪 tras cada victoria, y con su maletín la mochila admite 3 de cada poción en vez de 2.',herbolario2:'Herbolario: destila dos pociones 🧪 tras cada victoria, y con su maletín la mochila admite 3 de cada poción en vez de 2.'};
 const has=(u,p)=>!!(u&&u.pas&&u.pas.includes(p));
 // ================= talentos: uno cada 10 niveles (Nv 5, 15, 25…), a elegir entre dos =================
 // ok(u) decide quién puede recibirlo; st = mejora directa de estadísticas al elegirlo; el resto son pasivas (has(u,'t_…'))
@@ -754,7 +759,7 @@ const UNL=(()=>{try{return JSON.parse(localStorage.getItem('cda_unlocks')||'{}')
 const TUNL={};// desbloqueos temporales de las partidas de prueba (no se guardan)
 const isOpen=k=>!CLASSES[k].secret||!!UNL[k]||!!TUNL[k];
 const STATS=(()=>{try{return JSON.parse(localStorage.getItem('cda_stats')||'{}')||{}}catch(e){return{}}})();
-function statAdd(k,n=1){if(run&&run.test)return;STATS[k]=(STATS[k]||0)+n;try{localStorage.setItem('cda_stats',JSON.stringify(STATS))}catch(e){}if(k==='kills'&&STATS.kills>=150)unlock('ingeniero')}
+function statAdd(k,n=1){if(run&&run.test)return;STATS[k]=(STATS[k]||0)+n;try{localStorage.setItem('cda_stats',JSON.stringify(STATS))}catch(e){}if(k==='kills'&&STATS.kills>=150)unlock('ingeniero');if(k==='tamed'&&STATS.tamed>=2)unlock('cetrero')}
 const unlockTxt=c=>c.unlock+(c.goal?' '+c.goal():'');
 // ================= reliquias (duran toda la partida) =================
 const RELICS={
@@ -940,6 +945,9 @@ const ABIL={
   picado2:{name:'Picado',cd:2,rng:[2,4],tgt:'enemy',desc:'Vuela junto a un enemigo a 2-4 casillas y golpea x1.6 sin contraataque.',o:{mult:1.6,noCounter:true},ok:(u,t)=>!!landing(u,t),run:(u,t)=>leap(u,t,1.6)},
   acido:{name:'Frasco de ácido',cd:3,rng:[1,3],tgt:'tile',area:'cross',desc:'Frasco en cruz a 1-3 casillas: daño leve y −2 DEF a los enemigos alcanzados el resto del combate.',run:(u,x,y)=>blast(u,x,y,{mult:.7,color:'#8aff4a',acid:2})},
   acido2:{name:'Frasco de ácido',cd:3,rng:[1,3],tgt:'tile',area:'square',desc:'Frasco en un área de 3×3 a 1-3 casillas: daño leve y −2 DEF a los enemigos alcanzados el resto del combate.',run:(u,x,y)=>blast(u,x,y,{mult:.7,color:'#8aff4a',acid:2,area:'square'})},
+  halcon:{name:'Halcón',cd:3,rng:[1,4],tgt:'enemy',noLos:1,desc:'El halcón ataca a un enemigo a 1-4 casillas (sin necesitar línea de visión) y lo marca como presa este turno: la compañía le acierta +20% y le hace +25% de daño.',o:{mult:.8,noCounter:true,sure:true},run:(u,t)=>hawk(u,t,.8,0)},
+  halcon2:{name:'Halcón',cd:2,rng:[1,4],tgt:'enemy',noLos:1,desc:'El halcón ataca a 1-4 casillas y marca a la presa este turno y el siguiente: +20% de acierto y +25% de daño para la compañía.',o:{mult:1,noCounter:true,sure:true},run:(u,t)=>hawk(u,t,1,1)},
+  bandada:{name:'Bandada',cd:4,rng:[1,4],tgt:'tile',area:'cross',desc:'Las aves caen en cruz a 1-4 casillas: daño leve y todos los enemigos alcanzados quedan marcados como presa este turno.',run:(u,x,y)=>blast(u,x,y,{mult:.6,color:'#c8a070',mark:1})},
   elixir:{name:'Elixir',cd:2,rng:[0,2],tgt:'ally',desc:'Cura 10 PV (+nivel) a un aliado a 2 casillas o a sí mismo.',run:(u,t)=>heal(u,t,10+u.lvl)},
   torreta:{name:'Torreta',cd:3,rng:[1,1],tgt:'tile',empty:true,desc:'Construye una torreta a su lado. Dispara sola a 2-3 casillas al acabar tu turno.',run:(u,x,y)=>build(u,x,y,false)},
   catapulta:{name:'Catapulta',cd:3,rng:[1,1],tgt:'tile',empty:true,desc:'Construye una catapulta a su lado. Dispara sola a 2-5 casillas al acabar tu turno.',run:(u,x,y)=>build(u,x,y,true)},
@@ -1448,7 +1456,19 @@ function pxHeadF(L,ex){const X=PXR,{fill,stroke,glow}=X,px=pxBox,TR=PX_TR[L.kind
   pxHat(L,ex);
   if(ex('halo')){stroke(X.pth().arc(12,-2.2,4.2,0,2*PI).a.map(([x,y])=>[x,-2.2+(y+2.2)*.27]),.7,'#ffe680',{raw:1});glow(12,-2.2,4.6,'#fff2a0')}
   if(ex('helmwings'))for(const d of[-1,1])fill(X.pth().m(12+d*4.4,6.4).b(12+d*7,5.6,12+d*8.8,2.4,12+d*8.4,.2).b(12+d*7.4,2.2,12+d*6,3.6,12+d*4.2,4.6),'#ffffff',{m:'x'});
+  if(ex('falcon'))pxFalcon(L.bird||'#7a5a3a');
   if(L.horns)for(const d of[-1,1])fill(PXP([[12+d*3.8,5.6],[12+d*6.4,4.8],[12+d*7.8,2.6],[12+d*7.6,-.6],[12+d*6.6,1.8],[12+d*5.2,3.4],[12+d*3.4,4]]),'#efe6cf',{m:'x'})}
+// halcón posado en el hombro del cetrero
+function pxFalcon(c){const X=PXR,{fill}=X,D=X.dk(c,.72);X.save();X.tr(-2.2,1.2);
+  fill(PXP([[4.6,12.4],[3,16.2],[4.4,16.6],[6,13]]),D,{m:'y'});// cola
+  fill(PXP([[4,9.4],[5.8,8.2],[7.8,8.8],[8.6,11],[7.8,13.4],[5.4,13.6],[3.8,11.6]]),c,{m:'y',n:.3});// cuerpo
+  fill(PXP([[6.6,10],[8.2,9.8],[8.4,12.4],[7,13.2]]),'#efe4c8',{m:'f',nl:1});for(const[x,y]of[[7.2,10.8],[7.8,11.6],[7.2,12.3]])pxBox(x,y,.45,.35,'#6a4a2a');// pecho moteado
+  fill(PXP([[3.6,9.8],[5.6,9.4],[6.4,12.2],[5,14.2],[3.4,12.6]]),D,{m:'y'});pxLn([[4,11],[5.4,13.4]],D,-1);// ala
+  fill(PXP([[5.8,6.2],[7.8,5.8],[9,7],[8.8,8.8],[7,9.4],[5.8,8.4]]),X.dk(c,.85),{m:'y',n:.2});// cabeza
+  fill(PXP([[6.6,8],[8.8,7.8],[8.6,9],[7,9.2]]),'#efe4c8',{m:'f',nl:1});// mejilla
+  fill(PXP([[8.8,7],[10.2,7.6],[9.6,8.2],[8.8,8.2]]),'#e8b030',{m:'f',nl:1});// pico
+  pxBox(7.5,6.7,.8,.8,'#ffd040');pxBox(7.8,6.9,.4,.45,'#1a1010');// ojo
+  pxBox(5.4,13.4,.7,.6,'#e8b030');pxBox(6.8,13.4,.7,.6,'#e8b030');X.restore()}
 // penacho de pluma anguloso
 // boca según la expresión: grito al atacar, dientes apretados de dolor, boca abierta al caer
 function pxMouth(xp,dark){const px=pxBox;
@@ -1626,7 +1646,7 @@ const pxCache=new Map(),pxPoseCache=new Map(),PXPAD=10;
 function pxSprite(key,R=2){const k=key+'#'+R;if(pxCache.has(k))return pxCache.get(k);
   let c;if(key==='porton')c=pxGate(R);else if(key==='totem')c=pxTotem(R);else if(key==='carreta')c=pxCart(R);else if(key==='jaula')c=pxCage(R);else if(key.startsWith('m_'))c=pxWild(key,R);else if(key==='torreta'||key==='catapulta')c=pxMachine(key==='catapulta',R);else{const L=lookOf(key);c=L.beast?pxBeast(L,R):pxChar(L,R)}
   pxCache.set(k,c);return c}
-function pxPose(L,arm,wr,R=2,xp=''){const q=v=>Math.round((v||0)*8)/8,key=JSON.stringify([xp,L.kind,L.top,L.skin,L.weapon,L.head,L.hair,L.cape,L.helm,L.extras,L.scale,L.shield,L.orb,L.hood]),k=key+q(arm)+'|'+q(wr)+'#'+R;
+function pxPose(L,arm,wr,R=2,xp=''){const q=v=>Math.round((v||0)*8)/8,key=JSON.stringify([xp,L.kind,L.top,L.skin,L.weapon,L.head,L.hair,L.cape,L.helm,L.extras,L.scale,L.shield,L.orb,L.hood,L.bird]),k=key+q(arm)+'|'+q(wr)+'#'+R;
   if(pxPoseCache.has(k))return pxPoseCache.get(k);if(pxPoseCache.size>500)pxPoseCache.clear();const c=pxChar(xp?Object.assign({},L,{expr:xp}):L,R,q(arm),q(wr),PXPAD);pxPoseCache.set(k,c);return c}
 // lobos con expresión (dolor, ataque o caído)
 const pxBeastCache=new Map();function pxBeastX(L,R,xp){const k=L.kind+'|'+R+'|'+xp;if(!pxBeastCache.has(k))pxBeastCache.set(k,pxBeast(Object.assign({},L,{expr:xp}),R));return pxBeastCache.get(k)}
@@ -2566,7 +2586,7 @@ const GEAR={
 const GTYPE={espada:{n:'Espadas',s:'Espada',ic:'🗡️'},hacha:{n:'Hachas',s:'Hacha',ic:'🪓'},maza:{n:'Mazas',s:'Maza',ic:'🔨'},daga:{n:'Dagas',s:'Daga',ic:'🔪'},lanza:{n:'Lanzas',s:'Lanza',ic:'🔱'},punos:{n:'Puños',s:'Puños',ic:'👊'},arco:{n:'Arcos',s:'Arco',ic:'🏹',m:1},baston:{n:'Bastones',s:'Bastón',ic:'🪄',m:1},
   tela:{n:'Tela',s:'Tela',ic:'🧵'},cuero:{n:'Cuero',s:'Cuero',ic:'🦌'},malla:{n:'Malla',s:'Malla',ic:'⛓️'},placas:{n:'Placas',s:'Placas',ic:'🛡️'}};
 // qué puede llevar cada héroe (a: armaduras, w: armas); los abalorios, todos
-const HEQ={mago:{a:['tela'],w:['baston']},brujo:{a:['tela'],w:['baston']},clerigo:{a:['tela'],w:['maza','baston']},alquimista:{a:['tela'],w:['daga','baston']},
+const HEQ={cetrero:{a:['cuero'],w:['daga']},mago:{a:['tela'],w:['baston']},brujo:{a:['tela'],w:['baston']},clerigo:{a:['tela'],w:['maza','baston']},alquimista:{a:['tela'],w:['daga','baston']},
   druida:{a:['tela','cuero'],w:['baston']},bardo:{a:['tela','cuero'],w:['espada','daga']},cazador:{a:['cuero'],w:['arco','daga']},picaro:{a:['cuero'],w:['daga']},
   pirata:{a:['cuero'],w:['espada','daga']},monje:{a:['cuero'],w:['punos','baston']},ingeniero:{a:['cuero','malla'],w:['maza']},barbaro:{a:['cuero','malla'],w:['hacha','maza']},
   lancero:{a:['malla'],w:['lanza']},samurai:{a:['malla'],w:['espada']},valquiria:{a:['malla','placas'],w:['lanza','espada','hacha']},espartano:{a:['placas'],w:['lanza','espada']},
@@ -2946,6 +2966,7 @@ const CHAT_CLS={
   mago:['La bola de fuego de hoy ha sido de las buenas. Casi no he quemado a nadie nuestro.','Un día escribiré un libro de hechizos. Ahora mismo solo tengo el índice.'],
   lancero:['Mantén la distancia y la lanza hace el resto. Es la única filosofía que necesito.','Mi abuelo usaba esta misma lanza. Él tampoco la limpiaba.'],
   monje:['Respirad. El enemigo también se cansa.','Mis puños no tienen filo, pero tampoco se oxidan.'],
+  cetrero:['Mi halcón ha visto el campamento enemigo. Dice que comen mejor que nosotros.','No le deis pan al pájaro. Luego no quiere ratones.'],
   druida:['Los árboles de esta región están tristes. Se nota en la corteza.','Hoy un oso me ha mirado raro. Creo que nos debía algo.'],
   espartano:['Un escudo solo no es nada. Dos escudos juntos, una muralla.','Cenad poco y dormid menos. Así se ganan las guerras.'],
   samurai:['La hoja más rápida es la que no se desenvaina.','He limpiado mi espada tres veces. Sigue sin parecerme bastante.'],
@@ -2959,6 +2980,7 @@ const CHAT_PAIR={
   'mago|barbaro':[['{A}: Si vuelves a usar mi libro de hechizos como almohada, te convierto en sapo.','{B}: Los sapos pegan fuerte.']],
   'clerigo|picaro':[['{A}: Me falta un cáliz de plata.','{B}: Qué casualidad. A mí me sobra uno.']],
   'caballero|pirata':[['{A}: Un caballero no huye.','{B}: Un pirata tampoco. Se retira con estilo.']],
+  'cazador|cetrero':[['{A}: Ese pájaro me ha robado la cena otra vez.','{B}: No te la ha robado. La ha cazado. Hay una diferencia.']],
   'cazador|druida':[['{A}: ¿Puedes pedirle al bosque que nos diga dónde hay ciervos?','{B}: Puedo, pero el bosque dice que no es asunto tuyo.']],
   'paladin|brujo':[['{A}: Algún día tendremos que hablar de lo que haces con los muertos.','{B}: Cuando quieras. Ellos también quieren hablar contigo.']],
   'monje|barbaro':[['{A}: La fuerza nace de la calma.','{B}: La mía nace del desayuno.']],
@@ -3307,8 +3329,8 @@ function forecast(a,d,o={},dx=d.x,dy=d.y){
   const tt=terrAt(dx,dy);
   let def=d.def+tt.def+(d.shield||0)+defBonus(d,dx,dy);
   const magic=o.magic??a.magic;if(magic)def=Math.floor(def/2);if(o.ignoreDef)def=0;
-  let dmg=Math.max(1,Math.round(atkOf(a)*(o.mult||1))-def);if(has(a,'t_verdugo')&&d.hp<d.mhp/2)dmg=Math.ceil(dmg*1.3);if(aff(d,'blind')&&Math.abs(a.x-dx)+Math.abs(a.y-dy)>=2)dmg=Math.max(1,Math.ceil(dmg/2));{const mg=mntOn(a);if(mg&&mg.charge&&(a.chg||0)>=3)dmg=Math.ceil(dmg*1.3)}
-  const hit=o.sure?100:clamp(92+(terrAt(a.x,a.y).hit||0)-d.eva-((mntOn(d)||{}).meva||0)-(mBond(d)>=4?5:0)-tt.avo-coverAt(dx,dy)-(B&&B.rev==='tormenta'&&Math.abs(a.x-dx)+Math.abs(a.y-dy)>=2?20:0)-(d.team==='p'&&!d.summon&&hasRelic('pluma')?5:0),10,100);
+  let dmg=Math.max(1,Math.round(atkOf(a)*(o.mult||1))-def);if(has(a,'t_verdugo')&&d.hp<d.mhp/2)dmg=Math.ceil(dmg*1.3);if(aff(d,'blind')&&Math.abs(a.x-dx)+Math.abs(a.y-dy)>=2)dmg=Math.max(1,Math.ceil(dmg/2));{const mg=mntOn(a);if(mg&&mg.charge&&(a.chg||0)>=3)dmg=Math.ceil(dmg*1.3)}const mk=marked(a,d);if(mk)dmg=Math.ceil(dmg*1.25);
+  const hit=o.sure?100:clamp(92+(mk?20:0)+(terrAt(a.x,a.y).hit||0)-d.eva-((mntOn(d)||{}).meva||0)-(mBond(d)>=4?5:0)-tt.avo-coverAt(dx,dy)-(B&&B.rev==='tormenta'&&Math.abs(a.x-dx)+Math.abs(a.y-dy)>=2?20:0)-(d.team==='p'&&!d.summon&&hasRelic('pluma')?5:0),10,100);
   const crit=clamp(a.crit+(o.critBonus||0)+(a.team==='p'&&!a.summon&&hasRelic('diente')?10:0)+(bondNear(a)?5:0),0,100);
   return{dmg,hit,crit};
 }
@@ -3424,12 +3446,15 @@ async function heal(u,t,n){if(has(u,'t_sanador'))n+=6;if(B&&B.rev==='miasma')n=M
 async function blast(u,x,y,o){
   const cells=areaCells(o.area||'cross',x,y);
   const p={x:u.x*T+12,y:u.y*T+6,c:o.color};B.proj=p;await tween(p,{x:x*T+12,y:y*T+12},220);B.proj=null;
-  B.shake=performance.now()+300;sfx(o.acid?'acid':o.root?'root':'explode');
+  B.shake=performance.now()+300;sfx(o.acid?'acid':o.root?'root':o.mark?'claw':'explode');
   for(const[cx,cy]of cells)burst(cx,cy,o.color,10);
-  for(const[cx,cy]of cells){const t=unitAt(cx,cy);if(t&&t.team!==u.team){const f=forecast(u,t,{magic:!!o.magic,mult:o.mult});t.hp=Math.max(0,t.hp-f.dmg);t.flash=performance.now()+180;float(t,''+f.dmg,'#ffb070');gainXP(u,8);if(o.root&&t.hp>0)t.rooted=1;if(o.acid&&t.hp>0){t.def=Math.max(0,t.def-o.acid);setTimeout(()=>float(t,'−'+o.acid+' DEF','#8aff4a',7),280)}}}
+  for(const[cx,cy]of cells){const t=unitAt(cx,cy);if(t&&t.team!==u.team){const f=forecast(u,t,{magic:!!o.magic,mult:o.mult});t.hp=Math.max(0,t.hp-f.dmg);t.flash=performance.now()+180;float(t,''+f.dmg,'#ffb070');gainXP(u,8);if(o.root&&t.hp>0)t.rooted=1;if(o.acid&&t.hp>0){t.def=Math.max(0,t.def-o.acid);setTimeout(()=>float(t,'−'+o.acid+' DEF','#8aff4a',7),280)}if(o.mark&&t.hp>0){t.mark=Math.max(t.mark||0,B.turn);setTimeout(()=>float(t,'🎯 PRESA','#ffd040',7),280)}}}
   await wait(500);
   for(const[cx,cy]of cells){const t=unitAt(cx,cy);if(t&&t.hp<=0)await kill(t,u);else if(t&&o.root&&t.team!==u.team)float(t,'ATRAPADO','#8ad04a',7)}
 }
+// el halcón: golpe seguro sin contraataque y marca a la presa
+async function hawk(u,t,mult,ext){await attack(u,t,{mult,noCounter:true,sure:true});if(B&&!t.dead){t.mark=Math.max(t.mark||0,B.turn+ext);float(t,'🎯 PRESA','#ffd040',8);await wait(350)}}
+const marked=(a,d)=>!!(B&&a.team==='p'&&d.team!=='p'&&(d.mark||0)>=B.turn);
 async function pierce(u,t,n=1){
   const dx=Math.sign(t.x-u.x),dy=Math.sign(t.y-u.y);const extra=[];
   for(let i=1;i<=n;i++){const x=t.x+dx*i,y=t.y+dy*i;if(!inb(x,y))break;const b=unitAt(x,y);if(b&&b.team!==u.team)extra.push(b)}
@@ -3544,7 +3569,7 @@ function spawnWild(reachSet,lvl){const c=misCell(Math.floor(ROWS/2)-2,Math.floor
 const wildUnit=()=>B&&B.wildId?B.units.find(u=>u.id===B.wildId&&!u.dead):null;
 const wildL=()=>{const w=wildUnit();return w?[w]:[]};
 // cuanto más herida, más fácil; druidas y cazadores tienen mano con los animales
-function tameChance(w,u){return Math.round(clamp(25+60*(1-w.hp/w.mhp)+(u&&['druida','cazador'].includes(u.kind)?15:0),25,95))}
+function tameChance(w,u){return Math.round(clamp(25+60*(1-w.hp/w.mhp)+(u&&['druida','cazador'].includes(u.kind)?15:0)+(has(u,'cetreria')?25:0),25,95))}
 async function tameTry(u,w){if(!w||w.dead)return;float(u,'🐾','#ffe680',8);sfx('select');await wait(450);if(!B)return;
   if(Math.random()*100<tameChance(w,u)){const G=GEAR[w.wild];w.dead=true;w.tamed=true;sfx('evolve');burst(w.x,w.y,'#ffe680',18);float(w,'¡DOMADO!','#ffe680',9);arsenal().push(w.wild);stat(u,'tm');statAdd('tamed');checkAch();
     chron(`${u.name} domó ${G.n.toLowerCase()} en plena batalla.`);await tween(w,{alpha:0},500);if(B)await banner('🐾 ¡NUEVA MONTURA!','#e3b341')}
@@ -4041,6 +4066,7 @@ function render(now){
       g.fillStyle='rgba(10,8,20,.8)';g.beginPath();g.roundRect(x+3.6,y+T-2.4,16.8,2.4,1.2);g.fill();
       g.fillStyle=hpCol(u);g.beginPath();g.roundRect(x+4,y+T-2,Math.max(.4,16*u.hp/u.mhp),1.6,.8);g.fill();
       if(u.shield){g.beginPath();g.moveTo(x+2,y+4);g.lineTo(x+5.4,y+4);g.lineTo(x+5.4,y+6.4);g.quadraticCurveTo(x+3.7,y+8.6,x+2,y+6.4);g.closePath();paint(g,'#7fc4ff',.4)}
+      if(u.team!=='p'&&(u.mark||0)>=B.turn){const pu=.7+.3*Math.sin(now/180);g.strokeStyle=`rgba(255,208,64,${pu})`;g.lineWidth=.8;g.beginPath();g.arc(x+12,y+12,7.5,0,2*PI);g.stroke();for(const[a,b]of[[0,-1],[0,1],[-1,0],[1,0]]){g.beginPath();g.moveTo(x+12+a*5.5,y+12+b*5.5);g.lineTo(x+12+a*9.5,y+12+b*9.5);g.stroke()}}
       if(u.rooted){g.strokeStyle='#8ad04a';g.lineWidth=.7;for(const dx of[5,12,19]){g.beginPath();g.moveTo(x+dx-1.5,y+22.6);g.quadraticCurveTo(x+dx,y+18.6,x+dx+1.5,y+22.6);g.stroke()}}
       g.globalAlpha=1;
     }
@@ -4893,6 +4919,7 @@ const HERO_INFO={
   espartano:['Defensor de formación','Rinde más pegado a sus aliados (Falange). Usa el Escudazo para echar enemigos a la lava o al pantano.'],
   bardo:['Apoyo','Inspira al héroe que más daño hace para que ataque dos veces en el mismo turno.'],
   valquiria:['Asalto aéreo','Cruza ríos, montañas y lava sin perder movimiento y cae en picado sobre los arqueros y magos enemigos.'],
+  cetrero:['Rastreador','Lanza el halcón al enemigo más duro antes de que ataque el resto: +20% de acierto y +25% de daño para toda la compañía. Tiene mano para domar bestias.'],
   alquimista:['Debilitador','Lanza el ácido sobre grupos de enemigos antes de que ataquen tus guerreros: −2 DEF se nota mucho.'],
   samurai:['Duelista','Si no se mueve, el Iaido es crítico seguro: deja que el enemigo se acerque y córtalo de un tajo.'],
   ingeniero:['Constructor','Coloca la torreta en un bosque o colina y protégela: dispara sola cada turno y distrae a los enemigos.'],
@@ -4974,7 +5001,7 @@ const GNOTE={
   equipo:'Cada héroe solo puede llevar ciertos <b>tipos de armadura</b> (tela, cuero, malla o placas) y de <b>arma</b>. Los <b>abalorios</b> los lleva cualquiera. Rangos: <span class="r1">común</span>, <span class="r2">raro</span>, <span class="r3">épico</span> y <span class="r4">legendario</span> (solo de jefes).',
   terrenos:'El terreno donde está el <b>defensor</b> le da DEF y EVA. El terreno donde está el <b>atacante</b> puede darle acierto o alcance. MOV es lo que cuesta entrar en la casilla. Las casillas de <b>interior</b> (suelo, alfombra, estrado, puerta, columna, brasero y muro) aparecen en las guaridas de los jefes, las ruinas 🏰 y los asedios.',
   enemigos:'Cada región tiene sus propios enemigos y su jefe. Estadísticas a nivel 1: los enemigos <b>se hacen más fuertes</b> a medida que avanzas de etapa.',
-  heroes:'Contrata héroes en la taberna con tu oro. Cada clase tiene una <b>habilidad</b> que se recarga tras usarla. Al <b>nivel 10 y 20</b> pueden <b>evolucionar</b> en las <b>tabernas 🍺</b> del mapa pagando oro (allí también se curan). El <b>mercader 🧳</b> vende pociones: el botón <b>Objeto</b> las usa en combate y gasta la acción del héroe. Si un héroe cae, lo pierdes para siempre. Hay <b>6 héroes secretos</b>: solo verás su silueta y el reto para desbloquearlos.',
+  heroes:'Contrata héroes en la taberna con tu oro. Cada clase tiene una <b>habilidad</b> que se recarga tras usarla. Al <b>nivel 10 y 20</b> pueden <b>evolucionar</b> en las <b>tabernas 🍺</b> del mapa pagando oro (allí también se curan). El <b>mercader 🧳</b> vende pociones: el botón <b>Objeto</b> las usa en combate y gasta la acción del héroe. Si un héroe cae, lo pierdes para siempre. Hay <b>'+Object.values(CLASSES).filter(c=>c.secret).length+' héroes secretos</b>: solo verás su silueta y el reto para desbloquearlos.',
 };
 const rngTxt=r=>r[0]===r[1]?`${r[0]}`:`${r[0]}-${r[1]}`;
 const statTags=c=>[['',`PV ${c.hp}`],['',`ATQ ${c.atk}`],['',`DEF ${c.def}`],['',`MOV ${c.mov}`],['',`ALC ${rngTxt(c.rng)}`],['',`EVA ${c.eva}%`],['',`CRÍT ${c.crit}%`]];
