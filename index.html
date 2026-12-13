@@ -455,6 +455,7 @@ h3{color:#d2bd92}
       <div class="sndrow"><button class="btn alt" id="mSfx">Efectos: Sí</button><input type="range" id="mSfxV" min="0" max="100" aria-label="Volumen de los efectos"></div>
       <div class="sndrow"><button class="btn alt" id="mTips">Consejos: Sí</button><button class="btn alt" id="mVib">Vibración: Sí</button></div>
       <div class="sndrow"><button class="btn alt" id="mBig">Texto: Normal</button><button class="btn alt" id="mCb">Daltónicos: No</button></div>
+      <div class="sndrow"><button class="btn alt" id="mGfx">Gráficos: Auto</button><span class="note" id="mGfxN"></span></div>
       <button class="btn alt" id="mQuit">Guardar y salir al menú principal</button>
       <button class="btn red" id="mAbandon">Salir sin guardar</button>
       <p class="note" id="mNote"></p>
@@ -957,6 +958,9 @@ function areaCells(shape,x,y){const c=shape==='square'?[-1,0,1].flatMap(dy=>[-1,
 // ================= dibujo de personajes =================
 const SK=5, OFF=4, PI=Math.PI;
 let K=3; // resolución del tablero (píxeles por unidad)
+// gráficos: «auto» pasa solo a ahorro si el móvil no llega a ~35 fps en combate
+const PERF={mode:(()=>{try{return localStorage.getItem('cda_gfx')||'auto'}catch(e){return'auto'}})(),slow:(()=>{try{return localStorage.getItem('cda_gfxslow')==='1'}catch(e){return false}})(),acc:0,n:0,bad:0};
+const LOWFX=()=>PERF.mode==='ahorro'||(PERF.mode==='auto'&&PERF.slow);
 const LOOK0={skin:'#f0c090',hair:'#5a3a22',hairStyle:'short',top:'#888888',top2:'#555555',pants:'#444455',boots:'#3a2a1a',eyes:'#2a1e2e',extras:[]};
 function shade(hex,a){const n=parseInt(hex.slice(1,7),16);let r=n>>16,gg=n>>8&255,b=n&255;const t=a<0?0:255,p=Math.abs(a);r=Math.round((t-r)*p+r);gg=Math.round((t-gg)*p+gg);b=Math.round((t-b)*p+b);return`rgb(${r},${gg},${b})`}
 function hgrad(g,c,x0,x1){const gr=g.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,shade(c,.22));gr.addColorStop(.5,c);gr.addColorStop(1,shade(c,-.28));return gr}
@@ -3916,7 +3920,7 @@ function fitBoard(){
   const ah=sc.clientHeight-16-$('.hud').offsetHeight-Math.max(pmin,P.offsetHeight)-16-8;
   const s=Math.max(.5,Math.min(aw/(COLS*T),64/T,ah/(T*Math.min(ROWS,9))));
   // el lienzo se dibuja a la resolución exacta de la pantalla (sin reescalar) para que el pixel art se vea nítido
-  const dpr=window.devicePixelRatio||1,nk=Math.max(1,Math.floor(s*dpr*2)/2),css=nk/dpr;
+  const dpr=Math.min(window.devicePixelRatio||1,LOWFX()?1.5:4),nk=Math.max(1,Math.floor(s*dpr*2)/2),css=nk/dpr;
   VIEW_H=Math.min(ROWS*T,Math.max(T*6,Math.floor(ah/css)));
   board.style.width=(COLS*T*css)+'px';board.style.height=(Math.round(VIEW_H*nk)/dpr)+'px';
   if(nk!==K||board.width!==COLS*T*nk||board.height!==Math.round(VIEW_H*nk)){K=nk;board.width=COLS*T*K;board.height=Math.round(VIEW_H*K)}
@@ -3944,7 +3948,10 @@ function lavaFx(g,x,y,now,tx,ty){
 }
 const LIGHT={pradera:['rgba(255,236,180,.12)','rgba(20,40,100,.14)'],cienaga:['rgba(200,230,160,.05)','rgba(10,30,24,.26)'],tundra:['rgba(255,255,255,.12)','rgba(60,90,160,.16)'],desierto:['rgba(255,214,140,.16)','rgba(130,60,20,.14)'],costa:['rgba(220,250,255,.1)','rgba(10,50,90,.18)'],volcan:['rgba(30,8,10,.22)','rgba(255,70,20,.18)']};
 function render(now){
-  const dt=Math.min(60,now-(render.last||now));render.last=now;
+  const lo=LOWFX();if(lo&&now-(render.drawn||0)<30){requestAnimationFrame(render);return}render.drawn=now;
+  const rawDt=now-(render.last||now),dt=Math.min(60,rawDt);render.last=now;
+  if(!lo&&PERF.mode==='auto'&&B&&!$('#s-battle').hidden&&!document.hidden&&rawDt<250){PERF.acc+=rawDt;if(++PERF.n>=120){PERF.bad=PERF.acc/PERF.n>28?PERF.bad+1:0;PERF.acc=PERF.n=0;
+    if(PERF.bad>=2){PERF.slow=true;try{localStorage.setItem('cda_gfxslow','1')}catch(e){}gfxLabel();fitBoard();toast('Gráficos en modo ahorro para que el juego vaya más fluido (se cambia en el menú)')}}}
   stepTweens(now);
   drawParade(now);
   if(B&&!$('#s-battle').hidden){
@@ -3958,13 +3965,14 @@ function render(now){
     if(!B.map){B.props=[];B.map=pxMap(B.m,B.v,B.seed,B.biome,B.props,B.th)}
     g.imageSmoothingEnabled=false;g.drawImage(B.map,0,0,W,ROWS*T);g.imageSmoothingEnabled=true;
     const y0=Math.max(0,Math.floor(cam.y/T)-1),y1=Math.min(ROWS-1,Math.ceil((cam.y+VHz)/T)+1);
-    for(let y=y0;y<=y1;y++)for(let x=0;x<COLS;x++){const t=B.m[y][x];if(t==='w'||t==='h')pxWaterFx(g,x,y,now,B.v[y][x]);else if(t==='l')pxLavaFx(g,x,y,now)}
+    if(!lo)for(let y=y0;y<=y1;y++)for(let x=0;x<COLS;x++){const t=B.m[y][x];if(t==='w'||t==='h')pxWaterFx(g,x,y,now,B.v[y][x]);else if(t==='l')pxLavaFx(g,x,y,now)}
     // árboles mecidos por el viento
     const gust=.5+.5*Math.sin(now/2600)*Math.sin(now/1700);
-    for(const p of B.props){if(p.y<cam.y-4||p.y-28>cam.y+VHz||p.x<cam.x-16||p.x-16>cam.x+VWz)continue;const sk=Math.round((Math.sin(now/950+p.ph)*.022+gust*.03)*(B.biome==='volcan'?.4:1)*54)/54;
+    if(lo){g.imageSmoothingEnabled=false;for(const p of B.props){if(p.y<cam.y-4||p.y-28>cam.y+VHz||p.x<cam.x-16||p.x-16>cam.x+VWz)continue;g.drawImage(p.c,p.x-16,p.y-27,32,32)}}
+    else for(const p of B.props){if(p.y<cam.y-4||p.y-28>cam.y+VHz||p.x<cam.x-16||p.x-16>cam.x+VWz)continue;const sk=Math.round((Math.sin(now/950+p.ph)*.022+gust*.03)*(B.biome==='volcan'?.4:1)*54)/54;
       g.save();g.translate(p.x,p.y);g.transform(1,0,-sk,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(p.c,-16,-27,32,32);g.restore()}g.imageSmoothingEnabled=true;
     // fuegos de antorchas y braseros
-    if(B.map.lights&&B.map.lights.length){g.save();g.globalCompositeOperation='lighter';
+    if(B.map.lights&&B.map.lights.length){g.save();g.globalCompositeOperation='lighter';if(!lo)
       for(const L of B.map.lights){if(L.y<cam.y-30||L.y>cam.y+VHz+30)continue;const f=.75+.25*Math.sin(now/90+L.x)*Math.sin(now/137+L.y),r=(L.k==='torch'?16:24)*f,
         gr=g.createRadialGradient(L.x,L.y+(L.k==='torch'?3:4),0,L.x,L.y+(L.k==='torch'?3:4),r*1.9);gr.addColorStop(0,L.ice?`rgba(150,210,255,${.34*f})`:`rgba(255,170,70,${.34*f})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(L.x-r*2,L.y-r*2,r*4,r*4)}
       g.restore();
@@ -4047,9 +4055,9 @@ function render(now){
     // --- capa de pantalla (no se mueve con la cámara) ---
     g.setTransform(K,0,0,K,0,0);
     const AK=ambKey();if(!B.amb)B.amb=ambInit(AK);
-    ambDraw(g,B.amb,AK,dt,W,VH,1.5,now);
-    if(B.rev)revDraw(g,dt,W,VH,now);
-    const vg=g.createRadialGradient(W/2,VH/2,Math.min(W,VH)*.42,W/2,VH/2,Math.max(W,VH)*.72);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,20,.34)');g.fillStyle=vg;g.fillRect(0,0,W,VH);
+    if(!lo)ambDraw(g,B.amb,AK,dt,W,VH,1.5,now);
+    if(B.rev)revDraw(g,dt,W,VH,now,lo);
+    if(!lo){const vg=render.vg&&render.vgW===W&&render.vgH===VH?render.vg:(render.vgW=W,render.vgH=VH,render.vg=(()=>{const v=g.createRadialGradient(W/2,VH/2,Math.min(W,VH)*.42,W/2,VH/2,Math.max(W,VH)*.72);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,20,.34)');return v})());g.fillStyle=vg;g.fillRect(0,0,W,VH)}
     // barra de desplazamiento con las tropas y avisos de enemigos fuera de vista
     if(camMaxX()>0){const tot=COLS*T,by=VH-2.6,tw=W-8;
       g.fillStyle='rgba(8,10,22,.5)';g.beginPath();g.roundRect(4,by-1.3,tw,2.6,1.3);g.fill();
@@ -4101,13 +4109,13 @@ function revNew(k,init){const r=FXR,y0=init?r():-.03;
     case'ember':return{k:'ember',x:r(),y:init?r():1.03,vx:.00002,vy:-(.00008+r()*.0001),s:.5+r()*.7,ph:r()*6};
     default:return{k:'ash',x:r(),y:y0,vx:.000012,vy:.00002+r()*.00003,s:.4+r()*.5,ph:r()*6};
   }}
-function revDraw(g,dt,w,h,now){const F=REV_FX[B.rev];if(!F)return;
+function revDraw(g,dt,w,h,now,lo){const F=REV_FX[B.rev];if(!F)return;
   if(!B.ramb||B.ramb.k!==B.rev){B.ramb={k:B.rev,l:[]};for(let i=0;i<F.n;i++)B.ramb.l.push(revNew(F.k,true))}
   if(F.tint){g.fillStyle=F.tint;g.fillRect(0,0,w,h)}
   if(B.rev==='llamas'){const gr=g.createLinearGradient(0,h,0,h*.45);gr.addColorStop(0,`rgba(255,90,20,${.22+.06*Math.sin(now/180)})`);gr.addColorStop(1,'rgba(255,90,20,0)');g.fillStyle=gr;g.fillRect(0,h*.45,w,h*.55)}
   if(B.rev==='eclipse'){const cx=w*.82,cy=h*.13,R=9;g.fillStyle='rgba(255,90,60,.18)';g.beginPath();g.arc(cx,cy,R*1.9,0,2*PI);g.fill();g.fillStyle='rgba(255,180,120,.85)';g.beginPath();g.arc(cx,cy,R*1.08,0,2*PI);g.fill();g.fillStyle='#08040c';g.beginPath();g.arc(cx,cy,R,0,2*PI);g.fill()}
   const L=B.ramb.l;
-  for(let i=0;i<L.length;i++){const p=L[i],t=now/1000+p.ph;
+  for(let i=0;i<(lo?Math.min(L.length,16):L.length);i++){const p=L[i],t=now/1000+p.ph;
     if(p.k==='gnat'){p.x=p.cx+Math.sin(t*3.1)*.03+Math.sin(t*.4)*.05;p.y=p.cy+Math.cos(t*2.7)*.025;const X=p.x*w,Y=p.y*h;g.fillStyle='rgba(30,36,20,.8)';g.fillRect(X,Y,p.s*1.4,p.s*1.4);continue}
     p.x+=p.vx*dt;p.y+=p.vy*dt+(p.k==='blizz'?Math.sin(t*2)*.00004*dt:0);
     if(p.x<-.3||p.x>1.35||p.y<-.05||p.y>1.05){L[i]=revNew(F.k,false);continue}
@@ -4401,7 +4409,7 @@ function drawScene(now){
       const n=f.claw?3:1;for(let j=0;j<n;j++){g.lineWidth=S*(f.claw?.5:1.3)*(1-t*.5);g.beginPath();g.arc(-S*2+j*S*1.6,0,S*(f.claw?7:9),-1.3+t*.4,-1.3+t*.4+Math.min(2.4,t*6))
         ;g.stroke()}g.restore()}
     else if(f.k==='ring'){g.save();g.globalAlpha=1-t;g.strokeStyle=f.c;g.lineWidth=S*(1.2-t);g.shadowColor=f.c;g.shadowBlur=S*2;g.beginPath();g.arc(f.x,f.y,S*(2+t*12),0,2*PI);g.stroke();g.restore()}}
-  ambDraw(g,SC.amb,ambKey(),dt,W,GY+S*6,S*.55,now);
+  if(!LOWFX())ambDraw(g,SC.amb,ambKey(),dt,W,GY+S*6,S*.55,now);
   g.restore();
   sceneHud(g);
   for(let i=SC.floats.length-1;i>=0;i--){const f=SC.floats[i],t=(now-f.t0)/f.dur;if(t>1){SC.floats.splice(i,1);continue}const pop=t<.12?.5+t/.12*.5:1;g.globalAlpha=t>.7?(1-t)/.3:1;sTxt(g,f.text,f.x,f.y-t*S*5,f.col,f.size*pop);g.globalAlpha=1}
@@ -4409,6 +4417,9 @@ function drawScene(now){
   g.font='700 11px Nunito, system-ui, sans-serif';g.textAlign='right';g.textBaseline='top';g.fillStyle=`rgba(255,255,255,${SC.speed>1.5?.35:.6})`;g.fillText(SC.speed>1.5?'»» acelerando':'Toca para acelerar',W-10,10);
   if(SC.flash>0){g.fillStyle=`rgba(255,255,255,${SC.flash})`;g.fillRect(0,0,W,H)}
 }
+function gfxLabel(){$('#mGfx').textContent='Gráficos: '+({auto:'Auto',alto:'Altos',ahorro:'Ahorro'}[PERF.mode]);$('#mGfxN').textContent=PERF.mode==='auto'?(PERF.slow?'Ahora en ahorro: el móvil iba justo.':'Bajan solos si el móvil va lento.'):PERF.mode==='ahorro'?'30 fps, sin partículas ni agua animada.':'Todo al máximo, siempre.'}
+gfxLabel();
+$('#mGfx').onclick=()=>{PERF.mode={auto:'alto',alto:'ahorro',ahorro:'auto'}[PERF.mode];if(PERF.mode!=='ahorro'){PERF.slow=false;PERF.bad=PERF.acc=PERF.n=0;try{localStorage.removeItem('cda_gfxslow')}catch(e){}}try{localStorage.setItem('cda_gfx',PERF.mode)}catch(e){}gfxLabel();if(B&&!$('#s-battle').hidden)fitBoard()};
 function animLabel(){$('#mAnim').textContent='Escenas de cerca: '+(ANIM_ON?'Sí':'No')}
 animLabel();
 function optLabel(){$('#mVib').textContent='Vibración: '+(OPT.vib?'Sí':'No');$('#mBig').textContent='Texto: '+(OPT.big?'Grande':'Normal');$('#mCb').textContent='Daltónicos: '+(OPT.cb?'Sí':'No')}
