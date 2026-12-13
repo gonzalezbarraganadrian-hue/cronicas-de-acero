@@ -29,6 +29,8 @@ El juego es una app web instalable: con `manifest.webmanifest`, iconos (`icons/`
    - **iPhone (Safari):** botón Compartir → *Añadir a pantalla de inicio*.
 3. Se abre a pantalla completa con su icono, como una app más, y funciona sin internet.
 
+Si la dirección da error 404 justo después de activarlo, espera uno o dos minutos: GitHub tarda en publicar la primera vez. El estado se ve en la pestaña **Actions** del repositorio (tarea «pages build and deployment»).
+
 **Actualizaciones:** cada vez que se publica una versión nueva, sube el número de `VERSION` en `sw.js` (p. ej. `cda-v42` → `cda-v43`). La app la descarga por detrás y muestra «✨ Hay una versión nueva · Actualizar». Si se olvida subir el número, la página igualmente se renueva en la siguiente apertura. Las partidas guardadas **no se pierden** al actualizar: viven en el almacenamiento del navegador, no en el archivo del juego (los cambios en el juego leen las partidas antiguas sin problema).
 - **Primera partida guiada:** diez consejos cortos que salen una sola vez, justo cuando hacen falta (primer combate, terreno, mapa, campamento, taberna, primer jefe, ruinas, noche y niebla, campeones, compañeros). Se apagan con «No mostrar más consejos» o desde ☰ → Consejos (al volver a encenderlos empiezan de nuevo).
 - **Toques rápidos:** con un héroe seleccionado, toca un **enemigo** y se marca en dorado la mejor casilla desde la que golpearle (terreno, cobertura, alcance) con el daño, el acierto y el crítico previstos; **otro toque sobre el enemigo** y el héroe va y ataca. **Doble toque sobre el propio héroe** (o sobre su casilla tras moverse): esperar. En la fase de ataque, tocar dos veces a un enemigo en rojo le ataca.
