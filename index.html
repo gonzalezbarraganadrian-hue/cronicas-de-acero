@@ -508,6 +508,7 @@ h3{color:#d2bd92}
     <div class="parch chron" id="overChron"></div>
     <button class="btn alt" id="bShare" hidden>📤 Compartir el reto del día</button>
     <button class="btn" id="bAgain">Nueva partida</button>
+    <button class="btn alt" id="bOverTitle">Menú principal</button>
   </section>
 </div>
 
@@ -541,7 +542,7 @@ const TIPS={
   ruins:['Las ruinas','<p>Termina el movimiento sobre un <b>cofre</b> para abrirlo. Cuidado con las <b>trampas</b> ocultas.</p><p>Si ves una <b>reja</b>, busca la <b>palanca</b>: abre la cámara del tesoro y desarma las trampas.</p>'],
   wx:['El tiempo','<p>🌙 De <b>noche</b> solo ves a los enemigos que están a 3 casillas de tus héroes. 🌫 Con <b>niebla</b>, los ataques a distancia pierden 1 de alcance.</p>'],
   elite:['Campeones','<p>Algunos enemigos son <b>campeones</b>: llevan iconos sobre la cabeza con sus rasgos.</p><p>🩸 Vampírico · ⚡ Veloz · 🛡 Blindado (mitad de daño a distancia) · 💥 Explosivo al morir · 👑 Capitán (+2 ATQ a los suyos cerca). Tócalos para leer lo que hacen.</p>'],
-  bond:['Compañeros de armas','<p>Dos héroes que luchan <b>juntos y pegados</b> en varias batallas se hacen <b>compañeros</b> 🤝: cuando están al lado, ganan +1 DEF y +5% de crítico.</p><p>Si uno cae, el otro entra en <b>duelo</b>: más ataque, menos defensa, durante el resto del combate.</p>'],
+  bond:['Compañeros de armas','<p>Dos héroes que luchan <b>juntos y pegados</b> en varias batallas se hacen <b>compañeros</b> 🤝: cuando están al lado, ganan +1 DEF y +5% de crítico, y a menudo <b>se suman a los ataques del otro</b> con medio golpe.</p><p>Si uno cae, el otro entra en <b>duelo</b>: más ataque, menos defensa, durante el resto del combate.</p>'],
 };
 let TIP_ON=true,TIP_SEEN={};try{TIP_ON=localStorage.getItem('cda_tipon')!=='off';TIP_SEEN=JSON.parse(localStorage.getItem('cda_tips')||'{}')}catch(e){}
 function tip(k){if(!TIP_ON||TIP_SEEN[k]||!TIPS[k]||window.NO_STORY)return Promise.resolve();TIP_SEEN[k]=1;try{localStorage.setItem('cda_tips',JSON.stringify(TIP_SEEN))}catch(e){}
@@ -2337,7 +2338,7 @@ const epiTag=u=>u.epi?` <span class="epi">«${u.epi}»</span>`:'';
 const EPITHETS=[
   {n:'Ruina de Reyes',r:9,ok:s=>s.bk>=3,why:'por derribar a tres jefes'},
   {n:'Mano de Hierro',r:8,ok:s=>s.k>=50,why:'por sus cincuenta enemigos abatidos'},
-  {n:'Brazo Hermano',r:5,ok:s=>(s.jt||0)>=8,why:'por sumarse a ocho ataques de sus compañeros'},
+  {n:'Brazo Hermano',r:5,ok:s=>(s.jt||0)>=5,why:'por sumarse a cinco ataques de su compañero de armas'},
   {n:'Matagigantes',r:7,ok:s=>s.bk>=1,why:'por asestar el golpe final a un jefe'},
   {n:'Luz del Camino',r:7,ok:s=>s.hl>=400,why:'por las muchas heridas que cerró'},
   {n:'Siete Vidas',r:6,ok:s=>s.cl>=2,why:'por salir con vida de lo imposible, una y otra vez'},
@@ -3439,9 +3440,9 @@ async function attack(a,d,o={}){
   if(!ANIM_ON||SC.on)camFollow((a.x+d.x)/2,(a.y+d.y)/2);
   const sc=await sceneOpen(a,d);
   await strike(a,d,o);
-  // ataque en pareja: un héroe pegado al objetivo puede sumarse con un golpe a media fuerza (más a menudo si son compañeros de armas)
-  if(a.team==='p'&&!a.summon&&!d.dead&&!a.dead&&!o.noJoint){const mates=B.units.filter(q=>q!==a&&!q.dead&&q.team==='p'&&!q.summon&&man(q,d)===1&&canHit(q,d));
-    const q=mates.find(m=>m.id===a.bond)||mates[0];if(q&&Math.random()<(q.id===a.bond?.5:.3)){const jt=q.id===a.bond?'🤝 ¡JUNTOS!':'¡A UNA!';float(q,jt,'#9fe0ff',7);stat(q,'jt');await wait(220);
+  // ataque en pareja: solo el compañero de armas, si está pegado al atacante (también en diagonal) y alcanza al enemigo, se suma con medio golpe
+  if(a.team==='p'&&!a.summon&&!d.dead&&!a.dead&&!o.noJoint&&a.bond){const q=B.units.find(m=>m.id===a.bond&&m!==a&&!m.dead&&m.team==='p'&&!m.summon&&Math.max(Math.abs(m.x-a.x),Math.abs(m.y-a.y))===1&&canHit(m,d));
+    if(q&&Math.random()<.6){const jt=q.id===a.bond?'🤝 ¡JUNTOS!':'¡A UNA!';float(q,jt,'#9fe0ff',7);stat(q,'jt');await wait(220);
       // con la escena de cerca abierta, el compañero entra en ella para que su golpe se vea (antes pegaba en el tablero, tapado)
       if(sc&&await sceneSwap(q,d,{mult:.5}))sFloat(SC.R.home,SC.GY-SC.S*31,jt,'#9fe0ff',24);
       await strike(q,d,{mult:.5});if(B)B.joints=(B.joints||0)+1;
@@ -4536,7 +4537,7 @@ const LORD_TX={
     lost:['He muerto hace tres mil años, y unas cuantas veces más desde entonces. Una más no me asusta.',
           'Ah, la compañía que vuelve. Siempre vuelve. Igual que yo.'],
     fall:['El libro... buscad el libro... el que escribe vuestras hazañas... no es vuestro amigo...',
-          'Mi esquirla. La última antes del fuego. Allí os espera quien lo empezó todo.']},
+          'Mi esquirla. Aún os queda el mar, y después el fuego. Allí os espera quien lo empezó todo.']},
   capitan:{
     meet:['Bienvenidos a bordo, marineros de agua dulce. Mi barco se hundió con la quinta esquirla en la bodega, y desde entonces nadie baja a la playa sin pagar el peaje.',
           'Oíd la marea, {h}. Cada ola trae a uno de los míos de vuelta. ¿Cuántos de los vuestros sabrán nadar con la armadura puesta?'],
@@ -4547,8 +4548,8 @@ const LORD_TX={
     fall:['El mar... por fin... me deja dormir... Decidle al Cronista... que su tinta... también se moja.',
           'Coged la esquirla. Pesa como un ancla. Y os hundirá igual, si no tenéis cuidado.']},
   demonio:{
-    meet:['¡Por fin! Cuatro esquirlas. Yo soy el fuego de la Forja, el que templó la corona. Traédmelas... y os dejaré arder deprisa.',
-          'Huelo el acero en vuestras bolsas. Cuatro pedazos de corona que gritan por volver a ser uno. ¿No los oís?'],
+    meet:['¡Por fin! Cinco esquirlas. Yo soy el fuego de la Forja, el que templó la corona. Traédmelas... y os dejaré arder deprisa.',
+          'Huelo el acero en vuestras bolsas. Cinco pedazos de corona que gritan por volver a ser uno. ¿No los oís?'],
     won:['La {prev} llegó con cinco esquirlas. De ellos quedan cenizas y una página en blanco. ¿Sabéis quién escribió la siguiente? Vosotros, ahora mismo.',
          'Cada vez que una compañía arde aquí, el Cronista moja la pluma y empieza otra vez. ¿Nunca os lo habéis preguntado?'],
     lost:['Me apagasteis una vez. ¿Y qué? El fuego vuelve siempre que alguien escribe la palabra «fuego».',
@@ -5041,7 +5042,7 @@ function renderGuide(tab){
     sec('En combate');
     row('⚔','Ir y atacar','Toca dos veces a un enemigo: el héroe se acerca y ataca. Si ya le alcanza desde su sitio, ataca sin moverse. Los que pegan a 2 casillas se quedan a 2 para no recibir contraataque.');
     row('⇅','Despliegue','Antes del primer turno puedes recolocar a la compañía en las filas de abajo: toca un héroe y luego una casilla azul o a otro héroe.');
-    row('🤝','Ataques en pareja','Un aliado pegado al objetivo puede sumarse con medio golpe, más a menudo si son compañeros de armas.');
+    row('🤝','Ataques en pareja','Si un héroe ataca con su compañero de armas pegado a él (también en diagonal) y el compañero alcanza al enemigo, a menudo se suma con medio golpe.');
     row('😨','Contra el atasco','En el turno 15 el enemigo flaquea: no se cura y pierde 2 DEF. En el turno 20 se retiran todos menos el jefe, que desde entonces pierde un 8% de vida cada turno.');
     row('🩹','Heridas (solo Fácil)','Un héroe que cae queda herido y sale del combate. Si vuelve a caer antes de pasar por una taberna, muere.');
     sec('Eventos de región (+50% de oro)');L.insertAdjacentHTML('beforeend','<p class="note" style="margin:0 2px 6px">Como mucho uno por región. Cambian las reglas de un combate al aire libre.</p>');
@@ -5242,6 +5243,7 @@ function openDiff(){modeUI();steelUI();const box=$('#dfO');box.innerHTML='';
   $('#diffModal').hidden=false}
 $('#dfX').onclick=()=>$('#diffModal').hidden=true;
 $('#bAgain').onclick=()=>$('#bNew').onclick();
+$('#bOverTitle').onclick=()=>{sfx('click');toTitle()};
 document.fonts&&document.fonts.load('900 8px Nunito').catch(()=>{});
 refreshTitle();
 requestAnimationFrame(render);
