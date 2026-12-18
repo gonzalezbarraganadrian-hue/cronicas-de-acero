@@ -120,6 +120,7 @@ Entre el Desierto y el Volcán está la **Costa de los Naufragios** (etapas 41�
 
 ## Combate
 
+- **Registro del combate 📜:** el botón 📜 de arriba (junto al menú) abre lo que ha pasado en **esta** batalla, turno a turno: cada golpe con su daño y la vida que le queda al objetivo, los fallos con su probabilidad de acierto, críticos, contraataques (↩), ataques en pareja (🤝), curas, habilidades, quemaduras, veneno y trampas, caídas y los avisos (eventos, refuerzos, marea…). Se vacía al empezar cada combate; lo importante de la partida sigue yendo a la Crónica.
 - **Despliegue:** antes del primer turno se puede recolocar a la compañía en las tres filas de abajo.
 - **Ataques en pareja:** solo entre **compañeros de armas** 🤝. Si un héroe ataca con su compañero pegado a él (también en diagonal) y el compañero alcanza al enemigo desde donde está, en un 60% de los ataques se suma con medio golpe. Antes podía sumarse cualquier aliado pegado al enemigo, aunque estuviera al otro lado y no tuviera nada que ver con el atacante. Con las escenas de cerca activadas, el compañero entra en la escena para dar su golpe. En el simulador la dificultad no cambia (Normal: 67% pasa el primer jefe, igual que antes).
 - **Misiones ⚑** (nuevo lugar del mapa). Cumplir el objetivo da +60% de oro y una recompensa propia:
