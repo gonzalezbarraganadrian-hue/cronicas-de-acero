@@ -3734,10 +3734,17 @@ async function enemyAct(e){
   let best=null;
   // chamanes: curar
   if(e.heals&&!B.demor){for(const k of tiles){const x=k%COLS,y=k/COLS|0;for(const a of enemies()){if(a.hp>=a.mhp*.7)continue;const d=Math.abs(a.x-x)+Math.abs(a.y-y);if(d<=2){const s=(a.mhp-a.hp)+30;if(!best||s>best.s)best={s,k,t:a,heal:true}}}}}
-  for(const k of tiles){const x=k%COLS,y=k/COLS|0;
-    for(const p of players()){const d=Math.abs(p.x-x)+Math.abs(p.y-y);const er=rngOf(e,x,y);if(d<er[0]||d>er[1]||(d>1&&!los(x,y,p.x,p.y)))continue;
-      const f=forecast(e,p);let s=f.dmg*f.hit/100+(f.dmg>=p.hp?40:0)+(1-p.hp/p.mhp)*6+terrAt(x,y).def*.8-(terrAt(x,y).dmg||0)*60;
-      {const pr=rngOf(p);if(p.atk>0&&d>=pr[0]&&d<=pr[1]&&(d<2||los(p.x,p.y,x,y))){const c=forecast(p,e,{},x,y);s-=c.dmg*c.hit/100*.45}}
+  // cada casilla desde la que puede golpear se puntúa: daño esperado, rematar (sobre todo a quien cura), cebarse con el herido,
+  // cobertura del terreno, no pisar lava ni veneno, y no exponerse: el contraataque (más aún si sería mortal) y,
+  // para arqueros, magos y chamanes, no quedarse pegado a los héroes
+  const sup=u=>!u.summon&&(u.heals||[u.abil,u.abil2].some(k=>k&&ABIL[k]&&ABIL[k].tgt==='ally'));
+  const ranged=e.rng[1]>=2,frag=ranged||e.heals,pl=players(),melee=pl.filter(p=>!p.summon&&p.atk>0&&rngOf(p)[0]<=1);
+  for(const k of tiles){const x=k%COLS,y=k/COLS|0,tt=terrAt(x,y);
+    const adj=frag&&!e.boss?melee.filter(p=>Math.abs(p.x-x)+Math.abs(p.y-y)===1).length:0;
+    for(const p of pl){const d=Math.abs(p.x-x)+Math.abs(p.y-y);const er=rngOf(e,x,y);if(d<er[0]||d>er[1]||(d>1&&!los(x,y,p.x,p.y)))continue;
+      const f=forecast(e,p),kill=f.dmg>=p.hp,pk=f.hit/100;
+      let s=f.dmg*pk+(kill?(40+(sup(p)?12:0))*pk:0)+(1-p.hp/p.mhp)*9+(sup(p)?4:0)-(p.summon&&!kill?4:0)+tt.def*.8+(tt.avo||0)*.04-(tt.dmg||0)*60-adj*3;
+      {const pr=rngOf(p);if(p.atk>0&&!(kill&&pk>=.9)&&d>=pr[0]&&d<=pr[1]&&(d<2||los(p.x,p.y,x,y))){const c=forecast(p,e,{},x,y),cp=(kill?1-pk:1)*c.hit/100;s-=c.dmg*cp*.45+(c.dmg>=e.hp&&!e.boss?18*cp:0)}}
       if(!best||s>best.s)best={s,k,t:p}}}
   await wait(220);
   if(best){
@@ -3746,7 +3753,12 @@ async function enemyAct(e){
     if(best.heal)await heal(e,best.t,10+e.lvl);else await attack(e,best.t);
   }else{
     const df=distField(e);let bk=key(e.x,e.y),bd=df[bk];
-    const hz=k=>(TERR[B.m[k/COLS|0][k%COLS]].dmg||0)*30;bd+=hz(bk);for(const k of tiles){const sc=df[k]+hz(k);if(sc<bd||(sc===bd&&res.get(k).c<res.get(bk).c)){bd=sc;bk=k}}
+    // al acercarse sin poder atacar: evita lava y veneno y, a igual distancia o casi, prefiere bosques y colinas
+    const hz=k=>{const t=TERR[B.m[k/COLS|0][k%COLS]];return(t.dmg||0)*30-(t.def||0)*.6-Math.max(0,t.avo||0)*.03};bd+=hz(bk);for(const k of tiles){const sc=df[k]+hz(k);if(sc<bd||(sc===bd&&res.get(k).c<res.get(bk).c)){bd=sc;bk=k}}
+    // en los primeros turnos no se mete solo en el alcance de los héroes: espera en el borde a que lleguen los demás y atacan juntos
+    if(!e.boss&&!e.lead&&!e.wild&&B.turn<=3&&!B.demor){const Z=heroThreat(),ck=key(e.x,e.y);
+      const near=k=>enemies().some(o=>o!==e&&!o.obj&&Math.abs(o.x-k%COLS)+Math.abs(o.y-(k/COLS|0))<=2);
+      if(Z.has(bk)&&!near(bk)){let ak=null,ad=1e9;for(const k of[ck,...tiles]){if(Z.has(k)||df[k]>df[ck])continue;const sc=df[k]+hz(k);if(sc<ad){ad=sc;ak=k}}if(ak!==null){bk=ak;if(bk===ck)float(e,'…','#ffb0a0',6)}}}
     if(bk!==key(e.x,e.y))await moveAlong(e,res,bk);
   }
   await wait(120);B.sel=null;
@@ -3848,6 +3860,8 @@ async function onTap(x,y){
   else{B.sel=null;B.mode='idle';B.reach=null}
   renderPanel();
 }
+// casillas que los héroes pueden golpear en su próximo turno (se calcula una vez por turno enemigo)
+function heroThreat(){if(B.hthr&&B.hthr.t===B.turn)return B.hthr.s;const s=new Set();for(const p of players())if(!p.summon&&p.atk>0)for(const k of threatOf(p))s.add(k);B.hthr={t:B.turn,s};return s}
 function threatOf(e){const s=new Set();const res=reach(e);for(const k of res.keys()){if(!canEnd(e,k))continue;const x=k%COLS,y=k/COLS|0;for(const[tx,ty]of tilesInRange(x,y,rngOf(e,x,y)))if(Math.abs(tx-x)+Math.abs(ty-y)<2||los(x,y,tx,ty))s.add(key(tx,ty))}return s}
 function startTarget(k){
   const u=B.sel;B.abilMode=k;B.pending=null;
