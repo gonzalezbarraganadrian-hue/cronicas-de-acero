@@ -167,7 +167,7 @@ Cada héroe tiene un 4º hueco de equipo, **Montura**. Las monturas son difícil
 | 🐪 Camello | Desierto | 120 | +1 DEF, la arena le cuesta 1 |
 | 🐎 Caballo de las mareas | Costa | solo domándolo | +1 MOV, arena y agua poco profunda a coste 1 |
 | 🦎 Salamandra gigante | Volcán | solo domándola | +1 ATQ, cruza la lava a coste 1 y sin quemarse |
-| 🦅 Grifo | — | no se vende | +1 MOV y vuela (todo el terreno le cuesta 1). Lo suelta a veces un jefe (10%) |
+| 🦅 Grifo | — | no se vende | +1 MOV y vuela: todo el terreno le cuesta 1, cruza y se posa sobre el agua profunda (los muros y columnas siguen cerrando el paso) y no le dañan la lava ni el veneno. La Valquiria, que también vuela, cruza el agua igual. Lo suelta a veces un jefe (10%) |
 
 - **Solo valen al aire libre.** En guaridas, ruinas y asedios el jinete desmonta.
 - **Un golpe crítico recibido** tira al jinete de la silla hasta el final de ese combate.

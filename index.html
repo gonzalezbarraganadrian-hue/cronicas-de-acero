@@ -2621,7 +2621,7 @@ const GEAR={
   m_camello:{s:'montura',t:1,pr:120,ic:'🐪',n:'Camello',mdef:1,terr:'a',rg:['desierto'],d:'+1 DEF · la arena le cuesta 1'},
   m_playa:{s:'montura',t:2,pr:180,wild:1,ic:'🐎',n:'Caballo de las mareas',mmov:1,terr:'ah',rg:['costa'],d:'+1 MOV · la arena y el agua poco profunda le cuestan 1 · solo se consigue domándolo'},
   m_salam:{s:'montura',t:3,pr:280,wild:1,ic:'🦎',n:'Salamandra gigante',matk:1,terr:'l',rg:['volcan'],d:'+1 ATQ · cruza la lava a coste 1 y sin quemarse · solo se consigue domándola'},
-  m_grifo:{s:'montura',t:4,ic:'🦅',n:'Grifo',mmov:1,fly:1,d:'+1 MOV · vuela: todo el terreno le cuesta 1 · no se vende: a veces lo suelta un jefe'},
+  m_grifo:{s:'montura',t:4,ic:'🦅',n:'Grifo',mmov:1,fly:1,d:'+1 MOV · vuela: todo el terreno le cuesta 1, cruza el agua profunda y no le dañan la lava ni el veneno · no se vende: a veces lo suelta un jefe'},
 };
 // tipos de arma y armadura · m: nombre en masculino (para «arco raro», «bastón épico»)
 const GTYPE={espada:{n:'Espadas',s:'Espada',ic:'🗡️'},hacha:{n:'Hachas',s:'Hacha',ic:'🪓'},maza:{n:'Mazas',s:'Maza',ic:'🔨'},daga:{n:'Dagas',s:'Daga',ic:'🔪'},lanza:{n:'Lanzas',s:'Lanza',ic:'🔱'},punos:{n:'Puños',s:'Puños',ic:'👊'},arco:{n:'Arcos',s:'Arco',ic:'🏹',m:1},baston:{n:'Bastones',s:'Bastón',ic:'🪄',m:1},
@@ -3434,9 +3434,11 @@ function reach(u,mo){
   const res=new Map();const s=key(u.x,u.y);res.set(s,{c:0,prev:-1});
   if(u.rooted)return res;
   const mg=mntOn(u),mv=mo??(u.mov+(mg&&mg.mmov||0)+(terrAt(u.x,u.y).movB||0)+(u.team==='p'&&B.turn===1&&hasRelic('cuerno')?1:0)-(B.rev==='ventisca'&&(u.mov||0)>1?1:0));
+  // quien vuela (grifo, valquiria) cruza y se posa sobre el agua profunda; muros y columnas siguen cerrando el paso
+  const fly=!!((mg&&mg.fly)||has(u,'vuelo'));
   const q=[s];
   while(q.length){q.sort((a,b)=>res.get(a).c-res.get(b).c);const k=q.shift();const c=res.get(k).c;const x=k%COLS,y=k/COLS|0;
-    for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const t=terrAt(nx,ny);if(t.cost>=99)continue;const o=unitAt(nx,ny);if(o&&o.team!==u.team)continue;
+    for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const t=terrAt(nx,ny);if(t.cost>=99&&!(fly&&B.m[ny][nx]==='w'))continue;const o=unitAt(nx,ny);if(o&&o.team!==u.team)continue;
       const tk=B.m[ny][nx];let tc=t.cost;if(tc>1&&tk==='f'&&has(u,'bosque'))tc=1;if(u.amph&&(tk==='s'||tk==='h'))tc=1;if(u.ignis&&tk==='l')tc=1;if(has(u,'vuelo'))tc=1;if(u.kind==='carreta')tc=Math.min(tc,2);if(mg&&(mg.fly||(mg.terr&&mg.terr.includes(tk))))tc=1;
       const nc=c+tc;if(nc>mv)continue;const nk=key(nx,ny);if(!res.has(nk)||res.get(nk).c>nc){res.set(nk,{c:nc,prev:k});if(!zocAt(u,nx,ny))q.push(nk)}}}
   return res;
@@ -3821,7 +3823,7 @@ async function terrainTick(team){
     if(t.heal&&u.hp<u.mhp){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*(u.team==='p'&&hasRelic('caliz')?.4:.2)));u.hp+=h;float(u,'+'+h,'#6fd26f');burst(u.x,u.y,'#6fd26f',6);any=true}
     if(gSp(u,'regen')&&u.hp<u.mhp){const h=Math.min(u.mhp-u.hp,Math.max(3,Math.ceil(u.mhp*.08)));u.hp+=h;float(u,'+'+h+' ✚','#9fe08f');any=true}
     if(u.regen&&u.hp<u.mhp){const h=Math.min(u.mhp-u.hp,Math.ceil(u.mhp*.1));u.hp+=h;float(u,'+'+h,'#c8e080');burst(u.x,u.y,'#c8e080',6);any=true}
-    if(t.dmg&&!has(u,'vuelo')&&!(u.team==='p'&&hasRelic('salamandra'))&&!(u.amph&&B.m[u.y][u.x]==='s')&&!(u.ignis&&B.m[u.y][u.x]==='l')&&!((mntOn(u)||{}).terr||'').includes(B.m[u.y][u.x])){const d=Math.max(1,Math.ceil(u.mhp*t.dmg));u.hp=Math.max(0,u.hp-d);u.flash=performance.now()+180;const hot=t.dmg>.2;blog(`${hot?'🔥':'☣'} ${lgN(u)} sufre ${hot?'quemaduras':'el veneno'} del terreno: <b>${d}</b>`);float(u,(hot?'Quemadura ':'Veneno ')+d,hot?'#ff9a4a':'#c6e07a',7);burst(u.x,u.y,hot?'#ff7a2a':'#9ab84a',10);any=true}}
+    if(t.dmg&&!has(u,'vuelo')&&!(mntOn(u)||{}).fly&&!(u.team==='p'&&hasRelic('salamandra'))&&!(u.amph&&B.m[u.y][u.x]==='s')&&!(u.ignis&&B.m[u.y][u.x]==='l')&&!((mntOn(u)||{}).terr||'').includes(B.m[u.y][u.x])){const d=Math.max(1,Math.ceil(u.mhp*t.dmg));u.hp=Math.max(0,u.hp-d);u.flash=performance.now()+180;const hot=t.dmg>.2;blog(`${hot?'🔥':'☣'} ${lgN(u)} sufre ${hot?'quemaduras':'el veneno'} del terreno: <b>${d}</b>`);float(u,(hot?'Quemadura ':'Veneno ')+d,hot?'#ff9a4a':'#c6e07a',7);burst(u.x,u.y,hot?'#ff7a2a':'#9ab84a',10);any=true}}
   if(any)await wait(650);
   for(const u of B.units.filter(u=>u.team===team&&!u.dead&&u.hp<=0))await kill(u,null);
 }
