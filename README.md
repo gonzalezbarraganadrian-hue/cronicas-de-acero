@@ -104,6 +104,7 @@ Entre el Desierto y el Volcán está la **Costa de los Naufragios** (etapas 41�
 
 ## Progreso de los héroes
 
+- **Héroes y heroínas:** cada recluta es, al azar, héroe o heroína. El nombre sale de una lista masculina o femenina (28 y 28), y el aspecto y los textos le siguen. Las heroínas no tienen barba, llevan melena (con yelmo cerrado se les ven dos trenzas) y tienen rasgos más finos. Su clase va en femenino (Maga, Bárbara, Paladina, Suma sacerdotisa…), igual que la crónica («cayó herida», «la caballera»), el apodo «Brazo Hermana» y las charlas de la hoguera. La Valquiria siempre es heroína, y también lo son las leyendas Nyx, Ulfa, Brea y la Maestra Ascua. En la taberna ves ya el nombre y el aspecto de quien vas a contratar. En las partidas guardadas de antes, se deduce por el nombre.
 - **Talentos:** a los niveles 5, 15, 25… cada héroe elige uno de tres talentos al azar (16 en total). Hay talentos de estadísticas (+2 ATQ, +2 DEF, +8 PV, +10 EVA, +10 crítico, +1 MOV, +1 alcance) y especiales:
   - Verdugo: más daño a enemigos heridos.
   - Sed de sangre: roba vida.

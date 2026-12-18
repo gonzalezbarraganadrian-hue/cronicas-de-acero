@@ -1318,7 +1318,7 @@ function pxHeadScale(){PXR.tr(12,13.8);PXR.scl(.86);PXR.tr(-12,-13.8)}
 // pelo largo y capucha por detrás del cuerpo
 function pxBackHead(L){const X=PXR;
   if(L.head==='hood')X.fill(PXP(PXS([[7.2,15],[7.4,7.2],[8.4,4],[10.4,1.8],[12,.6]])),X.dk(L.hood,.72),{m:'y'});
-  if(L.hairStyle==='long'&&L.head!=='hood'&&L.head!=='fullhelm'){X.fill(PXP(PXS([[8,6],[7.8,15.6],[9.8,16.2],[10,10],[12,10]])),L.hair,{m:'y',n:.3});
+  if(L.hairStyle==='long'&&L.head!=='hood'&&(L.head!=='fullhelm'||L.fem)){X.fill(PXP(PXS([[8,6],[7.8,15.6],[9.8,16.2],[10,10.6],[12,10.6]])),L.hair,{m:'y',n:.3});
     for(const x of[8.6,9.4,14.6,15.4])pxLn([[x,11],[x,15.4]],L.hair,-1)}}
 // --- brazo (x0 = borde izquierdo de un brazo de 2.3 de ancho) ---
 function pxArm(L,x0,ex){const X=PXR,sl=L.bare?L.skin:L.top,w=2.3,c=x0+w/2;
@@ -1395,10 +1395,10 @@ function pxBody(L,ex,posed){const X=PXR,sk=L.skin,T=L.top,T2=L.top2,TR=PX_TR[L.k
 function pxSkull(jaw){const half=[[12,3.4],[10.3,3.5],[9.2,4.4],[8.7,6.2],[8.6,8.6]].concat({sq:[[8.8,10.6],[9.1,12],[10.2,13.1],[11.2,13.5]],pt:[[9.1,10.4],[10,12],[11.2,13.4],[11.8,13.8]],long:[[9,10.6],[9.6,12.6],[10.6,13.8],[11.4,14.2]],mid:[[9,10.6],[9.6,12.2],[10.6,13.2],[11.4,13.6]]}[jaw]);
   return half.concat(half.slice(1).reverse().map(([x,y])=>[24-x,y]))}
 // --- cabeza: cráneo, cara, pelo, barba, máscara y tocado ---
-function pxHeadF(L,ex){const X=PXR,{fill,stroke,glow}=X,px=pxBox,TR=PX_TR[L.kind]||{},jaw=PX_JAW[L.kind]||'mid';
-  const sk=L.skin,sd=X.dk(sk,.8),sd2=X.dk(sk,.62),hi=X.mix(sk,'#ffffff',.25),E=L.eyes||'#2a1e2e',hc=L.hair||'#3a2a1a',brow=X.dk(hc,.75),mouthC=X.dk(sk,.45);
+function pxHeadF(L,ex){const X=PXR,{fill,stroke,glow}=X,px=pxBox,TR=PX_TR[L.kind]||{},jaw=L.fem?'mid':PX_JAW[L.kind]||'mid';
+  const sk=L.skin,sd=X.dk(sk,.8),sd2=X.dk(sk,.62),hi=X.mix(sk,'#ffffff',.25),E=L.eyes||'#2a1e2e',hc=L.hair||'#3a2a1a',brow=L.fem?X.mix(X.dk(hc,.75),sk,.35):X.dk(hc,.75),mouthC=X.dk(sk,.45);
   const covered=PX_COVER.includes(L.head),liz=ex('crest');
-  fill(PXP([[10.8,11],[13.2,11],[13.4,14],[10.6,14]]),sd,{nl:1});
+  fill(PXP([[10.8,11],[13.2,11],[13.4,14],[10.6,14]]),L.fem?X.dk(sk,.9):sd,{nl:1});
   if(ex('ears'))for(const d of[-1,1]){fill(PXP([[12+d*3,6.8],[12+d*7.6,4.4],[12+d*3.4,10]]),sk);fill(PXP([[12+d*3.6,7.4],[12+d*6.2,5.6],[12+d*3.8,9]]),X.mix(sk,'#d06a6a',.35),{nl:1});if(TR.gob&&d>0)X.ell(17.4,7,.4,.4,PX_GOLD,{nl:1})}
   if(L.skeleton){const bone=sk,dk='#1e1a2b',bs=X.dk(bone,.75);
     fill(PXP(PXS([[12,3.2],[9.8,3.4],[8.6,5],[8.4,8.6],[9.2,10.6],[10.2,11],[10.4,13.4],[12,13.6]]).slice(0,-1)),bone,{m:'x'});
@@ -1411,7 +1411,7 @@ function pxHeadF(L,ex){const X=PXR,{fill,stroke,glow}=X,px=pxBox,TR=PX_TR[L.kind
     fill(PXP(pxSkull(jaw)),sk,{m:'x',b:.15});
     // planos: mejilla en sombra a la derecha, pómulo y frente con luz a la izquierda
     fill(PXP([[14.4,9.8],[15.4,9.2],[15.3,10.8],[14.2,12.8],[13.6,12.2],[14.2,11]]),sf,{m:'f',nl:1});
-    fill(PXP([[9.6,10.6],[10.4,11],[10.6,12.6],[9.8,12]]),X.mix(sk,'#6a4058',.14),{m:'f',nl:1});
+    if(L.fem){for(const x of[9.5,13.9])px(x,10.5,.9,.45,X.mix(sk,'#e0606a',.28))}else fill(PXP([[9.6,10.6],[10.4,11],[10.6,12.6],[9.8,12]]),X.mix(sk,'#6a4058',.14),{m:'f',nl:1});
     px(9.2,9.9,.9,.35,lt);px(10.2,5.8,1.6,.4,lt);
     if(ex('warpaint')){const wp=X.mix(sk,'#3a6ad0',.65);for(const x of[9.2,13.6])px(x,10.4,1.2,.5,wp),px(x+.4,11,.8,.5,wp);px(11.6,5.8,.8,1.6,wp)}
     if(TR.braids)for(const x of[9.4,10.6,13.4,14.6])pxMk(x,10.2,X.mix(sk,'#3a6ad0',.7),0);
@@ -1425,7 +1425,7 @@ function pxHeadF(L,ex){const X=PXR,{fill,stroke,glow}=X,px=pxBox,TR=PX_TR[L.kind
         else if(liz){px(x,8.8,w,.8,E);px(x+w/2-.2,8.8,.4,.8,'#1a1010')}
         else if(L.glow){px(x,9,w,.6,E);glow(x+w/2,9.3,1.3,E)}
         else if(XP==='atk'){px(x-.05,8.95,w+.1,.3,lid);px(x,9.25,w,.3,'#efe8e0');px(x+w/2-.25,9.2,.5,.4,E);px(x,9.55,w,.3,sf)}
-        else{px(x-.05,8.85,w+.1,.3,lid);px(x,9.15,w,.45,'#efe8e0');px(x+w/2-.25,9.1,.5,.55,E);if(HD)pxMk(x+w/2-.1,9.12,'#ffffff',2);px(x,9.7,w,.3,sf)}}
+        else{px(x-.05,8.85,w+.1,.3,lid);px(x,9.15,w,.45,'#efe8e0');px(x+w/2-.25,9.1,.5,.55,E);if(HD)pxMk(x+w/2-.1,9.12,'#ffffff',2);px(x,9.7,w,.3,sf);if(L.fem)px(x<12?x-.4:x+w+.1,8.65,.35,.35,lid)}}
       const ang=!!FOES[L.kind]||XP==='atk';
       if(liz){for(const[x,y]of[[9.6,6],[11,5.4],[13,5.4],[14.4,6],[10.2,7],[13.8,7],[9.4,11.6],[14.6,11.6]])pxMk(x,y,sk,-1)}
       else if(ang){for(const[x,y,w]of[[9.8,7.8,.8],[10.6,8.1,.8],[11.2,8.4,.6],[12.2,8.4,.6],[12.6,8.1,.8],[13.4,7.8,.8]])px(x,y,w,.5,brow)}
@@ -1436,9 +1436,9 @@ function pxHeadF(L,ex){const X=PXR,{fill,stroke,glow}=X,px=pxBox,TR=PX_TR[L.kind
       else{px(11.75,9.3,.4,1.5,lt);px(12.15,9.5,.45,1.4,sf);px(11.3,10.95,1.4,.35,sf2);px(11.4,10.95,.3,.3,sf3);px(12.4,10.95,.3,.3,sf3);px(11.75,10.5,.4,.35,X.mix(sk,'#ffffff',.5));
         if(XP)pxMouth(XP,sf3);
         else if(TR.grin){px(10.9,11.9,2.2,.5,'#f4ecd8');px(10.9,11.75,2.2,.25,sf3);px(10.7,11.6,.3,.3,sf2)}
-        else{px(11,11.95,2,.3,sf3);px(10.75,11.85,.3,.3,sf2);px(13,11.85,.3,.3,sf2);if(!ex('beard')&&!ex('mask'))px(11.3,12.3,1.4,.3,lt)}
+        else{const lip=L.fem?X.mix(sk,'#a8303e',.5):sf3;px(11,11.95,2,.3,lip);if(L.fem)px(11.2,12.25,1.6,.25,X.mix(sk,'#c0505a',.35));px(10.75,11.85,.3,.3,sf2);px(13,11.85,.3,.3,sf2);if(!ex('beard')&&!ex('mask'))px(11.3,12.3,1.4,.3,lt)}
         if(!ex('beard')&&!ex('mask'))px(11.4,12.8,1.2,.3,sf)}
-      if(TR.stubble&&!ex('beard'))for(let y=11.2;y<13.8;y+=.5)for(let x=9;x<15;x+=.5)if(X.hash(x*7|0,y*9|0)<.25)px(x,y,.5,.5,X.mix(sk,hc,.5));
+      if(TR.stubble&&!L.fem&&!ex('beard'))for(let y=11.2;y<13.8;y+=.5)for(let x=9;x<15;x+=.5)if(X.hash(x*7|0,y*9|0)<.25)px(x,y,.5,.5,X.mix(sk,hc,.5));
       if(TR.scar)for(let i=0;i<4;i++)px(13+i*.45,7.6+i*.6,.5,.5,'#b85858');
       if(TR.orc){pxLn([[13.4,7.2],[14.2,9.8]],sk,-1.6);pxMk(12.2,10.6,PX_GOLD,1.2);for(const x of[9.6,14.2])pxMk(x,11,sk,-1)}
       if(TR.gob){for(const y of[7.6,7.9])pxLn([[10.2,y],[13.6,y]],sk,-1);pxLn([[10.4,12.6],[11.2,12.9]],sk,-1)}}
@@ -1463,6 +1463,8 @@ function pxHeadF(L,ex){const X=PXR,{fill,stroke,glow}=X,px=pxBox,TR=PX_TR[L.kind
     for(const[x,y]of[[9.6,4],[11,3.4],[13,3.4],[14.4,4]]){pxMk(x,y,hc,1.4);pxMk(x+.4,y+.5,hc,-1.2)}}
   if(ex('topknot')&&!covered){fill(PXP([[11,.8],[13,.8],[13.4,2.8],[10.6,2.8]]),hc,{m:'x'});fill(PXP([[10.8,2.2],[13.2,2.2],[13.2,2.8],[10.8,2.8]]),'#c0392b',{m:'y',nl:1})}
   pxHat(L,ex);
+  // con yelmo cerrado, a la heroína se le escapan dos trenzas por debajo
+  if(L.fem&&['fullhelm','helmet','kabuto','crested'].includes(L.head)){const hc=L.hair||'#6a4a2a';for(const x of[7.9,15.3]){PXR.fill(PXP([[x,12.4],[x+.9,12.4],[x+.8,16],[x+.1,16]]),hc,{m:'y'});for(let y=13;y<16;y+=1)pxBox(x+.1,y,.7,.25,PXR.dk(hc,.7))}}
   if(ex('halo')){stroke(X.pth().arc(12,-2.2,4.2,0,2*PI).a.map(([x,y])=>[x,-2.2+(y+2.2)*.27]),.7,'#ffe680',{raw:1});glow(12,-2.2,4.6,'#fff2a0')}
   if(ex('helmwings'))for(const d of[-1,1])fill(X.pth().m(12+d*4.4,6.4).b(12+d*7,5.6,12+d*8.8,2.4,12+d*8.4,.2).b(12+d*7.4,2.2,12+d*6,3.6,12+d*4.2,4.6),'#ffffff',{m:'x'});
   if(ex('falcon'))pxFalcon(L.bird||'#7a5a3a');
@@ -1655,7 +1657,7 @@ const pxCache=new Map(),pxPoseCache=new Map(),PXPAD=10;
 function pxSprite(key,R=2){const k=key+'#'+R;if(pxCache.has(k))return pxCache.get(k);
   let c;if(key==='porton')c=pxGate(R);else if(key==='totem')c=pxTotem(R);else if(key==='carreta')c=pxCart(R);else if(key==='jaula')c=pxCage(R);else if(key.startsWith('m_'))c=pxWild(key,R);else if(key==='torreta'||key==='catapulta')c=pxMachine(key==='catapulta',R);else{const L=lookOf(key);c=L.beast?pxBeast(L,R):pxChar(L,R)}
   pxCache.set(k,c);return c}
-function pxPose(L,arm,wr,R=2,xp=''){const q=v=>Math.round((v||0)*8)/8,key=JSON.stringify([xp,L.kind,L.top,L.skin,L.weapon,L.head,L.hair,L.cape,L.helm,L.extras,L.scale,L.shield,L.orb,L.hood,L.bird]),k=key+q(arm)+'|'+q(wr)+'#'+R;
+function pxPose(L,arm,wr,R=2,xp=''){const q=v=>Math.round((v||0)*8)/8,key=JSON.stringify([xp,L.kind,L.top,L.skin,L.weapon,L.head,L.hair,L.cape,L.helm,L.extras,L.scale,L.shield,L.orb,L.hood,L.bird,L.fem,L.hairStyle,L.bare]),k=key+q(arm)+'|'+q(wr)+'#'+R;
   if(pxPoseCache.has(k))return pxPoseCache.get(k);if(pxPoseCache.size>500)pxPoseCache.clear();const c=pxChar(xp?Object.assign({},L,{expr:xp}):L,R,q(arm),q(wr),PXPAD);pxPoseCache.set(k,c);return c}
 // lobos con expresión (dolor, ataque o caído)
 const pxBeastCache=new Map();function pxBeastX(L,R,xp){const k=L.kind+'|'+R+'|'+xp;if(!pxBeastCache.has(k))pxBeastCache.set(k,pxBeast(Object.assign({},L,{expr:xp}),R));return pxBeastCache.get(k)}
@@ -1919,9 +1921,12 @@ function sprite(kind,variant='',R=2){
   sprCache.set(k,c);return c;
 }
 // clave de sprite: clase + nivel de evolución (p.ej. 'picaro@2')
-const sprKey=u=>(u.rv?'rv_':'')+(u.legend||u.kind)+(u.tier?'@'+u.tier:'');
-function lookOf(key){let[k,t]=key.split('@');const rv=k.startsWith('rv_');if(rv)k=k.slice(3);const Lg=LEGENDS[k];if(Lg)k=Lg.cls;const d=CLASSES[k]||FOES[k];const L=Object.assign({},LOOK0,d.look);
-  for(let i=0;i<(+t||0);i++)Object.assign(L,EVO[k][i].look);if(Lg)Object.assign(L,Lg.look,{extras:[...new Set([...(L.extras||[]),...(Lg.look.extras||[])])]});if(rv)Object.assign(L,{cape:'#1a1416',top2:'#8a1a1a',emblem:'#8a1a1a',plume:'#1a1416'});L.extras=L.extras||[];L.kind=k;return L}
+const sprKey=u=>(u.rv?'rv_':'')+(u.legend||u.kind)+(u.tier?'@'+u.tier:'')+(isFem(u)&&!FEM_CLS[u.kind]?'~f':'');
+function lookOf(key){const fem=key.endsWith('~f');if(fem)key=key.slice(0,-2);let[k,t]=key.split('@');const rv=k.startsWith('rv_');if(rv)k=k.slice(3);const lk=k,Lg=LEGENDS[k];if(Lg)k=Lg.cls;const d=CLASSES[k]||FOES[k];const L=Object.assign({},LOOK0,d.look);
+  for(let i=0;i<(+t||0);i++)Object.assign(L,EVO[k][i].look);if(Lg)Object.assign(L,Lg.look,{extras:[...new Set([...(L.extras||[]),...(Lg.look.extras||[])])]});if(rv)Object.assign(L,{cape:'#1a1416',top2:'#8a1a1a',emblem:'#8a1a1a',plume:'#1a1416'});L.extras=L.extras||[];
+  // heroínas: sin barba, melena larga, cubiertas (la bárbara lleva su jubón de cuero) y rasgos más finos
+  if(fem||FEM_LEG[lk]||FEM_CLS[k]){L.fem=true;L.extras=L.extras.filter(x=>x!=='beard');if(L.hairStyle!=='long')L.hairStyle='long';if(L.bare)L.bare=false}
+  L.kind=k;return L}
 // cuadrúpedos (lobos): mira a la derecha, como los demás sprites
 function beast(g,L){const P=()=>g.beginPath(),c=L.fur;
   P();g.moveTo(5.8,13.4);g.quadraticCurveTo(1.6,11.6,2.2,7.6);g.quadraticCurveTo(4.2,11,7.2,12.4);g.closePath();paint(g,vgrad(g,c,8,14),.45);
@@ -2316,7 +2321,18 @@ function terrainThumb(t){
 let paradeGround=null;
 
 // ================= estado de partida =================
-const NAMES=['Aldric','Brenna','Corvo','Dalia','Ebro','Fausto','Greta','Hugo','Isolda','Jorán','Kael','Lucía','Mirko','Nerea','Osric','Petra','Quirón','Rhea','Sancho','Talia','Ulrich','Vera','Wendel','Ximena','Yago','Zoe','Bruna','Tristán','Elvira','Rodrigo','Jimena','Gonzalo','Urraca','Bermudo','Leonor','Teodor','Iñigo','Malva','Ramiro','Sabela'];
+// nombres de héroes: el aspecto (pelo, barba, rasgos) y los textos siguen al nombre
+const NAMES_F=['Brenna','Dalia','Greta','Isolda','Lucía','Nerea','Petra','Rhea','Talia','Vera','Ximena','Zoe','Bruna','Elvira','Jimena','Urraca','Leonor','Malva','Sabela','Inés','Mencía','Aldonza','Oria','Sancha','Berenguela','Toda','Brígida','Catalina'];
+const NAMES_M=['Aldric','Corvo','Ebro','Fausto','Hugo','Jorán','Kael','Mirko','Osric','Quirón','Sancho','Ulrich','Wendel','Yago','Tristán','Rodrigo','Gonzalo','Bermudo','Teodor','Iñigo','Ramiro','Pelayo','Nuño','Fruela','Martín','Lope','Diego','Álvar'];
+const NAMES=[...NAMES_F,...NAMES_M];
+const FEM_CLS={valquiria:1},FEM_LEG={nyx:1,ulfa:1,brea:1,ascua:1};
+// héroe o heroína: si la partida es antigua y no lo guardó, se deduce del nombre
+function isFem(u){if(!u||u.team!=='p'||u.summon)return false;if(u.fem===undefined)u.fem=!!(FEM_CLS[u.kind]||(u.legend?FEM_LEG[u.legend]:NAMES_F.includes(String(u.name).split(' ')[0])));return u.fem}
+const oa=(u,m='o',f='a')=>isFem(u)?f:m;
+const CLS_F={'Bárbaro':'Bárbara','Paladín':'Paladina','Brujo':'Bruja','Cazador':'Cazadora','Caballero':'Caballera','Clérigo':'Clériga','Pícaro':'Pícara','Mago':'Maga','Lancero':'Lancera','Monje':'Monja','Cetrero':'Cetrera','Espartano':'Espartana','Ingeniero':'Ingeniera','Bardo':'Barda',
+  'Caudillo':'Caudilla','Corsario':'Corsaria','Capitán Pirata':'Capitana Pirata','Templario':'Templaria','Campeón de la Luz':'Campeona de la Luz','Maestro arquero':'Maestra arquera','Sacerdote':'Sacerdotisa','Sumo sacerdote':'Suma sacerdotisa','Asesino':'Asesina','Alabardero':'Alabardera','Dragontino':'Dragontina',
+  'Maestro':'Maestra','Gran Maestro':'Gran Maestra','Artificiero':'Artificiera','Maestro de asedio':'Maestra de asedio','Trovador':'Trovadora','Maestro cantor':'Maestra cantora','Halconero mayor':'Halconera mayor','Señor de las aves':'Señora de las aves','Boticario':'Boticaria'};
+const clsOf=(u,n)=>isFem(u)?CLS_F[n]||n:n;
 let run=null, uid=1;
 // ================= dificultad =================
 const DIFF={
@@ -2345,7 +2361,7 @@ const epiTag=u=>u.epi?` <span class="epi">«${u.epi}»</span>`:'';
 const EPITHETS=[
   {n:'Ruina de Reyes',r:9,ok:s=>s.bk>=3,why:'por derribar a tres jefes'},
   {n:'Mano de Hierro',r:8,ok:s=>s.k>=50,why:'por sus cincuenta enemigos abatidos'},
-  {n:'Brazo Hermano',r:5,ok:s=>(s.jt||0)>=5,why:'por sumarse a cinco ataques de su compañero de armas'},
+  {n:'Brazo Hermano',nf:'Brazo Hermana',r:5,ok:s=>(s.jt||0)>=5,why:'por sumarse a cinco ataques de su compañero de armas'},
   {n:'Matagigantes',r:7,ok:s=>s.bk>=1,why:'por asestar el golpe final a un jefe'},
   {n:'Luz del Camino',r:7,ok:s=>s.hl>=400,why:'por las muchas heridas que cerró'},
   {n:'Siete Vidas',r:6,ok:s=>s.cl>=2,why:'por salir con vida de lo imposible, una y otra vez'},
@@ -2358,8 +2374,8 @@ const EPITHETS=[
 ];
 const stOf=u=>u.st||(u.st={k:0,bk:0,cr:0,ev:0,hl:0,bt:0,cl:0});
 function stat(u,k,n=1){if(!u||u.team!=='p'||u.summon)return;const o=stOf(u);o[k]=(o[k]||0)+n}
-function awardEpithets(){const out=[];for(const u of run.squad){const st=stOf(u),cur=EPITHETS.find(e=>e.n===u.epi),best=EPITHETS.filter(e=>e.ok(st)).sort((a,b)=>b.r-a.r)[0];
-  if(best&&(!cur||best.r>cur.r)){u.epi=best.n;chron(`Desde aquel día llamaron a ${u.name} el ${u.cls.toLowerCase()} «${best.n}», ${best.why}.`);out.push(`${u.name} gana el apodo <span class="epi">«${best.n}»</span>`)}}return out}
+function awardEpithets(){const out=[];for(const u of run.squad){const st=stOf(u),cur=EPITHETS.find(e=>e.n===u.epi||e.nf===u.epi),best=EPITHETS.filter(e=>e.ok(st)).sort((a,b)=>b.r-a.r)[0];
+  if(best&&(!cur||best.r>cur.r)){const bn=isFem(u)&&best.nf||best.n;u.epi=bn;chron(`Desde aquel día llamaron a ${u.name} ${oa(u,'el','la')} ${u.cls.toLowerCase()} «${bn}», ${best.why}.`);out.push(`${u.name} gana el apodo <span class="epi">«${bn}»</span>`)}}return out}
 const ORN='<svg class="orn" viewBox="0 0 200 14" aria-hidden="true"><path d="M4 7 H80 M120 7 H196" stroke="currentColor" stroke-width="1.2"/><path d="M80 7 q10 -8 20 0 q10 8 20 0" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="100" cy="7" r="2.4" fill="currentColor"/></svg>';
 function chronHTML(c,live){
   const books=[];let cur=null;
@@ -2666,13 +2682,15 @@ const invCount=()=>Object.values(inv()).reduce((a,b)=>a+b,0);
 const potCap=()=>2+(run&&run.squad.some(u=>has(u,'herbolario')||has(u,'herbolario2'))?1:0);
 const addPot=(k,n=1)=>{const before=inv()[k]||0,now=Math.min(potCap(),before+n);if(now>0)inv()[k]=now;return now-before};
 function useItem(k,u){const it=ITEMS[k];if(!inv()[k]||!it.ok(u))return null;sfx('potion');inv()[k]--;if(!inv()[k])delete inv()[k];return it.use(u)}
-function makeUnit(kind,team,lvl=1){
+// en la taberna, el recluta (nombre y si es héroe o heroína) se decide al verlo, no al pagarlo
+function rollG(kind){const fem=!!FEM_CLS[kind]||Math.random()<.5,L=fem?NAMES_F:NAMES_M,free=L.filter(n=>!run.squad.some(s=>s.name===n));return{fem,name:pick(free.length?free:L)}}
+function makeUnit(kind,team,lvl=1,g=null){
   const d=team==='p'?CLASSES[kind]:FOES[kind];
-  const u={id:uid++,kind,team,cls:d.name,name:team==='p'?pick(NAMES.filter(n=>!run.squad.some(s=>s.name===n))):d.name,lvl:1,xp:0,
+  const u={id:uid++,kind,team,cls:d.name,name:d.name,lvl:1,xp:0,
     mhp:d.hp,hp:d.hp,atk:d.atk,def:d.def,mov:d.mov,rng:d.rng,eva:d.eva,crit:d.crit,magic:!!d.magic,heals:!!d.heals,boss:!!d.boss,abil:d.abil,cd:0,abil2:null,cd2:0,tier:0,pas:[...(d.pas||[])],
     x:0,y:0,px:0,py:0,ox:0,oy:0,alpha:1,flash:0,acted:false,shield:0,rooted:0,dead:false};
   for(const f of FOE_FLAGS)u[f]=!!d[f];
-  if(team==='p'){for(let i=1;i<lvl;i++)levelUp(u,true);if(wrule('cristal')){u.mhp=u.hp=Math.max(8,Math.round(u.mhp*.7));u.atk+=3}}
+  if(team==='p'){const G=g||rollG(kind);u.fem=G.fem;u.name=G.name;u.cls=clsOf(u,d.name);for(let i=1;i<lvl;i++)levelUp(u,true);if(wrule('cristal')){u.mhp=u.hp=Math.max(8,Math.round(u.mhp*.7));u.atk+=3}}
   else{const L=lvl-1;u.lvl=lvl;u.mhp=u.hp=Math.round(d.hp*(1+.11*L));u.atk=d.atk+Math.floor(.7*L);u.def=d.def+Math.floor(.35*L)
     // a partir del nivel 18 (≈ región 4) crecen más deprisa: si no, los héroes con evoluciones y equipo los superan de largo (ver tools/simulador)
     if(lvl>17){const X=lvl-17,f=DF().late||1;u.mhp=u.hp=Math.round(u.mhp*(1+.08*X*f));u.atk+=Math.floor(1.2*X*f);u.def+=Math.floor(.5*X*f)}
@@ -2684,7 +2702,7 @@ function levelUp(u,silent){if(u.team==='p'&&u.lvl>=MAX_LVL){u.xp=0;return}u.lvl+
 const xpScale=(a,d)=>d&&d.lvl&&a.lvl>d.lvl+5?Math.max(.2,1-(a.lvl-d.lvl-5)*.05):1;
 function gainXP(u,n){if(u.team!=='p'||u.dead||u.summon||u.lvl>=MAX_LVL)return;if(isShort())n*=SHORT_BOOST;if(gSp(u,'xp'))n*=1.5;if(has(u,'t_sabio'))n*=1.25;if(u.trait==='avispado')n*=1.2;else if(u.trait==='lento')n*=.8;u.xp+=Math.max(1,n|0);while(u.xp>=100){u.xp-=100;levelUp(u)}}
 const recruitCost=(kind,lvl,tr)=>{const c=CLASSES[kind].cost+45*(lvl-1);return tr?Math.max(50,Math.round(c*(1+TRAITS[tr].p)/5)*5):c};
-function evolve(u){sfx('evolve');const e=EVO[u.kind][u.tier],d=e.d||{};chron(`${heroTxt(u)} dejó atrás su vida de ${u.cls.toLowerCase()} y se convirtió en ${e.name}.`);run.gold-=EVO_COST[u.tier];u.tier++;u.cls=e.name;
+function evolve(u){sfx('evolve');const e=EVO[u.kind][u.tier],d=e.d||{};chron(`${heroTxt(u)} dejó atrás su vida de ${u.cls.toLowerCase()} y se convirtió en ${clsOf(u,e.name)}.`);run.gold-=EVO_COST[u.tier];u.tier++;u.cls=clsOf(u,e.name);
   u.mhp+=d.hp||0;u.hp+=d.hp||0;u.atk+=d.atk||0;u.def+=d.def||0;u.mov+=d.mov||0;u.eva+=d.eva||0;u.crit+=d.crit||0;
   if(e.mov)u.mov=e.mov+gSum(u,'mov');if(e.rng)u.rng=e.rng;if(e.abil)u.abil=e.abil;if(e.abil2)u.abil2=e.abil2;if(e.pas)u.pas=[...e.pas];return e}
 
@@ -2806,23 +2824,25 @@ function renderShop(mode){renderRelics();if(mode==='tavern')setTimeout(()=>tip('
   $('#offerTitle').textContent=care?'Mercenarios en la taberna':'Mercenarios disponibles';
   offers.forEach((o,i)=>{
     const d=CLASSES[o.kind],a=ABIL[d.abil],disc=c=>care&&fl('cuartel')?Math.round(c*(1-.1*fl('cuartel'))/5)*5:c,cost=disc(recruitCost(o.kind,o.lvl,o.tr)),base=disc(recruitCost(o.kind,o.lvl));
-    const full=run.squad.length>=6,poor=run.gold<cost;
+    const full=run.squad.length>=6,poor=run.gold<cost,RG=care?o:(run.rcG||(run.rcG={}));
+    if(!o.locked&&!o.taken){if(care){if(!o.g||run.squad.some(s=>s.name===o.g.name))o.g=rollG(o.kind)}else{if(!RG[o.kind]||run.squad.some(s=>s.name===RG[o.kind].name))RG[o.kind]=rollG(o.kind);o.g=RG[o.kind]}}
+    const gU=o.g?{team:'p',kind:o.kind,fem:o.g.fem}:null;
     if(o.locked){const el=document.createElement('button');el.className='card off locked';
       el.innerHTML=`<div class="head"><canvas class="px"></canvas><div class="grow"><div class="nm">???</div><div class="cost">🔒 Héroe secreto</div></div></div><div class="note">Reto: ${unlockTxt(d)}</div>`;
       {const c=el.querySelector('canvas');drawPortrait(c,o.kind,'p');silhouette(c)}el.onclick=()=>note('Reto para desbloquear este héroe: '+unlockTxt(d));cards.appendChild(el);return}
     const el=document.createElement('button');el.className='card'+(full||poor||o.taken?' off':'');
-    el.innerHTML=`<div class="head"><canvas class="px"></canvas><div class="grow"><div class="nm">${d.name}</div><div class="cost">${o.taken?'Contratado':cost+' oro'}${!o.taken&&cost!==base?` <s class="note">${base}</s>`:''}</div>${o.lvl>1?'<div class="note">Nivel '+o.lvl+'</div>':''}</div></div>
+    el.innerHTML=`<div class="head"><canvas class="px"></canvas><div class="grow"><div class="nm">${o.g&&!o.taken?o.g.name+' <span class="note">· '+clsOf(gU,d.name)+'</span>':d.name}</div><div class="cost">${o.taken?'Contratado':cost+' oro'}${!o.taken&&cost!==base?` <s class="note">${base}</s>`:''}</div>${o.lvl>1?'<div class="note">Nivel '+o.lvl+'</div>':''}</div></div>
       <div class="note">${d.lore}</div>
       <div class="trl">${o.tr?trTag(o.tr)+` <span class="note">${TRAITS[o.tr].d}</span>`:'<span class="note">Corriente: sin rasgos destacables.</span>'}</div>
       <div class="stats"><span>PV <b>${d.hp+3*(o.lvl-1)}</b></span><span>ATQ <b>${d.atk+o.lvl-1}</b></span><span>DEF <b>${d.def+Math.floor(o.lvl/2)}</b></span><span>MOV <b>${d.mov}</b></span><span>ALC <b>${d.rng[0]===d.rng[1]?d.rng[0]:d.rng[0]+'-'+d.rng[1]}</b></span><span>EVA <b>${d.eva}</b></span></div>
       <div class="abil"><b>${a.name}</b> · ${a.desc}${(d.pas||[]).map(q=>'<br><b>Pasiva</b> · '+PAS[q]).join('')}<br><span class="note">Evoluciona: ${EVO[o.kind].map(e=>e.name).join(' → ')}</span></div>`;
-    drawPortrait(el.querySelector('canvas'),o.kind,'p');
+    drawPortrait(el.querySelector('canvas'),o.kind+(gU&&isFem(gU)&&!FEM_CLS[o.kind]?'~f':''),'p');
     el.onclick=()=>{
       if(o.taken)return;
       if(full){note('Tu compañía ya está completa (6).');return}
       if(poor){note('No tienes oro suficiente.');return}
-      sfx('coins');run.gold-=cost;const u=applyTrait(makeUnit(o.kind,'p',o.lvl),o.tr);u.paid=cost;if(!care&&fl('biblioteca'))for(let i=0;i<fl('biblioteca');i++)levelUp(u,true);run.squad.push(u);if(!care)stTr[o.kind]=rollTrait();if(care){o.taken=true;chron(`${u.name} el ${u.cls.toLowerCase()} se unió a la compañía en una taberna.`)}
-      const bardNew=checkBard();renderShop(mode);note(u.name+' el '+d.name.toLowerCase()+' se une a la compañía.'+(bardNew?' 🔓 ¡Has desbloqueado un héroe secreto: el Bardo!':''));
+      sfx('coins');run.gold-=cost;const u=applyTrait(makeUnit(o.kind,'p',o.lvl,o.g),o.tr);u.paid=cost;if(!care&&run.rcG)delete run.rcG[o.kind];if(!care&&fl('biblioteca'))for(let i=0;i<fl('biblioteca');i++)levelUp(u,true);run.squad.push(u);if(!care)stTr[o.kind]=rollTrait();if(care){o.taken=true;chron(`${u.name} ${oa(u,'el','la')} ${u.cls.toLowerCase()} se unió a la compañía en una taberna.`)}
+      const bardNew=checkBard();renderShop(mode);note(u.name+' '+oa(u,'el','la')+' '+u.cls.toLowerCase()+' se une a la compañía.'+(bardNew?' 🔓 ¡Has desbloqueado un héroe secreto: el Bardo!':''));
     };
     cards.appendChild(el);
   });
@@ -2890,7 +2910,7 @@ function genRegion1(){
 function legendFor(st){const own=run.legends||[],free=Object.keys(LEGENDS).filter(k=>!own.includes(k)),reg=biomeOf(st);
   return regionIdx(st)>=REGIONS.length?free[0]||null:free.find(k=>LEGENDS[k].reg===reg)||null}
 function makeLegend(k){const Lg=LEGENDS[k],lv=Math.max(Math.round(run.stage*.6)+2,Math.max(...run.squad.map(u=>u.lvl),1)+1);
-  const u=makeUnit(Lg.cls,'p',lv);u.legend=k;u.name=Lg.n;const e=EVO[Lg.cls][0],d=e.d||{};u.tier=1;u.cls=e.name;
+  const u=makeUnit(Lg.cls,'p',lv);u.legend=k;u.name=Lg.n;u.fem=!!FEM_LEG[k];const e=EVO[Lg.cls][0],d=e.d||{};u.tier=1;u.cls=clsOf(u,e.name);
   u.mhp+=d.hp||0;u.hp=u.mhp;u.atk+=d.atk||0;u.def+=d.def||0;u.mov+=d.mov||0;u.eva+=d.eva||0;u.crit+=d.crit||0;if(e.mov)u.mov=e.mov;if(e.rng)u.rng=e.rng;if(e.abil)u.abil=e.abil;if(e.abil2)u.abil2=e.abil2;if(e.pas)u.pas=[...e.pas];
   const b=Lg.bonus;for(const st in b){u[st]+=b[st];if(st==='hp')u.hp+=b[st]}
   arsenal().push(Lg.gear);equip(u,Lg.gear);u.hp=u.mhp;(run.legends||(run.legends=[])).push(k);return u}
@@ -2973,7 +2993,7 @@ const CHAT_CLS={
   paladin:['He rezado por todos vosotros. Por algunos, dos veces.','La luz nos guía. La luz y el mapa, que también ayuda.'],
   brujo:['Los muertos de hoy me han dado conversación toda la tarde.','No me miréis así. La sopa no lleva nada raro. Casi nada.'],
   cazador:['He visto huellas de algo grande hacia el norte. Mejor no preguntéis.','Tres flechas, tres goblins. Las cuento todas.'],
-  caballero:['Pulir la armadura es lo que me mantiene cuerdo.','Mientras yo esté delante, nadie os toca. Bueno, casi nadie.'],
+  caballero:['Pulir la armadura es lo que me mantiene cuerd{o}.','Mientras yo esté delante, nadie os toca. Bueno, casi nadie.'],
   clerigo:['Si seguís metiendo la cabeza donde no debéis, me vais a dejar sin vendas.','He curado tantos cortes hoy que ya cuento en puntos de sutura.'],
   picaro:['¿Alguien ha perdido una bolsa de monedas? Pregunto por nada.','Me aburren las puertas. Siempre están cerradas.'],
   mago:['La bola de fuego de hoy ha sido de las buenas. Casi no he quemado a nadie nuestro.','Un día escribiré un libro de hechizos. Ahora mismo solo tengo el índice.'],
@@ -2983,7 +3003,7 @@ const CHAT_CLS={
   druida:['Los árboles de esta región están tristes. Se nota en la corteza.','Hoy un oso me ha mirado raro. Creo que nos debía algo.'],
   espartano:['Un escudo solo no es nada. Dos escudos juntos, una muralla.','Cenad poco y dormid menos. Así se ganan las guerras.'],
   samurai:['La hoja más rápida es la que no se desenvaina.','He limpiado mi espada tres veces. Sigue sin parecerme bastante.'],
-  ingeniero:['Si me dais dos días, os construyo un puente. Si me dais tres, una catapulta.','La torreta de hoy ha disparado sola. No sé si estar orgulloso o preocupado.'],
+  ingeniero:['Si me dais dos días, os construyo un puente. Si me dais tres, una catapulta.','La torreta de hoy ha disparado sola. No sé si estar orgullos{o} o preocupad{o}.'],
   bardo:['Estoy componiendo una canción sobre nosotros. De momento rima «compañía» con «otro día».','Contadme algo heroico, que me quedo sin versos.'],
   valquiria:['Desde arriba todo se ve más pequeño. Sobre todo los problemas.','Un día volaré tan alto que no me veréis bajar.'],
   alquimista:['Esta poción es para la tos. O para el veneno. Una de las dos.','No toquéis los frascos verdes. Ni los azules. Mejor no toquéis nada.'],
@@ -3011,7 +3031,7 @@ function campChat(){if(run.squad.length<2||Math.random()>.45)return '';const sq=
     else{for(let i=0;i<8&&!lines;i++){const A=pick(sq),B2=pick(sq.filter(u=>u!==A));const k=A.kind+'|'+B2.kind,P=CHAT_PAIR[k];
         if(P){const c=P.find(x=>!cs.includes(x[0]));if(c){cs.push(c[0]);lines=c.map(l=>fmt(l,A,B2))}}}
       if(!lines){const A=pick(sq),B2=pick(sq.filter(u=>u!==A)),L=(CHAT_CLS[A.kind]||['Qué día.']).filter(l=>!cs.includes(l));const l=L.length?pick(L):pick(CHAT_CLS[A.kind]||['Qué día.']);cs.push(l);
-        lines=[`${A.name}: ${l}`,`${B2.name}: ${pick(CHAT_REPLY)}`]}}}
+        lines=[`${A.name}: ${l.replace(/\{o\}/g,oa(A))}`,`${B2.name}: ${pick(CHAT_REPLY)}`]}}}
   return `<div class="chat"><b>🔥 Junto a la hoguera</b>${lines.map(l=>`<span>${l}</span>`).join('')}</div>`}
 // ---------- la compañía rival: aparece hasta tres veces y se acuerda de todo ----------
 const RIVAL_CO=['los Cuervos de Hierro','la Mano Negra','los Lobos de Ceniza','la Compañía del Hacha Rota'];
@@ -3520,8 +3540,8 @@ async function kill(d,by){
   if(d.team==='p'&&has(d,'t_aguante')&&!d.agUsed){d.agUsed=true;d.dead=false;d.hp=1;blog(`✊ ${lgN(d)} aguanta con 1 de vida`,'lv');burst(d.x,d.y,'#e3b341',14);float(d,'✊ ¡AGUANTA!','#ffe680',8);await wait(450);return}
   if(d.team==='p'&&has(d,'filacteria')&&!d.revived){d.revived=true;d.hp=Math.ceil(d.mhp/2);blog(`✨ ${lgN(d)} renace`,'lv');burst(d.x,d.y,'#40e0ff',18);float(d,'¡RENACE!','#9fe8ff',9);sfx('heal');await wait(500);return}
   // en Fácil, el primer golpe mortal solo hiere: sus compañeros lo sacan del campo. Si vuelve a caer antes de pasar por una taberna, muere
-  if(d.team==='p'&&!d.summon&&run.diff==='facil'&&!d.wound&&run.squad.includes(d)){d.wound=true;d.dead=true;d.hp=0;blog(`🩹 ${lgN(d)} cae herido y lo sacan del campo`,'lk');sfx('die_p');burst(d.x,d.y,'#e3b341',12);float(d,'🩹 ¡HERIDO!','#ffe0a0',8);chron(`${heroTxt(d)} cayó herido${by?' ante '+by.name:''}; sus compañeros lo sacaron del campo.`);await tween(d,{alpha:0},380);return}
-  if(d.team==='p'&&!d.summon){d.killer=by?by.name:'el terreno';d.fellAt=B.stage;buzz([90,60,160]);chron(by?`${heroTxt(d)} el ${d.cls.toLowerCase()} (Nv ${d.lvl}) cayó en combate. Su verdugo: ${by.name}.`:`${heroTxt(d)} el ${d.cls.toLowerCase()} (Nv ${d.lvl}) sucumbió al terreno.`)}
+  if(d.team==='p'&&!d.summon&&run.diff==='facil'&&!d.wound&&run.squad.includes(d)){d.wound=true;d.dead=true;d.hp=0;blog(`🩹 ${lgN(d)} cae herid${oa(d)} y l${oa(d)} sacan del campo`,'lk');sfx('die_p');burst(d.x,d.y,'#e3b341',12);float(d,'🩹 ¡HERIDO!','#ffe0a0',8);chron(`${heroTxt(d)} cayó herid${oa(d)}${by?' ante '+by.name:''}; sus compañeros l${oa(d)} sacaron del campo.`);await tween(d,{alpha:0},380);return}
+  if(d.team==='p'&&!d.summon){d.killer=by?by.name:'el terreno';d.fellAt=B.stage;buzz([90,60,160]);chron(by?`${heroTxt(d)} ${oa(d,'el','la')} ${d.cls.toLowerCase()} (Nv ${d.lvl}) cayó en combate. Su verdugo: ${by.name}.`:`${heroTxt(d)} ${oa(d,'el','la')} ${d.cls.toLowerCase()} (Nv ${d.lvl}) sucumbió al terreno.`)}
   blog(d.team==='p'&&!d.summon?`☠ ${lgN(d)} ha caído${by?' ante '+lgN(by):''}`:`💀 ${lgN(d)} ${d.summon?'queda destruido':'cae'}${by?' <span class="lm">('+lgEsc(by.name)+')</span>':''}`,'lk');
   d.dead=true;sfx(d.team!=='p'||d.summon?'die_e':'die_p');burst(d.x,d.y,d.team==='p'?'#4aa3ff':'#e0524a',14);
   await tween(d,{alpha:0},380);
@@ -3629,7 +3649,7 @@ async function misWin(txt){if(!B||!B.mis||B.mis.ok)return;B.mis.ok=true;sfx('fan
 async function misFree(u){const M=B.mis;if(!M||M.t!=='rescate'||M.ok)return;const cage=misUnit('cage');if(!cage||cage.dead||man(u,cage)!==1)return;
   cage.dead=true;sfx('evolve');burst(cage.x,cage.y,'#ffe680',18);let ks=Object.keys(CLASSES).filter(isOpen);const k=pick(ks);
   const h=applyTrait(makeUnit(k,'p',Math.max(1,Math.round(B.stage*.5))),rollTrait());Object.assign(h,{x:cage.x,y:cage.y,px:cage.x*T,py:cage.y*T,ox:0,oy:0,arm:0,wr:0,face:1,alpha:0,flash:0,acted:true,shield:0,rooted:0,cd:0,cd2:0,bear:0,potA:0,potD:0,dead:false,rescued:true});
-  B.units.push(h);tween(h,{alpha:1},300);M.ok=true;M.whoId=h.id;float(h,'«¡Gracias!»','#ffe680',8);chron(`La compañía liberó a ${h.name} el ${h.cls.toLowerCase()}, que juró luchar a su lado.`);await banner('¡PRISIONERO LIBRE!','#e3b341')}
+  B.units.push(h);tween(h,{alpha:1},300);M.ok=true;M.whoId=h.id;float(h,'«¡Gracias!»','#ffe680',8);chron(`La compañía liberó a ${h.name} ${oa(h,'el','la')} ${h.cls.toLowerCase()}, que juró luchar a su lado.`);await banner('¡PRISIONERO LIBRE!','#e3b341')}
 // ---------- despliegue: antes del primer turno se puede recolocar a la compañía en la zona azul ----------
 function deployPhase(){return new Promise(res=>{for(const k of [...B.dz])if(B.units.some(u=>u.team==='e'&&key(u.x,u.y)===k))B.dz.delete(k);
   B.phase='deploy';B.dsel=null;B.deployDone=res;const h=heroes()[0];if(h)camFollow(h.x,h.y,true);renderPanel()})}
@@ -4854,9 +4874,9 @@ function victory(){
   else if(B.kind==='elite')drop=rollGear(Math.min(3,gearTier(B.stage)+(Math.random()<.25?1:0)));
   if(mok&&!drop&&['defensa','cabecilla','totems'].includes(B.mis.t))drop=rollGear(Math.min(3,gearTier(B.stage)+(Math.random()<.3?1:0)));
   if(drop)arsenal().push(drop);
-  const misLines=rode.map(t=>`<span class="gold">${t}</span>`).concat(hurt.map(u=>`<span style="color:#ffb070">🩹 ${u.name} está herido: si vuelve a caer antes de pasar por una taberna, muere.</span>`));{const w=B.wildId&&B.units.find(u=>u.id===B.wildId);if(w)misLines.push(w.tamed?`<span class="gold">🐾 ${GEAR[w.wild].n} domado: ya está en el arsenal.</span>`:w.dead?'<span style="color:#ff9a9a">🐾 La bestia salvaje murió en el combate.</span>':'<span>🐾 La bestia salvaje huyó al acabar el combate.</span>')}if(B.kind==='boss'&&!run.daily&&Math.random()<.1&&!ownsGear('m_grifo')){arsenal().push('m_grifo');misLines.push('<span class="gold">🦅 Entre los restos de la guarida, un grifo joven se deja montar. Ya está en el arsenal.</span>');chron('En la guarida del jefe, la compañía encontró un grifo que aceptó jinete.')}if(B.mis){const D=MIS[B.mis.t];misLines.push(mok?`<span class="gold">⚑ Misión cumplida · ${D.ic} ${D.n}: +60% de oro${B.mis.t==='escolta'?' y la mitad de la carga':''}.</span>`:`<span style="color:#ff9a9a">⚑ Misión fallida · ${D.ic} ${D.n}. Se cobra lo normal.</span>`);
+  const misLines=rode.map(t=>`<span class="gold">${t}</span>`).concat(hurt.map(u=>`<span style="color:#ffb070">🩹 ${u.name} está herid${oa(u)}: si vuelve a caer antes de pasar por una taberna, muere.</span>`));{const w=B.wildId&&B.units.find(u=>u.id===B.wildId);if(w)misLines.push(w.tamed?`<span class="gold">🐾 ${GEAR[w.wild].n} domado: ya está en el arsenal.</span>`:w.dead?'<span style="color:#ff9a9a">🐾 La bestia salvaje murió en el combate.</span>':'<span>🐾 La bestia salvaje huyó al acabar el combate.</span>')}if(B.kind==='boss'&&!run.daily&&Math.random()<.1&&!ownsGear('m_grifo')){arsenal().push('m_grifo');misLines.push('<span class="gold">🦅 Entre los restos de la guarida, un grifo joven se deja montar. Ya está en el arsenal.</span>');chron('En la guarida del jefe, la compañía encontró un grifo que aceptó jinete.')}if(B.mis){const D=MIS[B.mis.t];misLines.push(mok?`<span class="gold">⚑ Misión cumplida · ${D.ic} ${D.n}: +60% de oro${B.mis.t==='escolta'?' y la mitad de la carga':''}.</span>`:`<span style="color:#ff9a9a">⚑ Misión fallida · ${D.ic} ${D.n}. Se cobra lo normal.</span>`);
     if(mok){statAdd('missions');run.misOk=(run.misOk||0)+1}
-    const h=B.units.find(u=>u.id===B.mis.whoId);if(h&&!h.dead){if(run.squad.length<6){h.alpha=1;run.squad.push(h);misLines.push(`<span class="gold">⛓ ${h.name} el ${h.cls.toLowerCase()} se une a la compañía.</span>`)}else{const g=80+B.stage*8;run.gold+=g;misLines.push(`<span>⛓ ${h.name} no cabe en la compañía (6): os da ${g} oro que tenía escondidos y se marcha.</span>`)}}}
+    const h=B.units.find(u=>u.id===B.mis.whoId);if(h&&!h.dead){if(run.squad.length<6){h.alpha=1;run.squad.push(h);misLines.push(`<span class="gold">⛓ ${h.name} ${oa(h,'el','la')} ${h.cls.toLowerCase()} se une a la compañía.</span>`)}else{const g=80+B.stage*8;run.gold+=g;misLines.push(`<span>⛓ ${h.name} no cabe en la compañía (6): os da ${g} oro que tenía escondidos y se marcha.</span>`)}}}
   // estadísticas para los logros y reliquias del botín
   if(run.daily&&B.stage>=10&&!run.dailyOk){run.dailyOk=1;statAdd('dailies')}
   statAdd('wins');if(B.th==='asedio')statAdd('sieges');if(B.kind==='ruins')statAdd('ruins');
@@ -5159,7 +5179,7 @@ function saveGame(){
 }
 function loadGame(i){
   i=i||latestSlot();const d=slotRead(i);if(!d||!d.run)return;$('#slotModal').hidden=true;
-  run=d.run;run.slot=i;run.mode=run.mode||'campaign';run.arsenal=run.arsenal||[];fixGear();run.newUnl=run.newUnl||[];run.company=run.company||pick(COMPANIES);run.log=run.log||[];run.items=run.items||{};run.arsenal=run.arsenal||[];
+  run=d.run;run.slot=i;run.mode=run.mode||'campaign';for(const u of run.squad||[])if(isFem(u))u.cls=clsOf(u,u.cls);run.arsenal=run.arsenal||[];fixGear();run.newUnl=run.newUnl||[];run.company=run.company||pick(COMPANIES);run.log=run.log||[];run.items=run.items||{};run.arsenal=run.arsenal||[];
   const all=[...run.squad,...run.fallen,...(d.battle?d.battle.units.filter(u=>!u.ref):[])];uid=Math.max(1,...all.map(u=>u.id||0))+1;
   if(d.battle){const b=d.battle;ROWS=b.m.length;COLS=b.m[0].length;
     B={...b,cam:null,map:null,mapK:0,phase:'busy',sel:null,mode:'idle',reach:null,targets:[],pending:null,abilMode:false,floats:[],fx:[],banner:null,origin:null,shake:0,inspect:null,threat:null,post:false,
