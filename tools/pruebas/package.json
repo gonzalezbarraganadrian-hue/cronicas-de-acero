@@ -1,0 +1,7 @@
+{
+  "name": "cronicas-de-acero-pruebas",
+  "private": true,
+  "description": "Pruebas automáticas de Crónicas de Acero (Playwright + Chromium)",
+  "scripts": { "test": "node ejecutar.js" },
+  "devDependencies": { "playwright": "1.63.0" }
+}

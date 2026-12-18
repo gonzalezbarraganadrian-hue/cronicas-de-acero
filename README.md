@@ -72,6 +72,19 @@ node tools/simulador/simular.js 200 facil,normal,dificil,pesadilla 3
 
 Argumentos: partidas por dificultad, dificultades y páginas en paralelo. Un cuarto argumento opcional carga un archivo JS de «variante» para probar cambios de equilibrio sin tocar el juego. Necesita Playwright con Chromium. El último informe queda en `tools/simulador/informe.md`. La IA juega peor que una persona, así que sirven más las comparaciones entre versiones que los números absolutos.
 
+## Pruebas automáticas
+
+`tools/pruebas/` abre el juego en un Chromium sin ventana (con pantalla de móvil, 390×844) y comprueba de verdad las cosas que más se han roto o retocado: el despliegue con toques reales, los ataques en pareja (solo compañeros de armas pegados), que la escena de cerca muestre la vida real, los seis eventos de región, la huida del cabecilla, las bestias y las monturas, las heridas de Fácil, la regla contra el atasco, los talentos pospuestos, el Cetrero, la derrota, la guía, el séptimo señor, las cinco misiones, la Costa, los textos de la historia, el modo de gráficos y, al final, 24 partidas completas del simulador sin errores ni atascos. Cualquier error de JavaScript en la página hace fallar la prueba.
+
+```
+cd tools/pruebas
+npm install && npx playwright install chromium
+node ejecutar.js              # todas (unos 3 minutos)
+node ejecutar.js pareja doma  # solo las que contengan esas palabras
+```
+
+Cada prueba es un archivo de `tools/pruebas/casos/`. En GitHub se lanzan solas en cada subida (`.github/workflows/pruebas.yml`, pestaña **Actions**).
+
 ## La Costa (región 5)
 
 Entre el Desierto y el Volcán está la **Costa de los Naufragios** (etapas 41–50). El Volcán pasa a ser la región 6 y la campaña termina en la etapa 60.
