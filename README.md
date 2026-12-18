@@ -177,6 +177,40 @@ Cada héroe tiene un 4º hueco de equipo, **Montura**. Las monturas son difícil
 - **Si el jinete cae**, la montura vuelve sola al campamento (al arsenal).
 - Las monturas no salen en cofres ni como botín normal.
 
+## Rejugabilidad: jefes, pactos y el Valle escondido
+
+- **Jefes con variantes 👑:** cada señor de región tiene tres versiones, y en cada partida (campaña y corta) sale una al azar: la clásica o una de dos variantes con nombre propio, escolta distinta, estadísticas cambiadas y otra cólera.
+  - Señor de la Guerra: el Jinete (más movimiento, lobos de escolta, cólera «¡La jauría!») o el Tirano (más vida y defensa).
+  - Rey Lagarto: de la Corte de Huesos (levanta esqueletos) o el Envenenador.
+  - Reina de Hielo: la Tormenta Blanca o de las Mil Lanzas.
+  - Faraón: del Sol Negro o de las Arenas.
+  - Capitán Ahogado: el Arponero (ataca a 2 casillas) o de las Sirenas.
+  - Demonio: de las Cenizas o el Coloso.
+
+  La ficha del jefe dice qué variante es y qué hace.
+- **Señores que se recuerdan 💀:** si un señor acaba con tu compañía, la próxima vez te espera con rencor: +10% de vida y +1 ATQ por cada compañía que haya matado (hasta 3). Lo dice al empezar el combate y sale en su ficha. Cuando por fin cae, lo olvida.
+- **Pactos en los altares:** tres eventos nuevos dan algo muy bueno ahora a cambio de una deuda que se cobra **dos regiones después**, al entrar en ella:
+  - 💰 **El usurero del camino:** oro ahora. Luego vuelve a por un 60% más; si no pagas, te lanza a sus matones (combate de élite).
+  - 🕯 **El ermitaño ciego:** una reliquia ahora. Luego pide un favor: que tu mejor héroe baje a la tumba de su hermano (combate de élite; si ganas, ese héroe sube 2 niveles), devolverle una reliquia o romper la promesa (−3 PV máx. a todos).
+  - 🗿 **El altar del dios dormido:** cura total, y un héroe gana +2 ATQ y +2 DEF. Cuando el dios despierta, se los devuelves, le pagas en oro o luchas contra sus siervos (si ganas, una reliquia).
+
+  Solo se ofrecen si queda partida para cobrarlos, y cada pacto solo una vez por partida.
+- **🗝 El Valle escondido (región secreta):** para entrar hace falta una **Llave de ámbar**. Se encuentra pocas veces: en un cofre (12%), en unas ruinas (22%), tras una emboscada de élite (8%) o comprándosela al **cartógrafo ciego**, un evento raro. Con la llave, en el mapa de la siguiente región (desde la segunda) aparece una **grieta de ámbar 🗝**. Al cruzarla entras en un mapa aparte, dorado, con 3 paradas y su Guardián:
+  - ⚔ **Guardianes del valle:** enemigos de **todas** las regiones mezclados, 2 niveles más que una élite y con un campeón más. +50% de oro, equipo de un nivel mejor y un 35% de reliquia.
+  - ❂ **Prodigios del valle**, eventos que solo salen aquí: la fuente de ámbar (cura total o un héroe gana PV y ATQ para siempre), el relicario (eliges una de dos reliquias), un héroe dormido en el ámbar (se une gratis a tu nivel), el herrero sin sombra (eliges una pieza de equipo de un nivel mejor), las estatuas que susurran (toda la compañía sube un nivel) y el nido dorado (mucho oro… y su dueño).
+  - 💎 **Tesoro de ámbar:** mucho oro, equipo mejor, pociones y casi siempre una reliquia.
+  - 🕯 **Campamento perdido:** una taberna con mercenarios de 3 niveles más.
+  - ☬ **El Guardián de ámbar:** combate final del valle, 4 niveles más, dos campeones y un Guardián con mucha más vida. Da el doble de oro y una reliquia segura. Al vencerlo vuelves a la región, junto a la grieta, en la misma etapa: el valle no gasta etapas.
+
+  Hay un logro nuevo: «El valle que no sale en los mapas».
+- **Reglas de los retos:** el **diario** también tiene ahora una regla fija (cambia cada día y se ve al elegir el modo), y el **semanal** tiene cuatro reglas nuevas: 🚫 Sin pociones, 🐺 Lobo solitario (un solo héroe de nivel 10 al empezar), ⚔ Acero y nada más (solo clases cuerpo a cuerpo en las tabernas) y 🗿 Tierra de gigantes (enemigos con +30% de vida y +50% de experiencia). La campaña no tiene reglas.
+- **En el simulador** (Normal), con todo esto la dificultad apenas cambia: 68–69% pasa el primer jefe y 5–6% termina la campaña, igual que antes.
+
+## Pendiente (ideas para más adelante)
+
+- **Origen de la compañía:** elegir al empezar de dónde viene la compañía (mercenarios, exiliados, peregrinos…), con una ventaja y un inconveniente.
+- **Maldiciones voluntarias:** aceptar una maldición durante la partida a cambio de más oro o mejores recompensas.
+
 ## Bestiario y Fortaleza
 
 - **Bestiario** (en la guía): cada enemigo aparece como silueta hasta que lo derrotas. Después muestra cuántas veces lo has vencido y una línea de historia. Completarlo da un logro.

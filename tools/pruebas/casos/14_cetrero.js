@@ -8,5 +8,5 @@ module.exports={nombre:'Cetrero: se desbloquea domando, el halcón marca presa y
     const t=makeUnit('cetrero','p',30);run.gold=9999;evolve(t);run.gold=9999;evolve(t);
     return{antes:[f0.dmg,f0.hit],despues:[f1.dmg,f1.hit],marca:e.mark===B.turn,doma:[tameChance({hp:10,mhp:10},c),tameChance({hp:10,mhp:10},cab)],evo:[t.cls,t.abil,t.abil2]}});
   h.ok(r.marca,'el halcón marca al enemigo');h.ok(r.despues[0]>r.antes[0],'la presa recibe más daño');h.ok(r.despues[1]>=Math.min(100,r.antes[1]+15),'la presa es más fácil de acertar');
-  h.igual(r.doma[0]-r.doma[1],25,'Cetrería: +25% para domar');h.igual(r.evo,['Señor de las aves','halcon2','bandada'],'evoluciones');
+  h.igual(r.doma[0]-r.doma[1],25,'Cetrería: +25% para domar');h.igual([r.evo[0].replace('Señora','Señor'),r.evo[1],r.evo[2]],['Señor de las aves','halcon2','bandada'],'evoluciones');
 }};
